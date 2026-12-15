@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Trip detail · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .back { margin-bottom: var(--space-2); }
+    .back .icon { transform: scaleX(-1); }
+    .status-line { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+    .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+    @media (min-width: 1200px) { .detail { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+    .detail .card { margin: 0; }
+    .detail > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .timeline .label small { display: flex; gap: var(--space-1); align-items: flex-start; margin-top: var(--space-1); font-size: var(--text-sm); font-weight: 400; color: var(--color-text-muted); }
+    .timeline .label small .icon { margin-top: 0.15em; }
+    .facts { margin: 0 0 var(--space-4); }
+    .facts > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+    .facts dt { color: var(--color-text-muted); }
+    .facts dd { margin: 0; }
+    .call { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+    .notes { margin: 0 0 var(--space-3); padding-left: var(--space-5); }
+    .notes li + li { margin-top: var(--space-2); }
+    .sum { margin-bottom: var(--space-3); }
+    .money-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
+    .trail { margin-top: var(--space-4); }
+  </style>
+</head>
+<body class="admin">
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      <nav aria-label="Admin">
+        <a href="a2-dashboard.html">Dashboard</a>
+        <a href="a3-trips.html" aria-current="true">Trips</a>
+        <a href="a5-companion-review.html">Companion review</a>
+        <a href="a6-payouts.html">Payouts</a>
+        <a href="a7-refunds.html">Refunds</a>
+        <a href="a8-website-pages.html">Website pages</a>
+        <a href="a9-audit-log.html">Audit log</a>
+        <a href="a10-settings.html">Settings</a>
+        <a href="a1-sign-in.html">Log out</a>
+      </nav>
+    </aside>
+
+    <main>
+      <p class="back"><a class="tap-link" href="a3-trips.html"><i data-icon="arrow"></i> Trips board</a></p>
+      <p class="muted" id="when"></p>
+      <h1 id="title">Trip</h1>
+      <p class="status-line" aria-live="polite"><span class="chip" id="status"></span><span class="chip chip-danger" id="sos-chip" hidden><i data-icon="alert"></i> SOS</span></p>
+
+      <div class="card alert alert-sos" id="sos" role="alert" hidden>
+        <p><span class="chip chip-danger"><i data-icon="alert"></i> SOS</span>
+          <strong id="sos-who"></strong> sent an SOS at 10:12 am, with their location.</p>
+        <a class="btn" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
+        <button type="button" class="btn btn-secondary" id="handled">Mark as handled</button>
+      </div>
+      <div class="card alert" id="late" hidden>
+        <p><span class="chip chip-warning">Late check-in</span> <span id="late-text"></span></p>
+        <a class="btn btn-secondary" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
+      </div>
+      <div class="card alert" id="unassigned" hidden>
+        <p><span class="chip chip-warning">Unassigned</span> This trip has no companion yet.</p>
+        <a class="btn btn-secondary" id="assign-link" href="a3-trips.html">Assign on the trips board</a>
+      </div>
+      <div class="card alert" id="cancelled" hidden>
+        <p><span class="chip chip-danger"><i data-icon="x"></i> Cancelled</span> <span id="cancelled-text"></span></p>
+        <a class="btn btn-secondary" href="a7-refunds.html">See the refund</a>
+      </div>
+
+      <div class="detail">
+        <div>
+          <section class="card" aria-labelledby="timeline-title">
+            <h2 id="timeline-title">Timeline</h2>
+            <p class="small muted">GPS is checked at check-in and check-out only. There is no live tracking.</p>
+            <ol class="timeline" id="timeline"></ol>
+          </section>
+
+          <section class="card" aria-labelledby="report-title">
+            <h2 id="report-title">Visit report</h2>
+            <div id="no-report">
+              <p id="no-report-text">No visit report yet. The companion writes it after checking out.</p>
+            </div>
+            <div id="report" hidden>
+              <p class="muted" id="report-when"></p>
+              <ul class="notes" id="report-notes"></ul>
+              <p id="report-next"></p>
+              <p class="money-line"><span>The family's answer:</span> <span class="chip" id="report-answer"></span></p>
+              <p class="small muted">Visit reports give facts only, like times and places: no medical advice.</p>
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card" aria-labelledby="trip-title">
+            <h2 id="trip-title">The trip</h2>
+            <dl class="facts">
+              <div><dt>Senior</dt><dd id="fact-senior"></dd></div>
+              <div><dt>Pickup</dt><dd id="fact-pickup"></dd></div>
+              <div><dt>Hospital</dt><dd id="fact-hospital"></dd></div>
+              <div><dt>Hours booked</dt><dd id="fact-hours"></dd></div>
+              <div><dt>Companion</dt><dd id="fact-companion"></dd></div>
+              <div><dt>Backup</dt><dd id="fact-backup"></dd></div>
+              <div><dt>Family</dt><dd id="fact-family"></dd></div>
+            </dl>
+            <div class="call">
+              <a class="btn btn-secondary" id="call-companion" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
+              <a class="btn btn-secondary" href="tel:+6040000002"><i data-icon="phone"></i> Call the family</a>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="payment-title">
+            <h2 id="payment-title">Payment</h2>
+            <p id="paid-line"></p>
+            <dl class="sum">
+              <div><dt id="price-label"></dt><dd id="price"></dd></div>
+              <div><dt>Commission (25%)</dt><dd id="commission"></dd></div>
+              <div><dt>Companion's share (75%)</dt><dd id="share"></dd></div>
+              <div><dt>PERKESO (1.25% of the share)</dt><dd>minus <span id="perkeso"></span></dd></div>
+              <div class="total"><dt>Companion takes home</dt><dd id="take-home"></dd></div>
+            </dl>
+            <p class="money-line"><span>Payout:</span> <span class="chip" id="payout-status"></span> <a class="tap-link" href="a6-payouts.html" id="payout-link">Payouts</a></p>
+            <p class="small muted" id="payout-note"></p>
+            <p class="money-line" id="refund-line" hidden><span>Refund:</span> <span class="chip" id="refund-status"></span> <a class="tap-link" href="a7-refunds.html">Refunds</a></p>
+            <p class="small muted">Money records are never changed or deleted. A mistake is fixed with a new reversing entry.</p>
+          </section>
+        </div>
+      </div>
+
+      <section class="card scroll trail" aria-labelledby="trail-title" tabindex="0">
+        <h2 id="trail-title">Audit trail</h2>
+        <p class="small muted">Every admin action and money movement on this trip, newest first. Times are Malaysia time.</p>
+        <table>
+          <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
+          <tbody id="trail"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Trip detail: the timeline with the GPS check-in and check-out, the visit report, the payment and its split
+       (as JobPayout), the payout and any refund, and the trip's audit trail. ?trip= picks a trip from the trips board;
+       without it, it's Mrs Lee's trip today, which follows the shared demo. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      function text(id, value) { byId(id).textContent = value; }
+
+      var ADMIN_RAVI = 'Ravi Kumar (admin)';
+      var TRIPS = {
+        apr13: {
+          senior: 'Mrs Lee Siew Hoon', date: 'Tue 13 Apr 2027', pickup: '9:00 am', appointment: '10:00 am', hours: 4,
+          address: '12 Jalan Contoh, George Town', hospital: 'Seri Bayu Specialist Centre',
+          family: 'Lee Mei Ling', paid: 'Mon 12 Apr 2027, 4:45 pm', receipt: 'IR-2027-0042',
+          companion: 'Aisyah Rahman', backup: '', assigned: 'Mon 12 Apr 2027, 5:10 pm', live: true,
+          times: ['', '8:35 am', '9:02 am', '9:31 am', '10:05 am', '12:20 pm', '1:00 pm'], reportAt: '1:10 pm', answerAt: '1:32 pm',
+          clock: { checkIn: 542, checkOut: 780, report: 790, answer: 812 },
+          notes: ['Mrs Lee was ready at 9:00 am, with her walking stick.', 'We waited at Clinic 3 on level 2. Her turn came at 10:05 am.',
+            "The hospital gave her a card for the next appointment. It's in her handbag."],
+          next: 'Next appointment: Tue 8 Jun 2027, 9:30 am, Seri Bayu Specialist Centre.',
+          cancelledAt: 'Mon 12 Apr 2027, 8:15 pm', refundLate: true,
+          audit: [
+            ['Mon 12 Apr 2027, 5:10 pm', ADMIN_RAVI, 'Companion assigned', 'None', 'Aisyah Rahman'],
+            ['Mon 12 Apr 2027, 4:45 pm', 'Lee Mei Ling (family)', 'Payment received', 'None', 'RM160.00 paid']
+          ]
+        },
+        khoo: {
+          senior: 'Mdm Khoo Bee Lin', date: 'Tue 13 Apr 2027', pickup: '8:00 am', appointment: '9:00 am', hours: 2,
+          address: '5 Lorong Contoh, Jelutong', hospital: 'Bukit Cahaya Hospital',
+          family: 'Khoo Wei Ming', paid: 'Thu 8 Apr 2027, 3:40 pm', receipt: 'IR-2027-0037',
+          companion: 'Wong Jia Hui', backup: 'Nurul Aina', assigned: 'Thu 8 Apr 2027, 5:00 pm', step: 6, reported: true,
+          times: ['', '7:40 am', '8:01 am', '8:26 am', '9:04 am', '9:35 am', '9:58 am'], reportAt: '10:06 am',
+          clock: { checkIn: 481, checkOut: 598, report: 606 },
+          autoRelease: 'Wed 14 Apr 2027, 10:06 am',
+          notes: ['Mdm Khoo was ready at 8:00 am.', 'We waited at the clinic on level 1. Her turn came at 9:04 am.'],
+          next: 'No next appointment was given.',
+          audit: [
+            ['Fri 9 Apr 2027, 10:00 am', ADMIN_RAVI, 'Backup assigned', 'None', 'Nurul Aina'],
+            ['Thu 8 Apr 2027, 5:00 pm', ADMIN_RAVI, 'Companion assigned', 'None', 'Wong Jia Hui'],
+            ['Thu 8 Apr 2027, 3:40 pm', 'Khoo Wei Ming (family)', 'Payment received', 'None', 'RM80.00 paid']
+          ]
+        },
+        gopal: {
+          senior: 'Mr Gopal Nair', date: 'Tue 13 Apr 2027', pickup: '9:30 am', appointment: '10:30 am', hours: 3,
+          address: '21 Jalan Sampel, Air Itam', hospital: 'Teluk Permai Medical Centre',
+          family: 'Priya Nair', paid: 'Thu 8 Apr 2027, 11:30 am', receipt: 'IR-2027-0036',
+          companion: 'Farid Hassan', backup: '', assigned: 'Thu 8 Apr 2027, 2:00 pm', step: 0, late: true,
+          audit: [
+            ['Thu 8 Apr 2027, 2:00 pm', ADMIN_RAVI, 'Companion assigned', 'None', 'Farid Hassan'],
+            ['Thu 8 Apr 2027, 11:30 am', 'Priya Nair (family)', 'Payment received', 'None', 'RM120.00 paid']
+          ]
+        },
+        ismail: {
+          senior: 'Mr Ismail Yusof', date: 'Tue 13 Apr 2027', pickup: '2:00 pm', appointment: '3:00 pm', hours: 4,
+          address: '3 Lorong Sampel, Bayan Lepas', hospital: 'Seri Bayu Specialist Centre',
+          family: 'Nor Aini Ismail', paid: 'Tue 13 Apr 2027, 7:55 am', receipt: 'IR-2027-0043',
+          companion: '', backup: '', step: 0,
+          audit: [
+            ['Tue 13 Apr 2027, 7:55 am', 'Nor Aini Ismail (family)', 'Payment received', 'None', 'RM160.00 paid']
+          ]
+        },
+        devi: {
+          senior: 'Mrs Devi Raman', date: 'Tue 13 Apr 2027', pickup: '3:30 pm', appointment: '4:15 pm', hours: 2,
+          address: '9 Lorong Contoh, Tanjung Bungah', hospital: 'Teluk Permai Medical Centre',
+          family: 'Anand Raman', paid: 'Fri 9 Apr 2027, 9:20 am', receipt: 'IR-2027-0038',
+          companion: 'Nurul Aina', backup: 'Aisyah Rahman', assigned: 'Fri 9 Apr 2027, 11:15 am', step: 0,
+          audit: [
+            ['Mon 12 Apr 2027, 9:00 am', ADMIN_RAVI, 'Backup assigned', 'None', 'Aisyah Rahman'],
+            ['Fri 9 Apr 2027, 11:15 am', ADMIN_RAVI, 'Companion assigned', 'None', 'Nurul Aina'],
+            ['Fri 9 Apr 2027, 9:20 am', 'Anand Raman (family)', 'Payment received', 'None', 'RM80.00 paid']
+          ]
+        },
+        tan: {
+          senior: 'Mr Tan Boon Huat', date: 'Wed 14 Apr 2027', pickup: '10:00 am', appointment: '11:00 am', hours: 3,
+          address: '14 Jalan Contoh, Gelugor', hospital: 'Bukit Cahaya Hospital',
+          family: 'Tan Li Na', paid: 'Tue 13 Apr 2027, 8:30 am', receipt: 'IR-2027-0044',
+          companion: '', backup: '', step: 0,
+          audit: [
+            ['Tue 13 Apr 2027, 8:30 am', 'Tan Li Na (family)', 'Payment received', 'None', 'RM120.00 paid']
+          ]
+        },
+        siti: {
+          senior: 'Mdm Siti Aminah', date: 'Thu 15 Apr 2027', pickup: '8:30 am', appointment: '9:30 am', hours: 2,
+          address: '30 Jalan Sampel, Balik Pulau', hospital: 'Seri Bayu Specialist Centre',
+          family: 'Zainab Ahmad', paid: 'Sun 11 Apr 2027, 8:10 pm', receipt: 'IR-2027-0040',
+          companion: 'Wong Jia Hui', backup: '', assigned: 'Mon 12 Apr 2027, 10:15 am', step: 0,
+          audit: [
+            ['Mon 12 Apr 2027, 10:15 am', ADMIN_RAVI, 'Companion assigned', 'None', 'Wong Jia Hui'],
+            ['Sun 11 Apr 2027, 8:10 pm', 'Zainab Ahmad (family)', 'Payment received', 'None', 'RM80.00 paid']
+          ]
+        },
+        apr27: {
+          senior: 'Mrs Lee Siew Hoon', date: 'Tue 27 Apr 2027', pickup: '1:30 pm', appointment: '2:30 pm', hours: 3,
+          address: '12 Jalan Contoh, George Town', hospital: 'Bukit Cahaya Hospital',
+          family: 'Lee Mei Ling', paid: 'Fri 9 Apr 2027, 12:40 pm', receipt: 'IR-2027-0039',
+          companion: 'Aisyah Rahman', backup: '', assigned: 'Fri 9 Apr 2027, 3:00 pm', step: 0,
+          cancelledAt: 'Mon 12 Apr 2027, 8:25 pm', refundLate: false,
+          audit: [
+            ['Fri 9 Apr 2027, 3:00 pm', ADMIN_RAVI, 'Companion assigned', 'None', 'Aisyah Rahman'],
+            ['Fri 9 Apr 2027, 12:40 pm', 'Lee Mei Ling (family)', 'Payment received', 'None', 'RM120.00 paid']
+          ]
+        }
+      };
+
+      var id = new URLSearchParams(location.search).get('trip');
+      if (!TRIPS[id]) { id = 'apr13'; }
+      var trip = TRIPS[id];
+      var paidSen = trip.hours * Proto.price.hourSen;
+      var pay = Proto.payout(paidSen);
+      var possessive = trip.senior + "'s trip";
+
+      document.title = possessive + ' · Iring admin';
+      text('title', possessive);
+      text('when', trip.date + ' · pickup ' + trip.pickup + ' · ' + trip.hospital);
+      text('fact-senior', trip.senior);
+      text('fact-pickup', trip.pickup + ' at ' + trip.address);
+      text('fact-hospital', trip.hospital + ', appointment ' + trip.appointment);
+      text('fact-hours', String(trip.hours));
+      text('fact-family', trip.family);
+      text('paid-line', 'Paid by ' + trip.family + ' on ' + trip.paid + ', through a licensed payment provider. Receipt ' + trip.receipt + '.');
+      text('price-label', 'Price (' + trip.hours + ' hours at RM40)');
+      text('price', Proto.money(pay.price));
+      text('commission', Proto.money(pay.commission));
+      text('share', Proto.money(pay.share));
+      text('perkeso', Proto.money(pay.perkeso));
+      text('take-home', Proto.money(pay.takeHome));
+
+      /* The trip as it is now: from the shared demo for Mrs Lee today, else from the example, with the admin's
+         assignments and the family's cancelling from this browser. */
+      function now() {
+        var mine = (Proto.admin().assign || {})[id] || {};
+        var s = {
+          companion: mine.companion || trip.companion,
+          companionAt: mine.companion ? (findAudit('Companion assigned') || {}).time : trip.assigned,
+          backup: mine.backup !== undefined ? mine.backup : trip.backup,
+          cancelled: !!(Proto.draft().cancelled || {})[id] && !!trip.cancelledAt
+        };
+        if (trip.live) {
+          var live = Proto.liveTrip();
+          s.step = live.step; s.sos = live.sos; s.checkedOut = live.checkedOut; s.reported = live.reported; s.answer = live.answer;
+          s.chip = Proto.liveStatus(live);
+        } else {
+          s.step = trip.step; s.sos = false; s.reported = !!trip.reported; s.checkedOut = trip.step === 6; s.answer = '';
+          if (s.cancelled) { s.chip = ['danger', 'x', 'Cancelled by the family']; }
+          else if (!s.companion) { s.chip = ['warning', '', 'Unassigned']; }
+          else if (trip.late) { s.chip = ['warning', 'alert', 'Late check-in']; }
+          else if (trip.step === 6) { s.chip = ['success', 'check', 'Home, report sent']; }
+          else { s.chip = ['', '', 'Companion assigned']; }
+        }
+        return s;
+      }
+
+      /* The admin's own rows for this trip, from this browser, newest first. */
+      function demoRows() {
+        return (Proto.admin().audit || []).filter(function (row) { return row.trip === id; }).reverse();
+      }
+      function findAudit(action) {
+        var row = demoRows().filter(function (r) { return r.action === action; })[0];
+        return row ? { time: Proto.demoTime(row.at), who: row.who } : null;
+      }
+
+      function timelineItems(s) {
+        var items = [{ label: 'Booked and paid', time: trip.paid, done: true }];
+        if (s.cancelled) {
+          items.push({ label: 'Cancelled by the family', time: trip.cancelledAt, done: true });
+          return items;
+        }
+        items.push({ label: s.companion ? 'Companion assigned: ' + s.companion : 'Companion assigned', time: s.companion ? s.companionAt : '', done: !!s.companion });
+        if (!s.companion) { return items; }
+        for (var i = 1; i < Proto.steps.length; i++) {
+          var item = { label: Proto.steps[i], time: trip.times ? trip.times[i] : '', done: s.step >= i };
+          if (i === 2 && s.step >= 2) { item.gps = 'Check-in: trip PIN confirmed, selfie taken, GPS at the pickup address'; }
+          if (i === 6 && s.step >= 6) { item.gps = s.checkedOut ? 'Check-out: GPS at the drop-off address, ' + trip.times[6] : 'Not checked out yet'; }
+          items.push(item);
+        }
+        if (s.sos) { items.splice(items.length - (6 - Math.max(s.step, 0)), 0, { label: 'SOS sent, with the location', time: '10:12 am', done: true, sos: true }); }
+        items.push({ label: 'Visit report sent', time: trip.reportAt, done: s.reported });
+        var answer = s.answer === 'confirmed' ? 'The family confirmed the report' :
+          (s.answer === 'problem' ? 'The family reported a problem' : 'The family confirms the report, or 24 hours pass');
+        items.push({ label: answer, time: s.answer ? trip.answerAt : '', done: s.answer === 'confirmed', problem: s.answer === 'problem' });
+        return items;
+      }
+
+      function renderTimeline(s) {
+        var list = byId('timeline');
+        list.textContent = '';
+        var nowMarked = false;
+        timelineItems(s).forEach(function (item, i) {
+          var li = document.createElement('li');
+          var mark = String(i + 1);
+          var suffix = '';
+          if (item.done || item.problem) { li.className = 'done'; mark = item.problem || item.sos ? '!' : '✓'; suffix = item.problem || item.sos ? '' : ' (done)'; }
+          else if (!nowMarked && !s.cancelled) { li.className = 'now'; mark = '●'; suffix = ' (next)'; nowMarked = true; }
+          var dot = document.createElement('span');
+          dot.className = 'dot';
+          dot.setAttribute('aria-hidden', 'true');
+          dot.textContent = mark;
+          var label = document.createElement('span');
+          label.className = 'label';
+          label.textContent = item.label + suffix;
+          if (item.gps) {
+            var small = document.createElement('small');
+            small.innerHTML = '<i data-icon="pin"></i>';
+            small.appendChild(document.createTextNode(item.gps));
+            label.appendChild(small);
+          }
+          li.appendChild(dot);
+          li.appendChild(label);
+          if (item.time && (item.done || item.problem)) {
+            var time = document.createElement('span');
+            time.className = 'time';
+            time.textContent = item.time;
+            li.appendChild(time);
+          }
+          list.appendChild(li);
+        });
+        Proto.drawIcons(list);
+      }
+
+      function renderReport(s) {
+        byId('report').hidden = !s.reported;
+        byId('no-report').hidden = s.reported;
+        text('no-report-text', s.cancelled ? 'No visit report: the trip was cancelled.' :
+          'No visit report yet. The companion writes it after checking out.');
+        if (!s.reported) { return; }
+        text('report-when', 'Sent at ' + trip.reportAt + ' by ' + s.companion + '.');
+        var notes = byId('report-notes');
+        notes.textContent = '';
+        trip.notes.forEach(function (note) {
+          var li = document.createElement('li');
+          li.textContent = note;
+          notes.appendChild(li);
+        });
+        text('report-next', trip.next);
+        if (s.answer === 'confirmed') { Proto.chip(byId('report-answer'), 'success', 'check', 'Confirmed at ' + trip.answerAt); }
+        else if (s.answer === 'problem') { Proto.chip(byId('report-answer'), 'warning', 'alert', 'Problem reported at ' + trip.answerAt); }
+        else { Proto.chip(byId('report-answer'), '', 'clock', 'Not yet'); }
+      }
+
+      /* The payout, with the checks PayoutRelease needs before an admin can approve it. Times are minutes on
+         Tue 13 Apr 2027, the day of the trips that have started. */
+      function day13(minutes) { return minutes === undefined ? null : new Date(Date.UTC(2027, 3, 13, 0, minutes)); }
+      function renderPayout(s) {
+        var approved = ((Proto.admin().payouts || {})[id] || {}).at;
+        var c = trip.clock || {};
+        var ready = Proto.releasable(
+          s.step >= 2 ? day13(c.checkIn) : null,
+          s.checkedOut ? day13(c.checkOut) : null,
+          s.reported ? day13(c.report) : null,
+          s.answer === 'confirmed' ? day13(c.answer) : null,
+          day13(Proto.demoNow()));
+        var note = '';
+        if (s.cancelled) {
+          Proto.chip(byId('payout-status'), '', '', 'No payout: cancelled');
+          note = trip.refundLate ? 'What the companion gets when a family cancels late: to be confirmed.' : 'The trip was cancelled before it started.';
+        } else if (approved) {
+          Proto.chip(byId('payout-status'), 'success', 'check', 'Approved');
+          note = 'Approved on ' + Proto.demoTime(approved) + ' by ' + Proto.adminUser.name + '. Next: the bank transfer.';
+        } else if (ready) {
+          Proto.chip(byId('payout-status'), 'warning', 'money', 'Ready to approve');
+          note = 'All the checks are done. An admin approves it on Payouts.';
+        } else if (s.step < 2) {
+          Proto.chip(byId('payout-status'), '', 'clock', 'After the trip');
+          note = "The payout needs a check-in, a check-out and a visit report, then the family's confirmation or 24 hours after the report. Then an admin approves it.";
+        } else {
+          Proto.chip(byId('payout-status'), '', 'clock', 'Waiting for checks');
+          if (!s.reported) { note = "Still needed: the check-out and the visit report, then the family's confirmation or 24 hours after the report."; }
+          else if (s.answer === 'problem') { note = 'The family reported a problem. What this does to the payout: to be confirmed.'; }
+          else { note = "Still needed: the family's confirmation, or 24 hours after the report (" + (trip.autoRelease || 'Wed 14 Apr 2027, 1:10 pm') + ').'; }
+        }
+        text('payout-note', note);
+
+        var refund = byId('refund-line');
+        refund.hidden = !s.cancelled;
+        if (s.cancelled) {
+          var refundSen = Proto.refund(paidSen, trip.refundLate);
+          var done = ((Proto.admin().refunds || {})[id] || {}).at;
+          Proto.chip(byId('refund-status'), done ? 'success' : 'warning', done ? 'check' : 'clock',
+            Proto.money(refundSen) + ' of ' + Proto.money(paidSen) + (done ? ', approved' : ', to approve'));
+        }
+      }
+
+      function renderTrail(s) {
+        var rows = demoRows().map(function (row) {
+          return [Proto.demoTime(row.at), row.who + ' (' + row.role.toLowerCase() + ')', row.action, row.from || 'None', row.to || 'None'];
+        });
+        if (s.cancelled) {
+          rows.push([trip.cancelledAt, trip.family + ' (family)', 'Trip cancelled, refund requested', s.companion ? 'Companion assigned' : 'Unassigned', 'Cancelled']);
+        }
+        rows = rows.concat(trip.audit);
+        var body = byId('trail');
+        body.textContent = '';
+        rows.forEach(function (row) {
+          var tr = document.createElement('tr');
+          row.forEach(function (cell) {
+            var td = document.createElement('td');
+            td.textContent = cell;
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        });
+      }
+
+      function render() {
+        var s = now();
+        Proto.chip(byId('status'), s.chip[0], s.chip[1], s.chip[2]);
+        byId('sos-chip').hidden = !s.sos;
+        byId('sos').hidden = !s.sos;
+        text('sos-who', s.companion);
+        byId('late').hidden = !trip.late || s.cancelled;
+        text('late-text', (s.companion || 'The companion') + " hasn't checked in for the " + trip.pickup + ' pickup.');
+        byId('unassigned').hidden = !!s.companion || s.cancelled;
+        byId('assign-link').href = 'a3-trips.html#trip-' + id;
+        byId('cancelled').hidden = !s.cancelled;
+        text('cancelled-text', 'The family cancelled this trip on ' + trip.cancelledAt + '.');
+        text('fact-companion', s.companion ? s.companion + ' (verified)' : 'None yet');
+        text('fact-backup', s.backup || 'None yet');
+        byId('call-companion').hidden = !s.companion;
+        renderTimeline(s);
+        renderReport(s);
+        renderPayout(s);
+        renderTrail(s);
+      }
+
+      byId('handled').addEventListener('click', function () {
+        /* The row first, while the demo's clock still counts the SOS. */
+        Proto.audit({ type: 'trips', trip: 'apr13', action: 'SOS marked as handled', record: "Mrs Lee Siew Hoon's trip, Tue 13 Apr 2027, 9:00 am", from: 'SOS open', to: 'Handled' });
+        var state = Proto.load();
+        state.sos = false;
+        Proto.save(state);
+        render();
+        byId('title').setAttribute('tabindex', '-1');
+        byId('title').focus();
+        Proto.toast('SOS marked as handled.');
+      });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

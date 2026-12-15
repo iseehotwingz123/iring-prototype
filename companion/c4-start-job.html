@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Start job · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .card .icon-list { margin-bottom: var(--space-4); }
+    .page > section { margin-top: var(--space-6); }
+    .done-line { display: flex; gap: var(--space-2); align-items: flex-start; font-weight: 600; }
+    .done-line .icon { margin-top: 0.2em; color: var(--color-success); }
+    .form-note { margin-top: var(--space-3); }
+    #checked-in .note, #declined .note { font-size: var(--text-body); }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="c2-jobs.html">Iring<span class="visually-hidden">, Jobs</span></a>
+      <span class="chip">Companion</span>
+    </header>
+
+    <main class="page">
+      <p class="muted">Tue 13 Apr 2027 · Mrs Lee Siew Hoon</p>
+      <h1>Start the job</h1>
+
+      <div class="card">
+        <ul class="icon-list">
+          <li><i data-icon="clock"></i><span>Pickup 9:00 am</span></li>
+          <li><i data-icon="pin"></i><span>12 Jalan Contoh, George Town</span></li>
+          <li><i data-icon="hospital"></i><span>Then to Seri Bayu Specialist Centre</span></li>
+        </ul>
+        <a class="btn btn-block btn-secondary" href="tel:+6040000002"><i data-icon="phone"></i> Call the family</a>
+      </div>
+
+      <div id="declined" hidden>
+        <div class="note"><i data-icon="x"></i><span>You've declined this job, so you can't start it.</span></div>
+        <a class="btn btn-block" href="c2-jobs.html">Back to my jobs</a>
+      </div>
+
+      <section id="set-off" aria-labelledby="set-off-title">
+        <h2 id="set-off-title">1. Set off</h2>
+        <div id="set-off-todo">
+          <p>Tap this when you leave for the pickup. The family then sees that you're on your way.</p>
+          <button class="btn btn-block" type="button" id="on-my-way"><i data-icon="arrow"></i> I'm on my way</button>
+        </div>
+        <p class="done-line" id="set-off-done" tabindex="-1" hidden><i data-icon="check"></i><span>On your way since 8:35 am. The family can see it.</span></p>
+      </section>
+
+      <section id="check-in" aria-labelledby="check-in-title">
+        <h2 id="check-in-title">2. Check in at the pickup</h2>
+        <form id="check-in-form" novalidate>
+          <p>When you're with Mrs Lee at the pickup address, do these 3 things.</p>
+
+          <div class="field">
+            <label for="pin">The family's trip PIN</label>
+            <p class="hint" id="pin-hint">Ask the family for it. It has 4 numbers.</p>
+            <input class="input input-short" type="text" id="pin" name="pin" inputmode="numeric" autocomplete="off" aria-describedby="pin-hint">
+            <p class="error" id="pin-error" hidden></p>
+          </div>
+          <div class="note note-info"><i data-icon="info"></i><span>Prototype: the family's PIN is 2468.</span></div>
+
+          <div class="field">
+            <p class="label">A selfie</p>
+            <div class="capture">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="camera"></i></span>
+              <div class="capture-body">
+                <p id="selfie-status" aria-live="polite">No selfie yet.</p>
+                <button class="btn btn-secondary" type="button" id="selfie" aria-describedby="selfie-status"><i data-icon="camera"></i> <span class="capture-action">Take selfie</span></button>
+              </div>
+            </div>
+            <p class="error" id="selfie-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <p class="label">Your location</p>
+            <div class="capture">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="pin"></i></span>
+              <div class="capture-body">
+                <p id="gps-status" aria-live="polite">Not checked yet.</p>
+                <button class="btn btn-secondary" type="button" id="gps" aria-describedby="gps-status gps-hint"><i data-icon="pin"></i> <span class="capture-action">Check my location</span></button>
+              </div>
+            </div>
+            <p class="hint" id="gps-hint">GPS checks that you're at the pickup address.</p>
+            <p class="error" id="gps-error" hidden></p>
+          </div>
+
+          <button class="btn btn-lg btn-block" type="submit">Check in</button>
+          <p class="small muted form-note">Prototype: no camera or GPS is used, and nothing is sent.</p>
+        </form>
+
+        <div id="checked-in" hidden>
+          <div class="note note-info"><i data-icon="check"></i><span>Checked in at 9:02 am: PIN confirmed, selfie taken and location checked.</span></div>
+          <a class="btn btn-lg btn-block" href="c5-job-active.html">Continue the job</a>
+        </div>
+      </section>
+
+      <div class="app-foot">
+        <div class="note"><i data-icon="info"></i><span>You're a companion, not a nurse. Don't give medical advice.</span></div>
+        <p>Trouble checking in?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Start job: "I'm on my way" moves the shared demo to On the way. Checking in with the family's PIN, a selfie and
+       GPS moves it to Picked up and opens During the job, so the family's and the office's screens follow.
+       Prototype: the PIN is always 2468, and the selfie and GPS are samples. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      var PIN = '2468';
+      var done = {};
+
+      function render() {
+        var step = Proto.load().step;
+        var declined = step === 0 && Proto.companion().job === 'declined';
+        byId('declined').hidden = !declined;
+        byId('set-off').hidden = declined;
+        byId('check-in').hidden = declined;
+        byId('set-off-todo').hidden = step > 0;
+        byId('set-off-done').hidden = step === 0;
+        byId('check-in-form').hidden = step >= 2;
+        byId('checked-in').hidden = step < 2;
+      }
+
+      byId('on-my-way').addEventListener('click', function () {
+        Proto.companion({ job: 'accepted' });
+        var state = Proto.load();
+        state.step = Math.max(state.step, 1);
+        Proto.save(state);
+        render();
+        byId('set-off-done').focus();
+        Proto.toast('The family now sees: ' + Proto.steps[1]);
+      });
+
+      /* The sample selfie and GPS check. */
+      function captured(button, html, status, action) {
+        var tile = button.closest('.capture');
+        tile.classList.add('is-added');
+        tile.querySelector('.capture-thumb').innerHTML = html;
+        byId(button.id + '-status').innerHTML = '<i data-icon="check"></i><span>' + status + '</span>';
+        button.querySelector('.capture-action').textContent = action;
+        Proto.drawIcons(tile);
+        done[button.id] = true;
+        checks.clearError(button);
+      }
+      byId('selfie').addEventListener('click', function () {
+        captured(this, '<img src="../assets/avatar-companion.svg" alt="">', 'Selfie added.', 'Retake selfie');
+      });
+      byId('gps').addEventListener('click', function () {
+        captured(this, '<i data-icon="pin"></i>', "You're at the pickup address.", 'Check again');
+      });
+
+      var checks = Proto.form(byId('check-in-form'), {
+        checks: {
+          'pin': function (el) {
+            var value = el.value.replace(/\s/g, '');
+            if (!value) { return "Enter the family's trip PIN."; }
+            if (!/^\d{4}$/.test(value)) { return 'The PIN has 4 numbers.'; }
+            return value === PIN ? '' : "That PIN doesn't match. Ask the family to check it.";
+          },
+          'selfie': function () { return done.selfie ? '' : 'Take a selfie.'; },
+          'gps': function () { return done.gps ? '' : 'Check your location.'; }
+        },
+        onValid: function () {
+          Proto.companion({ job: 'accepted', checkIn: '9:02 am' });
+          var state = Proto.load();
+          state.step = Math.max(state.step, 2);
+          Proto.save(state);
+          location.href = 'c5-job-active.html';
+        }
+      });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

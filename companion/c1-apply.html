@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Apply · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .step-count { margin-bottom: var(--space-1); }
+    form .stack { margin-top: var(--space-5); }
+    .form-note { margin-top: var(--space-3); }
+    #review .card { margin-top: var(--space-4); }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="../public/p1-home.html">Iring</a>
+      <a class="btn btn-secondary" href="tel:+6040000000"><i data-icon="phone"></i> Help</a>
+    </header>
+
+    <main class="page">
+      <h1 id="title">Apply to be a companion</h1>
+
+      <div id="apply">
+        <p>You'll need your MyKad, your police clearance and your first-aid certificate.</p>
+
+        <form id="details-form" novalidate>
+          <p class="muted step-count">Step 1 of 4</p>
+          <h2 id="details-title" tabindex="-1">Your details</h2>
+          <div class="field">
+            <label for="name">Your full name</label>
+            <p class="hint" id="name-hint">As it is on your MyKad.</p>
+            <input class="input" type="text" id="name" name="name" autocomplete="name" aria-describedby="name-hint">
+            <p class="error" id="name-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="phone">Mobile number</label>
+            <p class="hint" id="phone-hint">So the Iring team can reach you.</p>
+            <input class="input" type="tel" id="phone" name="phone" autocomplete="tel" aria-describedby="phone-hint">
+            <p class="error" id="phone-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="area">Where in Penang do you live?</label>
+            <p class="hint" id="area-hint">Your town or area, for example Bayan Lepas. Jobs are in Penang only for now.</p>
+            <input class="input" type="text" id="area" name="area" autocomplete="address-level2" aria-describedby="area-hint">
+            <p class="error" id="area-error" hidden></p>
+          </div>
+          <div class="stack">
+            <button class="btn btn-lg btn-block" type="submit">Continue</button>
+          </div>
+        </form>
+
+        <form id="mykad-form" novalidate hidden>
+          <p class="muted step-count">Step 2 of 4</p>
+          <h2 id="mykad-title" tabindex="-1">Your MyKad</h2>
+          <p>Take a photo of each side. Make sure all the words are clear.</p>
+          <div class="note note-info"><i data-icon="info"></i><span>Prototype: no camera opens and nothing is sent. The button adds a sample photo.</span></div>
+          <div class="field">
+            <p class="label">Front of your MyKad</p>
+            <div class="capture">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="camera"></i></span>
+              <div class="capture-body">
+                <p id="mykad-front-status" aria-live="polite">No photo yet.</p>
+                <button class="btn btn-secondary" type="button" id="mykad-front" data-kind="photo" aria-describedby="mykad-front-status"><i data-icon="camera"></i> <span class="capture-action">Take photo</span><span class="visually-hidden">, front of MyKad</span></button>
+              </div>
+            </div>
+            <p class="error" id="mykad-front-error" hidden></p>
+          </div>
+          <div class="field">
+            <p class="label">Back of your MyKad</p>
+            <div class="capture">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="camera"></i></span>
+              <div class="capture-body">
+                <p id="mykad-back-status" aria-live="polite">No photo yet.</p>
+                <button class="btn btn-secondary" type="button" id="mykad-back" data-kind="photo" aria-describedby="mykad-back-status"><i data-icon="camera"></i> <span class="capture-action">Take photo</span><span class="visually-hidden">, back of MyKad</span></button>
+              </div>
+            </div>
+            <p class="error" id="mykad-back-error" hidden></p>
+          </div>
+          <div class="stack">
+            <button class="btn btn-lg btn-block" type="submit">Continue</button>
+            <button class="btn btn-block btn-secondary" type="button" data-back>Back</button>
+          </div>
+        </form>
+
+        <form id="selfie-form" novalidate hidden>
+          <p class="muted step-count">Step 3 of 4</p>
+          <h2 id="selfie-title" tabindex="-1">A selfie</h2>
+          <p>Face the camera in good light. The Iring team checks it against your MyKad.</p>
+          <div class="note note-info"><i data-icon="info"></i><span>Prototype: no camera opens. The button adds a drawing instead of a photo.</span></div>
+          <div class="field">
+            <p class="label">Your selfie</p>
+            <div class="capture">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="camera"></i></span>
+              <div class="capture-body">
+                <p id="selfie-status" aria-live="polite">No selfie yet.</p>
+                <button class="btn btn-secondary" type="button" id="selfie" data-kind="selfie" aria-describedby="selfie-status"><i data-icon="camera"></i> <span class="capture-action">Take selfie</span></button>
+              </div>
+            </div>
+            <p class="error" id="selfie-error" hidden></p>
+          </div>
+          <div class="stack">
+            <button class="btn btn-lg btn-block" type="submit">Continue</button>
+            <button class="btn btn-block btn-secondary" type="button" data-back>Back</button>
+          </div>
+        </form>
+
+        <form id="documents-form" novalidate hidden>
+          <p class="muted step-count">Step 4 of 4</p>
+          <h2 id="documents-title" tabindex="-1">Your certificates</h2>
+          <p>Add a photo or a file of each one.</p>
+          <div class="note note-info"><i data-icon="info"></i><span>Prototype: no files open and nothing is sent. The button adds a sample document.</span></div>
+          <div class="field">
+            <p class="label">Police clearance</p>
+            <div class="capture">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="upload"></i></span>
+              <div class="capture-body">
+                <p id="police-status" aria-live="polite">Not added yet.</p>
+                <button class="btn btn-secondary" type="button" id="police" data-kind="document" aria-describedby="police-status"><i data-icon="upload"></i> <span class="capture-action">Add document</span><span class="visually-hidden">, police clearance</span></button>
+              </div>
+            </div>
+            <p class="error" id="police-error" hidden></p>
+          </div>
+          <div class="field">
+            <p class="label">First-aid certificate</p>
+            <div class="capture">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="upload"></i></span>
+              <div class="capture-body">
+                <p id="first-aid-status" aria-live="polite">Not added yet.</p>
+                <button class="btn btn-secondary" type="button" id="first-aid" data-kind="document" aria-describedby="first-aid-status"><i data-icon="upload"></i> <span class="capture-action">Add document</span><span class="visually-hidden">, first-aid certificate</span></button>
+              </div>
+            </div>
+            <p class="error" id="first-aid-error" hidden></p>
+          </div>
+          <div class="field">
+            <label class="check" for="consent">
+              <input type="checkbox" id="consent" name="consent">
+              <span>I agree that Iring may keep my MyKad photos, selfie and certificates to check my application.</span>
+            </label>
+            <p class="error" id="consent-error" hidden></p>
+          </div>
+          <div class="stack">
+            <button class="btn btn-lg btn-block" type="submit">Send application</button>
+            <button class="btn btn-block btn-secondary" type="button" data-back>Back</button>
+          </div>
+          <p class="small muted form-note">Prototype: nothing is sent.</p>
+        </form>
+      </div>
+
+      <div id="review" hidden>
+        <p><span class="chip chip-warning"><i data-icon="clock"></i> Under review</span></p>
+        <div class="note note-info" id="review-note" role="status" tabindex="-1"><i data-icon="check"></i><span>Thanks, <span id="review-name"></span>. We've got your application.</span></div>
+        <p>The Iring team checks your MyKad, selfie, police clearance and first-aid certificate. Once you're approved, you can start taking jobs.</p>
+        <div class="card">
+          <h2>What you sent</h2>
+          <ul class="icon-list">
+            <li><i data-icon="user"></i><span id="sent-details"></span></li>
+            <li><i data-icon="card"></i><span>MyKad, front and back</span></li>
+            <li><i data-icon="camera"></i><span>Selfie</span></li>
+            <li><i data-icon="file"></i><span>Police clearance</span></li>
+            <li><i data-icon="file"></i><span>First-aid certificate</span></li>
+          </ul>
+        </div>
+        <p><a class="tap-link" href="../admin/a5-companion-review.html"><i data-icon="eye"></i> See what the office sees</a></p>
+      </div>
+
+      <div class="app-foot">
+        <div class="note"><i data-icon="info"></i><span>Companions are not nurses and don't give medical advice.</span></div>
+        <p>Questions about applying?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Apply: details, MyKad front and back, a selfie, and the certificates, one step at a time, then "Under review".
+       The photos and documents are samples: no camera or file picker opens and nothing leaves the page. The finished
+       application stays in this browser, so coming back shows "Under review". "Restart the demo" clears it. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      var steps = ['details-form', 'mykad-form', 'selfie-form', 'documents-form'];
+      var added = {};
+      var checkers = {};
+
+      function show(index) {
+        steps.forEach(function (id, i) { byId(id).hidden = i !== index; });
+        byId(steps[index].replace('-form', '-title')).focus();
+      }
+
+      /* The sample photos and documents. */
+      var actions = { photo: 'Retake photo', selfie: 'Retake selfie', document: 'Replace document' };
+      var results = { photo: 'Photo added.', selfie: 'Selfie added.', document: 'Document added.' };
+      document.querySelectorAll('[data-kind]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var kind = button.dataset.kind;
+          var tile = button.closest('.capture');
+          tile.classList.add('is-added');
+          tile.querySelector('.capture-thumb').innerHTML = kind === 'selfie' ?
+            '<img src="../assets/avatar-companion.svg" alt="">' : '<i data-icon="' + (kind === 'document' ? 'file' : 'card') + '"></i>';
+          byId(button.id + '-status').innerHTML = '<i data-icon="check"></i><span>' + results[kind] + '</span>';
+          button.querySelector('.capture-action').textContent = actions[kind];
+          Proto.drawIcons(tile);
+          added[button.id] = true;
+          checkers[button.form.id].clearError(button);
+        });
+      });
+      function needs(id, message) {
+        return function () { return added[id] ? '' : message; };
+      }
+
+      checkers['details-form'] = Proto.form(byId('details-form'), {
+        checks: {
+          'name': function (el) { return el.value.trim() ? '' : 'Enter your full name.'; },
+          'phone': function (el) {
+            var value = el.value.trim();
+            return value ? Proto.phoneProblem(value) : 'Enter your mobile number.';
+          },
+          'area': function (el) { return el.value.trim() ? '' : 'Enter where in Penang you live.'; }
+        },
+        onValid: function () { show(1); }
+      });
+
+      checkers['mykad-form'] = Proto.form(byId('mykad-form'), {
+        checks: {
+          'mykad-front': needs('mykad-front', 'Take a photo of the front of your MyKad.'),
+          'mykad-back': needs('mykad-back', 'Take a photo of the back of your MyKad.')
+        },
+        onValid: function () { show(2); }
+      });
+
+      checkers['selfie-form'] = Proto.form(byId('selfie-form'), {
+        checks: { 'selfie': needs('selfie', 'Take a selfie.') },
+        onValid: function () { show(3); }
+      });
+
+      checkers['documents-form'] = Proto.form(byId('documents-form'), {
+        checks: {
+          'police': needs('police', 'Add your police clearance.'),
+          'first-aid': needs('first-aid', 'Add your first-aid certificate.'),
+          'consent': function (el) { return el.checked ? '' : 'Tick the box to agree. We need it to check your application.'; }
+        },
+        onValid: function () {
+          Proto.companion({
+            application: { name: byId('name').value.trim(), phone: byId('phone').value.trim(), area: byId('area').value.trim() }
+          });
+          showReview(true);
+        }
+      });
+
+      document.querySelectorAll('[data-back]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          checkers[button.form.id].reset();
+          show(steps.indexOf(button.form.id) - 1);
+        });
+      });
+
+      function showReview(moveFocus) {
+        var application = Proto.companion().application;
+        byId('title').textContent = 'Application sent';
+        document.title = 'Application sent · Iring';
+        byId('review-name').textContent = application.name;
+        byId('sent-details').textContent = application.name + ', ' + application.phone + ', ' + application.area;
+        byId('apply').hidden = true;
+        byId('review').hidden = false;
+        if (moveFocus) { byId('review-note').focus(); }
+      }
+
+      /* Already sent on an earlier visit. */
+      if (Proto.companion().application) { showReview(false); }
+    })();
+  </script>
+</body>
+</html>

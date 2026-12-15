@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Payouts · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    main > section { margin-top: var(--space-5); }
+    main > section > h2 { margin-bottom: var(--space-2); }
+    .payout-table { min-width: 900px; }
+    .payout-table td.money { white-space: nowrap; }
+    .payout-table th.money { min-width: 5.5rem; }
+    .payout-table td:first-child { min-width: 9rem; }
+    .payout-table .checks { min-width: 13rem; }
+    .payout-table .btn { white-space: nowrap; }
+    .job strong, .job .sub { display: block; }
+    .section-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+    .section-top p { margin: 0; flex: 1 1 24rem; }
+    tfoot td { font-weight: 700; border-bottom: 0; }
+    .sum { margin-bottom: var(--space-3); }
+  </style>
+</head>
+<body class="admin">
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      <nav aria-label="Admin">
+        <a href="a2-dashboard.html">Dashboard</a>
+        <a href="a3-trips.html">Trips</a>
+        <a href="a5-companion-review.html">Companion review</a>
+        <a href="a6-payouts.html" aria-current="page">Payouts</a>
+        <a href="a7-refunds.html">Refunds</a>
+        <a href="a8-website-pages.html">Website pages</a>
+        <a href="a9-audit-log.html">Audit log</a>
+        <a href="a10-settings.html">Settings</a>
+        <a href="a1-sign-in.html">Log out</a>
+      </nav>
+    </aside>
+
+    <main>
+      <h1>Payouts</h1>
+      <p>A payout can be approved once the job has a check-in, a check-out and a visit report, and then the family confirms the report or 24 hours pass after it. You approve each payout yourself.</p>
+      <p>Each job's price is split the same way: 25% commission to Iring, and 75% to the companion. PERKESO takes 1.25% of the companion's share.</p>
+      <div class="note"><i data-icon="info"></i><span>How a problem reported by the family pauses the 24-hour release: to be confirmed.</span></div>
+
+      <div class="stats">
+        <div class="card">Ready to approve<b id="stat-ready"></b></div>
+        <div class="card">Waiting for checks<b id="stat-waiting"></b></div>
+        <div class="card">Approved, to pay<b id="stat-approved"></b></div>
+      </div>
+
+      <section class="card scroll" tabindex="0" aria-labelledby="ready-title">
+        <h2 id="ready-title" tabindex="-1">Ready to approve</h2>
+        <p class="small muted" id="ready-none" hidden>No payouts are ready right now.</p>
+        <table class="payout-table" id="ready-table">
+          <thead><tr><th scope="col">Job</th><th scope="col">Release checks</th><th scope="col" class="money">Price</th><th scope="col" class="money">Commission (25%)</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th><th scope="col">Admin approval</th></tr></thead>
+          <tbody id="ready"></tbody>
+        </table>
+      </section>
+
+      <section class="card scroll" tabindex="0" aria-labelledby="waiting-title">
+        <h2 id="waiting-title">Waiting for checks</h2>
+        <p class="small muted">Jobs that have started. They're ready once every check is done.</p>
+        <p class="small muted" id="waiting-none" hidden>No jobs are waiting.</p>
+        <table class="payout-table" id="waiting-table">
+          <thead><tr><th scope="col">Job</th><th scope="col">Release checks</th><th scope="col" class="money">Price</th><th scope="col" class="money">Commission (25%)</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th><th scope="col">Admin approval</th></tr></thead>
+          <tbody id="waiting"></tbody>
+        </table>
+      </section>
+
+      <section class="card scroll" tabindex="0" aria-labelledby="approved-title">
+        <div class="section-top">
+          <h2 id="approved-title" tabindex="-1">Approved, to pay</h2>
+          <button class="btn btn-secondary" type="button" id="export"><i data-icon="download"></i> Export bank file</button>
+        </div>
+        <p class="small muted">The bank file lists these payouts for the bank transfer. Prototype: no file is made. Its format, and how a transfer is then recorded as paid: to be confirmed.</p>
+        <table class="payout-table">
+          <thead><tr><th scope="col">Job</th><th scope="col">Bank account</th><th scope="col">Approved</th><th scope="col" class="money">Price</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th></tr></thead>
+          <tbody id="approved"></tbody>
+          <tfoot><tr><td colspan="4">Total</td><td class="money" id="approved-share"></td><td class="money" id="approved-perkeso"></td><td class="money" id="approved-take-home"></td></tr></tfoot>
+        </table>
+      </section>
+
+      <section class="card scroll" tabindex="0" aria-labelledby="paid-title">
+        <h2 id="paid-title">Paid</h2>
+        <p class="small muted">Paid by bank transfer. Money records are never changed or deleted: a mistake is fixed with a new reversing entry.</p>
+        <table class="payout-table">
+          <thead><tr><th scope="col">Job</th><th scope="col">Bank account</th><th scope="col">Paid</th><th scope="col" class="money">Price</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th></tr></thead>
+          <tbody id="paid"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="approve-dialog" aria-labelledby="approve-title">
+    <h2 id="approve-title">Approve this payout?</h2>
+    <p id="approve-job"></p>
+    <dl class="sum" id="approve-sum"></dl>
+    <p id="approve-bank"></p>
+    <p class="small muted">Prototype: no money moves.</p>
+    <div class="stack">
+      <button class="btn btn-block" type="button" id="approve-confirm"><i data-icon="check"></i> Approve payout</button>
+      <button class="btn btn-block btn-secondary" type="button" data-close>Cancel</button>
+    </div>
+  </dialog>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Payouts: each job's release checks, as src/Domain/PayoutRelease.php (Proto.releasable), and its split, as
+       src/Domain/JobPayout.php (Proto.payout). A ready payout still needs an admin to approve it. Mrs Lee's job today
+       follows the shared demo: the check-in (C4), the check-out and report (C6) and the family's answer (F7). Other jobs
+       are examples. Approving stays in this browser, adds an audit row and shows on Earnings (C7). Nothing is paid. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      function at(day, hour, minute) { return new Date(Date.UTC(2027, 3, day, hour, minute)); }
+      var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      function time(d) { return Proto.formatTime(d.getUTCHours() + ':' + d.getUTCMinutes()); }
+      function day(d) { return DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' Apr'; }
+
+      var JOBS = [
+        { id: 'tan12', date: 'Mon 12 Apr 2027', senior: 'Mr Tan Boon Huat', hours: 3, companion: 'Nurul Aina', bank: '3307',
+          checkIn: at(12, 9, 1), checkOut: at(12, 12, 2), report: at(12, 12, 15), confirmed: at(12, 14, 40) },
+        { id: 'siti12', date: 'Mon 12 Apr 2027', senior: 'Mdm Siti Aminah', hours: 4, companion: 'Wong Jia Hui', bank: '6620',
+          checkIn: at(12, 8, 58), checkOut: at(12, 13, 0), report: at(12, 13, 12), confirmed: at(12, 15, 5) },
+        { id: 'gopal09', date: 'Fri 9 Apr 2027', senior: 'Mr Gopal Nair', hours: 2, companion: 'Farid Hassan', bank: '9154',
+          checkIn: at(9, 14, 0), checkOut: at(9, 15, 58), report: at(9, 16, 10), confirmed: null },
+        { id: 'khoo', trip: 'khoo', date: 'Tue 13 Apr 2027', senior: 'Mdm Khoo Bee Lin', hours: 2, companion: 'Wong Jia Hui', bank: '6620',
+          checkIn: at(13, 8, 1), checkOut: at(13, 9, 58), report: at(13, 10, 6), confirmed: null },
+        { id: 'apr13', trip: 'apr13', live: true, date: 'Tue 13 Apr 2027', senior: 'Mrs Lee Siew Hoon', hours: 4, companion: 'Aisyah Rahman', bank: '4821' },
+        { id: 'khoo08', date: 'Thu 8 Apr 2027', senior: 'Mdm Khoo Bee Lin', hours: 3, companion: 'Aisyah Rahman', bank: '4821',
+          approved: 'Fri 9 Apr 2027, 10:20 am by Nadia Tan' },
+        { id: 'lee06', date: 'Tue 6 Apr 2027', senior: 'Mrs Lee Siew Hoon', hours: 2, companion: 'Aisyah Rahman', bank: '4821', paid: 'Fri 9 Apr 2027' },
+        { id: 'ismail01', date: 'Thu 1 Apr 2027', senior: 'Mr Ismail Yusof', hours: 5, companion: 'Aisyah Rahman', bank: '4821', paid: 'Tue 6 Apr 2027' }
+      ];
+
+      /* Mrs Lee's job today, from the shared demo. */
+      function withLive(job) {
+        if (!job.live) { return job; }
+        var live = Proto.liveTrip();
+        return Object.assign({}, job, {
+          hidden: !live.checkedIn || live.cancelled,
+          checkIn: live.checkedIn ? at(13, 9, 2) : null,
+          checkOut: live.checkedOut ? at(13, 13, 0) : null,
+          report: live.reported ? at(13, 13, 10) : null,
+          confirmed: live.answer === 'confirmed' ? at(13, 13, 32) : null,
+          problem: live.answer === 'problem'
+        });
+      }
+
+      function now() { return at(13, 0, Proto.demoNow()); }
+      function isReady(job) { return Proto.releasable(job.checkIn, job.checkOut, job.report, job.confirmed, now()); }
+      function approvedAt(job) { return ((Proto.admin().payouts || {})[job.id] || {}).at; }
+
+      /* Where each job is: paid, approved, ready or waiting. */
+      function state(job) {
+        if (job.paid) { return 'paid'; }
+        if (job.approved || approvedAt(job)) { return 'approved'; }
+        return isReady(job) ? 'ready' : 'waiting';
+      }
+
+      function checkItem(done, words) {
+        return '<li class="' + (done ? 'is-done' : 'is-todo') + '"><i data-icon="' + (done ? 'check' : 'clock') + '"></i><span>' +
+          (done ? '' : 'Not yet: ') + words + '</span></li>';
+      }
+      function checksHtml(job) {
+        var html = checkItem(!!job.checkIn, job.checkIn ? 'Checked in, ' + time(job.checkIn) : 'checked in');
+        html += checkItem(!!job.checkOut, job.checkOut ? 'Checked out, ' + time(job.checkOut) : 'checked out');
+        html += checkItem(!!job.report, job.report ? 'Visit report sent, ' + time(job.report) : 'visit report');
+        if (job.confirmed) {
+          html += checkItem(true, 'Family confirmed, ' + time(job.confirmed));
+        } else if (job.report && isReady(job)) {
+          var passed = new Date(job.report.getTime() + 24 * 60 * 60 * 1000);
+          html += checkItem(true, '24 hours passed after the report, ' + day(passed) + ', ' + time(passed));
+        } else if (job.problem) {
+          html += checkItem(false, 'the family reported a problem. What this does to the payout: to be confirmed');
+        } else {
+          var from = job.report ? ' (' + day(new Date(job.report.getTime() + 24 * 60 * 60 * 1000)) + ', ' + time(job.report) + ')' : '';
+          html += checkItem(false, 'family confirms, or 24 hours pass after the report' + from);
+        }
+        return '<ul class="checks">' + html + '</ul>';
+      }
+
+      function jobHtml(job) {
+        var senior = job.trip ? '<a class="tap-link" href="a4-trip-detail.html?trip=' + job.trip + '">' + job.senior + '</a>' : job.senior;
+        return '<td class="job"><strong>' + job.date + '</strong><span class="sub">' + senior + '</span><span class="sub">Companion: ' + job.companion + '</span></td>';
+      }
+      function moneyCells(pay, withCommission) {
+        return '<td class="money">' + Proto.money(pay.price) + '</td>' +
+          (withCommission ? '<td class="money">' + Proto.money(pay.commission) + '</td>' : '') +
+          '<td class="money">' + Proto.money(pay.share) + '</td>' +
+          '<td class="money">' + Proto.money(pay.perkeso) + '</td>' +
+          '<td class="money">' + Proto.money(pay.takeHome) + '</td>';
+      }
+
+      function render() {
+        var rows = { ready: '', waiting: '', approved: '', paid: '' };
+        var counts = { ready: 0, waiting: 0 };
+        var totals = { share: 0, perkeso: 0, takeHome: 0, count: 0 };
+        JOBS.map(withLive).forEach(function (job) {
+          if (job.hidden) { return; }
+          var pay = Proto.payout(job.hours * Proto.price.hourSen);
+          var where = state(job);
+          var bank = '<td>' + Proto.masked('bank', job.bank) + '</td>';
+          if (where === 'ready' || where === 'waiting') {
+            counts[where] += 1;
+            var action = where === 'ready' ?
+              '<button class="btn" type="button" data-approve="' + job.id + '"><i data-icon="check"></i> Approve<span class="visually-hidden"> payout for ' + job.companion + ', ' + job.date + '</span></button>' :
+              '<span class="muted">Not yet</span>';
+            rows[where] += '<tr>' + jobHtml(job) + '<td>' + checksHtml(job) + '</td>' + moneyCells(pay, true) + '<td>' + action + '</td></tr>';
+          } else if (where === 'approved') {
+            var when = job.approved || Proto.demoTime(approvedAt(job)) + ' by ' + Proto.adminUser.name;
+            rows.approved += '<tr>' + jobHtml(job) + bank + '<td>' + when + '</td>' + moneyCells(pay, false) + '</tr>';
+            totals.share += pay.share; totals.perkeso += pay.perkeso; totals.takeHome += pay.takeHome; totals.count += 1;
+          } else {
+            rows.paid += '<tr>' + jobHtml(job) + bank + '<td>' + job.paid + '</td>' + moneyCells(pay, false) + '</tr>';
+          }
+        });
+        Object.keys(rows).forEach(function (key) { byId(key).innerHTML = rows[key]; Proto.drawIcons(byId(key)); });
+        byId('ready-none').hidden = counts.ready > 0;
+        byId('ready-table').hidden = counts.ready === 0;
+        byId('waiting-none').hidden = counts.waiting > 0;
+        byId('waiting-table').hidden = counts.waiting === 0;
+        byId('stat-ready').textContent = counts.ready;
+        byId('stat-waiting').textContent = counts.waiting;
+        byId('stat-approved').textContent = Proto.money(totals.takeHome);
+        byId('approved-share').textContent = Proto.money(totals.share);
+        byId('approved-perkeso').textContent = Proto.money(totals.perkeso);
+        byId('approved-take-home').textContent = Proto.money(totals.takeHome);
+        exportCount = totals.count;
+        exportTotal = totals.takeHome;
+      }
+      var exportCount = 0;
+      var exportTotal = 0;
+
+      /* Approving one payout: the split and the bank account first, then the admin confirms. */
+      var dialogEl = byId('approve-dialog');
+      var dialog = null;
+      var picked = null;
+      document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-approve]');
+        if (!button) { return; }
+        picked = JOBS.map(withLive).filter(function (job) { return job.id === button.dataset.approve; })[0];
+        var pay = Proto.payout(picked.hours * Proto.price.hourSen);
+        byId('approve-job').textContent = picked.companion + ' · ' + picked.senior + ' · ' + picked.date;
+        byId('approve-sum').innerHTML =
+          '<div><dt>Price (' + picked.hours + ' hours at RM40)</dt><dd>' + Proto.money(pay.price) + '</dd></div>' +
+          '<div><dt>Commission (25%)</dt><dd>' + Proto.money(pay.commission) + '</dd></div>' +
+          '<div><dt>Companion\'s share (75%)</dt><dd>' + Proto.money(pay.share) + '</dd></div>' +
+          '<div><dt>PERKESO (1.25% of the share)</dt><dd>minus ' + Proto.money(pay.perkeso) + '</dd></div>' +
+          '<div class="total"><dt>Take-home</dt><dd>' + Proto.money(pay.takeHome) + '</dd></div>';
+        byId('approve-bank').innerHTML = 'To bank account ' + Proto.masked('bank', picked.bank) + ', in ' + picked.companion + "'s name.";
+        dialog = Proto.dialog(dialogEl, button);
+      });
+
+      byId('approve-confirm').addEventListener('click', function () {
+        var job = JOBS.map(withLive).filter(function (j) { return j.id === picked.id; })[0];
+        /* The checks are run again: something may have changed in another tab. */
+        if (state(job) !== 'ready') {
+          dialog.close(byId('ready-title'));
+          render();
+          Proto.toast("This payout isn't ready any more. Check its release checks.");
+          return;
+        }
+        var pay = Proto.payout(job.hours * Proto.price.hourSen);
+        var row = Proto.audit({
+          type: 'money', trip: job.trip || '', action: 'Payout approved',
+          record: job.companion + ', ' + job.senior + "'s trip, " + job.date,
+          from: 'Ready to approve', to: 'Approved: ' + Proto.money(pay.takeHome) + ' take-home'
+        });
+        var all = Proto.admin().payouts || {};
+        all[job.id] = { status: 'approved', at: row.at };
+        Proto.admin({ payouts: all });
+        render();
+        dialog.close(byId('approved-title'));
+        Proto.toast('Payout approved: ' + Proto.money(pay.takeHome) + ' to ' + job.companion + '. Prototype: no money moves.');
+      });
+
+      byId('export').addEventListener('click', function () {
+        if (!exportCount) { Proto.toast('No approved payouts to export.'); return; }
+        Proto.audit({
+          type: 'money', action: 'Bank file exported', record: 'Approved payouts',
+          from: 'None', to: exportCount + (exportCount === 1 ? ' payout, ' : ' payouts, ') + Proto.money(exportTotal) + ' take-home'
+        });
+        Proto.toast('Bank file for ' + exportCount + (exportCount === 1 ? ' payout' : ' payouts') + ' (' + Proto.money(exportTotal) + '). Prototype: no file is made, and its format is to be confirmed.');
+      });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

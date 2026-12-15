@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Check out and report · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    #report-form > section { margin-bottom: var(--space-6); }
+    #report-form > section > p { margin-bottom: var(--space-4); }
+    .form-note { margin-top: var(--space-3); }
+    #sent .note, #not-yet .note { font-size: var(--text-body); }
+    #sent .card { margin-top: var(--space-4); }
+    #sent .sum { margin-bottom: var(--space-3); }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="c2-jobs.html">Iring<span class="visually-hidden">, Jobs</span></a>
+      <span class="chip">Companion</span>
+    </header>
+
+    <main class="page">
+      <p class="muted">Tue 13 Apr 2027 · Mrs Lee Siew Hoon</p>
+      <h1>Check out and report</h1>
+
+      <div id="not-yet" hidden>
+        <div class="note"><i data-icon="info"></i><span>You can check out once Mrs Lee is home. First tap "We're home" on the job screen.</span></div>
+        <a class="btn btn-lg btn-block" href="c5-job-active.html">Back to the job</a>
+      </div>
+
+      <form id="report-form" novalidate hidden>
+        <section aria-labelledby="check-out-title">
+          <h2 id="check-out-title">1. Check out</h2>
+          <p>Do this at the drop-off, once Mrs Lee is home.</p>
+          <div class="field">
+            <div class="capture" id="check-out-tile">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="pin"></i></span>
+              <div class="capture-body">
+                <p id="check-out-status" aria-live="polite">Not checked out yet.</p>
+                <button class="btn btn-secondary" type="button" id="check-out" aria-describedby="check-out-status check-out-hint"><i data-icon="pin"></i> <span class="capture-action">Check out with GPS</span></button>
+              </div>
+            </div>
+            <p class="hint" id="check-out-hint">GPS checks that you're at 12 Jalan Contoh, George Town.</p>
+            <p class="error" id="check-out-error" hidden></p>
+          </div>
+        </section>
+
+        <section aria-labelledby="times-title">
+          <h2 id="times-title">2. Times</h2>
+          <p>From the steps you tapped. The family sees them in the report.</p>
+          <div class="card">
+            <ol class="timeline">
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Picked up</span><span class="time">9:02 am</span></li>
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">At hospital</span><span class="time">9:31 am</span></li>
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">In consultation</span><span class="time">10:05 am</span></li>
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Heading home</span><span class="time">12:20 pm</span></li>
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Home</span><span class="time">1:00 pm</span></li>
+            </ol>
+          </div>
+        </section>
+
+        <section aria-labelledby="notes-title">
+          <h2 id="notes-title">3. Notes for the family</h2>
+          <p>Write facts only, like times and places. Don't write diagnoses, medicines or health advice.</p>
+          <div class="field">
+            <label for="note-pickup">At pickup (optional)</label>
+            <p class="hint" id="note-pickup-hint">For example: Ready at 9:00 am, with her walking stick.</p>
+            <textarea class="textarea" id="note-pickup" name="note_pickup" rows="3" aria-describedby="note-pickup-hint"></textarea>
+          </div>
+          <div class="field">
+            <label for="note-hospital">At the hospital</label>
+            <p class="hint" id="note-hospital-hint">For example: We waited at Clinic 3 on level 2. Her turn came at 10:05 am.</p>
+            <textarea class="textarea" id="note-hospital" name="note_hospital" rows="3" aria-describedby="note-hospital-hint"></textarea>
+            <p class="error" id="note-hospital-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="note-other">Anything else (optional)</label>
+            <p class="hint" id="note-other-hint">For example: The hospital gave her a card for the next appointment. It's in her handbag.</p>
+            <textarea class="textarea" id="note-other" name="note_other" rows="3" aria-describedby="note-other-hint"></textarea>
+          </div>
+        </section>
+
+        <section aria-labelledby="next-title">
+          <h2 id="next-title">4. Next appointment</h2>
+          <fieldset class="field" id="next-given">
+            <legend>Did the hospital give a next appointment?</legend>
+            <p class="error" id="next-given-error" hidden></p>
+            <label class="check"><input type="radio" name="next" value="yes"> <span>Yes</span></label>
+            <label class="check"><input type="radio" name="next" value="no"> <span>No</span></label>
+          </fieldset>
+          <div id="next-details" hidden>
+            <p>Copy it from the appointment card or letter.</p>
+            <div class="field">
+              <label for="next-date">Date</label>
+              <input class="input input-short" type="date" id="next-date" name="next_date" min="2027-04-14">
+              <p class="error" id="next-date-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="next-time">Time</label>
+              <input class="input input-short" type="time" id="next-time" name="next_time">
+              <p class="error" id="next-time-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="next-place">Where</label>
+              <select class="select" id="next-place" name="next_place">
+                <option>Seri Bayu Specialist Centre</option>
+                <option>Teluk Permai Medical Centre</option>
+                <option>Bukit Cahaya Hospital</option>
+                <option>Another hospital or clinic</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <div class="field">
+          <label class="check" for="facts-only">
+            <input type="checkbox" id="facts-only" name="facts_only">
+            <span>My report gives facts only: no diagnoses, medicines or health advice.</span>
+          </label>
+          <p class="error" id="facts-only-error" hidden></p>
+        </div>
+
+        <button class="btn btn-lg btn-block" type="submit">Send report</button>
+        <p class="small muted form-note">Prototype: no GPS is used, and nothing is sent.</p>
+      </form>
+
+      <div id="sent" hidden>
+        <div class="note note-info" id="sent-note" role="status" tabindex="-1"><i data-icon="check"></i><span>Report sent at 1:10 pm. The family can read it now.</span></div>
+        <div class="card">
+          <h2>Your pay for this job</h2>
+          <dl class="sum">
+            <div><dt>Your share (75%)</dt><dd data-fill="share">RM120.00</dd></div>
+            <div><dt>PERKESO (1.25% of your share)</dt><dd>minus <span data-fill="perkeso">RM1.50</span></dd></div>
+            <div class="total"><dt>You take home</dt><dd data-fill="take-home">RM118.50</dd></div>
+          </dl>
+          <p>We pay it by bank transfer once the family confirms the report or 24 hours pass, and the Iring team approves it.</p>
+        </div>
+        <div class="stack">
+          <a class="btn btn-block" href="c7-earnings.html"><i data-icon="money"></i> See my earnings</a>
+          <a class="btn btn-block btn-secondary" href="c2-jobs.html">Back to my jobs</a>
+        </div>
+        <p><a class="tap-link" href="../family/f7-visit-report.html">See what the family sees</a></p>
+      </div>
+
+      <div class="app-foot">
+        <div class="note"><i data-icon="info"></i><span>You're a companion, not a nurse. Don't give medical advice.</span></div>
+        <p>Questions or problems?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Check out and report: GPS check-out, then a visit report with the same parts the family reads on Visit report:
+       the times, factual notes and the next appointment. It opens once the shared demo is at Home. Sending keeps the
+       check-out and report times in this browser for Jobs and Earnings. Nothing is sent, and the family's Visit report
+       always shows its example notes. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      function fill(key, text) {
+        document.querySelectorAll('[data-fill="' + key + '"]').forEach(function (el) { el.textContent = text; });
+      }
+      var form = byId('report-form');
+      var pay = Proto.payout(4 * Proto.price.hourSen);
+      fill('share', Proto.money(pay.share));
+      fill('perkeso', Proto.money(pay.perkeso));
+      fill('take-home', Proto.money(pay.takeHome));
+
+      /* The family can only answer a report that was sent, so their answer on Visit report counts as sent too. */
+      function render() {
+        var home = Proto.load().step === 6;
+        var sent = !!Proto.companion().report || !!Proto.draft().report;
+        byId('not-yet').hidden = home;
+        form.hidden = !home || sent;
+        byId('sent').hidden = !home || !sent;
+      }
+
+      /* The sample GPS check-out. It's kept, so coming back to finish the report keeps it. */
+      function showCheckedOut() {
+        var button = byId('check-out');
+        var tile = byId('check-out-tile');
+        tile.classList.add('is-added');
+        byId('check-out-status').innerHTML = '<i data-icon="check"></i><span>Checked out at 1:00 pm, at the drop-off address.</span>';
+        button.querySelector('.capture-action').textContent = 'Check out again';
+        Proto.drawIcons(tile);
+      }
+      byId('check-out').addEventListener('click', function () {
+        Proto.companion({ checkOut: '1:00 pm' });
+        showCheckedOut();
+        checks.clearError(this);
+      });
+      if (Proto.companion().checkOut) { showCheckedOut(); }
+
+      /* The appointment's date and time are asked only if there is one. */
+      function nextGiven() {
+        var picked = form.querySelector('input[name="next"]:checked');
+        return picked ? picked.value : '';
+      }
+      form.querySelectorAll('input[name="next"]').forEach(function (input) {
+        input.addEventListener('change', function () {
+          byId('next-details').hidden = nextGiven() !== 'yes';
+          if (nextGiven() !== 'yes') {
+            checks.clearError(byId('next-date'));
+            checks.clearError(byId('next-time'));
+          }
+        });
+      });
+
+      var checks = Proto.form(form, {
+        checks: {
+          'check-out': function () { return Proto.companion().checkOut ? '' : 'Check out with GPS first.'; },
+          'note-hospital': function (el) { return el.value.trim() ? '' : 'Write what happened at the hospital, like where you waited.'; },
+          'next-given': function () { return nextGiven() ? '' : 'Choose Yes or No.'; },
+          'next-date': function (el) {
+            if (nextGiven() !== 'yes') { return ''; }
+            if (!el.value) { return 'Enter the date of the next appointment.'; }
+            return el.value < el.min ? 'The next appointment must be after this trip.' : '';
+          },
+          'next-time': function (el) {
+            if (nextGiven() !== 'yes') { return ''; }
+            return el.value ? '' : 'Enter the time of the next appointment.';
+          },
+          'facts-only': function (el) { return el.checked ? '' : 'Tick the box to confirm your report gives facts only.'; }
+        },
+        onValid: function () {
+          /* Prototype: the notes stay on this page. Only the times are kept, for Jobs and Earnings. */
+          Proto.companion({ checkOut: '1:00 pm', report: '1:10 pm' });
+          render();
+          byId('sent-note').focus();
+        }
+      });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

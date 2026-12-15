@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dashboard · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    body { font-size: 1rem; }
+    .shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+    .side { background: var(--color-surface); border-right: 1px solid var(--color-border); padding: var(--space-4); }
+    .side nav { display: grid; gap: var(--space-1); margin-top: var(--space-4); }
+    .side nav a { display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-sm); color: var(--color-text); text-decoration: none; }
+    .side nav a[aria-current] { background: var(--color-primary-soft); color: var(--color-primary-hover); font-weight: 700; }
+    main { padding: var(--space-6); }
+    .stats { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: var(--space-5); }
+    .stats .card { margin: 0; }
+    .stats b { display: block; font-size: var(--text-2xl); line-height: 1.2; }
+    .alert { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); border-left: 6px solid var(--color-warning); margin-bottom: var(--space-3); }
+    .alert p { margin: 0; flex: 1; min-width: 220px; }
+    .alert-sos { border: 3px solid var(--color-danger); background: var(--color-danger-soft); }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { text-align: left; padding: var(--space-3); border-bottom: 1px solid var(--color-border); }
+    th { color: var(--color-text-muted); font-size: 0.875rem; }
+    td.money, th.money { text-align: right; }
+    td .tap-link { margin: calc(-1 * var(--space-3)) 0; padding-block: var(--space-3); } /* As .admin td .tap-link in components.css. */
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+      .side { border-right: 0; border-bottom: 1px solid var(--color-border); }
+      .side nav { display: flex; flex-wrap: wrap; }
+      main { padding: var(--space-4); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      <nav aria-label="Admin">
+        <a href="a2-dashboard.html" aria-current="page">Dashboard</a>
+        <a href="a3-trips.html">Trips</a>
+        <a href="a5-companion-review.html">Companion review</a>
+        <a href="a6-payouts.html">Payouts</a>
+        <a href="a7-refunds.html">Refunds</a>
+        <a href="a8-website-pages.html">Website pages</a>
+        <a href="a9-audit-log.html">Audit log</a>
+        <a href="a10-settings.html">Settings</a>
+        <a href="a1-sign-in.html">Log out</a>
+      </nav>
+    </aside>
+
+    <main>
+      <h1>Today, Tue 13 Apr 2027</h1>
+
+      <div class="card alert alert-sos" id="sos" role="alert" hidden>
+        <p><span class="chip chip-danger"><i data-icon="alert"></i> SOS</span>
+          <strong>Aisyah Rahman</strong> · Mrs Lee Siew Hoon's trip · Seri Bayu Specialist Centre · sent 10:12 am</p>
+        <a class="btn" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
+        <button type="button" class="btn btn-secondary" id="handled">Mark as handled</button>
+      </div>
+
+      <div class="card alert" id="unassigned">
+        <p><span class="chip chip-warning">Unassigned</span> Mr Ismail Yusof, 2:00 pm, has no companion.</p>
+        <a class="btn btn-secondary" href="a3-trips.html#trip-ismail">Assign<span class="visually-hidden"> a companion to Mr Ismail Yusof's trip</span></a>
+      </div>
+      <div class="card alert">
+        <p><span class="chip chip-warning">Late check-in</span> Farid Hassan has not checked in for 9:30 am.</p>
+        <a class="btn btn-secondary" href="a4-trip-detail.html?trip=gopal">Open trip<span class="visually-hidden"> of Mr Gopal Nair</span></a>
+      </div>
+
+      <div class="stats" style="margin-top: var(--space-5)">
+        <div class="card">Trips today<b>5</b></div>
+        <div class="card">In progress<b id="progress"></b></div>
+        <div class="card">Unassigned<b id="unassigned-count">1</b></div>
+        <div class="card">Booked today<b>RM600.00</b></div>
+      </div>
+
+      <div class="card scroll">
+        <h2>Trips</h2>
+        <table>
+          <thead><tr><th>Start</th><th>Senior</th><th>Companion</th><th>Hospital</th><th>Status</th><th class="money">Price</th></tr></thead>
+          <tbody>
+            <tr><td>8:00 am</td><td><a class="tap-link" href="a4-trip-detail.html?trip=khoo">Mdm Khoo Bee Lin</a></td><td>Wong Jia Hui</td><td>Bukit Cahaya</td><td><span class="chip chip-success">Home, report sent</span></td><td class="money">RM80.00</td></tr>
+            <tr><td>9:00 am</td><td><a class="tap-link" href="a4-trip-detail.html?trip=apr13">Mrs Lee Siew Hoon</a></td><td>Aisyah Rahman</td><td>Seri Bayu</td><td><span class="chip" id="live"></span></td><td class="money">RM160.00</td></tr>
+            <tr><td>9:30 am</td><td><a class="tap-link" href="a4-trip-detail.html?trip=gopal">Mr Gopal Nair</a></td><td>Farid Hassan</td><td>Teluk Permai</td><td><span class="chip chip-warning">Late check-in</span></td><td class="money">RM120.00</td></tr>
+            <tr><td>2:00 pm</td><td><a class="tap-link" href="a4-trip-detail.html?trip=ismail">Mr Ismail Yusof</a></td><td id="ismail-companion">None yet</td><td>Seri Bayu</td><td><span class="chip chip-warning" id="ismail-status">Unassigned</span></td><td class="money">RM160.00</td></tr>
+            <tr><td>3:30 pm</td><td><a class="tap-link" href="a4-trip-detail.html?trip=devi">Mrs Devi Raman</a></td><td>Nurul Aina</td><td>Teluk Permai</td><td><span class="chip">Companion assigned</span></td><td class="money">RM80.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    (function () {
+      function render() {
+        var state = Proto.load();
+        var trip = Proto.liveTrip();
+        /* Mrs Lee's trip: its step, then "report sent" after the visit report (C6), and the family's answer (F7). */
+        Proto.chip.apply(null, [document.getElementById('live')].concat(Proto.liveStatus(trip)));
+        document.getElementById('progress').textContent = !trip.cancelled && state.step > 0 && state.step < 6 ? '1' : '0';
+        document.getElementById('sos').hidden = !state.sos;
+        /* Mr Ismail Yusof's trip, once a companion is assigned on the trips board (A3). */
+        var ismail = ((Proto.admin().assign || {}).ismail || {}).companion;
+        document.getElementById('unassigned').hidden = !!ismail;
+        document.getElementById('unassigned-count').textContent = ismail ? '0' : '1';
+        document.getElementById('ismail-companion').textContent = ismail || 'None yet';
+        if (ismail) { Proto.chip(document.getElementById('ismail-status'), '', '', 'Companion assigned'); }
+      }
+      document.getElementById('handled').addEventListener('click', function () {
+        /* The row first, while the demo's clock still counts the SOS. */
+        Proto.audit({ type: 'trips', trip: 'apr13', action: 'SOS marked as handled', record: "Mrs Lee Siew Hoon's trip, Tue 13 Apr 2027, 9:00 am", from: 'SOS open', to: 'Handled' });
+        var state = Proto.load();
+        state.sos = false;
+        Proto.save(state);
+        render();
+        /* The button has gone with the alert, so focus goes to the page heading. */
+        var title = document.querySelector('main h1');
+        title.setAttribute('tabindex', '-1');
+        title.focus();
+        Proto.toast('SOS marked as handled.');
+      });
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

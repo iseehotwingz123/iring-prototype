@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Job in progress · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="c2-jobs.html">Iring<span class="visually-hidden">, Jobs</span></a>
+      <span class="chip">Companion</span>
+    </header>
+
+    <main class="page">
+      <h1>Job in progress</h1>
+
+      <div class="note" id="sos-sent" role="alert" style="background: var(--color-danger-soft); color: var(--color-danger)" hidden>
+        <i data-icon="alert"></i>
+        <span><strong>SOS sent.</strong> The office has your location. <a href="../admin/a2-dashboard.html?sos=1" style="color: inherit">See what the office sees</a></span>
+      </div>
+
+      <div class="card">
+        <h2>Mrs Lee Siew Hoon, 74</h2>
+        <p><i data-icon="pin"></i> Seri Bayu Specialist Centre<br><span class="muted">Pickup: 12 Jalan Contoh, George Town</span></p>
+        <p>Walks with a stick. Speaks Hokkien and English.</p>
+        <a class="btn btn-block btn-secondary" href="tel:+6040000002"><i data-icon="phone"></i> Call the family</a>
+      </div>
+
+      <div class="card">
+        <h2>Next step</h2>
+        <button type="button" class="btn btn-block btn-lg" id="next"></button>
+        <p class="small muted" style="margin: var(--space-3) 0 0"><a class="tap-link" id="family-link" href="../family/f6-trip-status.html">See what the family sees</a></p>
+      </div>
+
+      <div class="card">
+        <ol class="timeline" id="timeline"></ol>
+      </div>
+
+      <button type="button" class="btn btn-sos" id="sos"><i data-icon="alert"></i> SOS</button>
+      <p class="muted small" style="margin-top: var(--space-3)">You are a companion, not a nurse. Don't give medical advice.</p>
+    </main>
+  </div>
+
+  <div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div>
+      <h2 id="confirm-title">Send SOS to the office?</h2>
+      <p>The office gets your alert and location. If someone is in danger, call 999 first.</p>
+      <button type="button" class="btn btn-sos" id="send">Send SOS</button>
+      <button type="button" class="btn btn-block btn-secondary" id="cancel">Cancel</button>
+    </div>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    (function () {
+      var actions = ['', "I'm on my way", "I've picked up Mrs Lee", "We're at the hospital",
+        'Consultation started', "We're heading home", "We're home"];
+      var next = document.getElementById('next');
+      var confirmBox = document.getElementById('confirm');
+
+      function render() {
+        var state = Proto.load();
+        next.textContent = state.step < 6 ? actions[state.step + 1] : 'Check out and write report';
+        document.getElementById('timeline').innerHTML = Proto.steps.map(function (name, i) {
+          var done = i <= state.step;
+          return '<li class="' + (done ? 'done' : '') + '"><span class="dot" aria-hidden="true">' + (done ? '✓' : i + 1) +
+            '</span><span class="label">' + name + (done ? ' (done)' : '') + '</span></li>';
+        }).join('');
+        document.getElementById('family-link').href = '../family/f6-trip-status.html?step=' + state.step;
+        document.getElementById('sos-sent').hidden = !state.sos;
+      }
+
+      next.addEventListener('click', function () {
+        var state = Proto.load();
+        if (state.step >= 6) { location.href = 'c6-check-out.html'; return; }
+        state.step += 1;
+        Proto.save(state);
+        render();
+        Proto.toast('The family now sees: ' + Proto.steps[state.step]);
+      });
+
+      function close() { confirmBox.hidden = true; document.getElementById('sos').focus(); }
+      document.getElementById('sos').addEventListener('click', function () {
+        confirmBox.hidden = false;
+        document.getElementById('cancel').focus();
+      });
+      document.getElementById('cancel').addEventListener('click', close);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !confirmBox.hidden) { close(); } });
+      document.getElementById('send').addEventListener('click', function () {
+        var state = Proto.load();
+        state.sos = true;
+        Proto.save(state);
+        render();
+        close();
+        window.scrollTo(0, 0);
+      });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

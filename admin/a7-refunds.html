@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Refunds · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    main > section { margin-top: var(--space-5); }
+    .refund-table { min-width: 880px; }
+    .refund-table td.money, .refund-table th.money { white-space: nowrap; }
+    .refund-table .sub, .refund-table td > strong { display: block; }
+    .rules .rows { margin-bottom: var(--space-3); }
+    .sum { margin-bottom: var(--space-3); }
+  </style>
+</head>
+<body class="admin">
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      <nav aria-label="Admin">
+        <a href="a2-dashboard.html">Dashboard</a>
+        <a href="a3-trips.html">Trips</a>
+        <a href="a5-companion-review.html">Companion review</a>
+        <a href="a6-payouts.html">Payouts</a>
+        <a href="a7-refunds.html" aria-current="page">Refunds</a>
+        <a href="a8-website-pages.html">Website pages</a>
+        <a href="a9-audit-log.html">Audit log</a>
+        <a href="a10-settings.html">Settings</a>
+        <a href="a1-sign-in.html">Log out</a>
+      </nav>
+    </aside>
+
+    <main>
+      <h1>Refunds</h1>
+      <p>When a family cancels a trip, the refund comes from the refund rules. You check the request and approve it. You can't change the amount.</p>
+
+      <section class="card scroll" tabindex="0" aria-labelledby="todo-title">
+        <h2 id="todo-title" tabindex="-1">To approve</h2>
+        <p class="small muted" id="todo-none" hidden>No refunds to approve.</p>
+        <table class="refund-table" id="todo-table">
+          <thead><tr><th scope="col">Trip</th><th scope="col">Cancelled</th><th scope="col">Notice before the pickup</th><th scope="col">Rule</th><th scope="col" class="money">Paid</th><th scope="col" class="money">Refund</th><th scope="col">Approve</th></tr></thead>
+          <tbody id="todo"></tbody>
+        </table>
+      </section>
+
+      <section class="card scroll" tabindex="0" aria-labelledby="done-title">
+        <h2 id="done-title" tabindex="-1">Approved</h2>
+        <p class="small muted">How a refund reaches the family: to be confirmed. Money records are never changed or deleted: a mistake is fixed with a new reversing entry.</p>
+        <table class="refund-table">
+          <thead><tr><th scope="col">Trip</th><th scope="col">Cancelled</th><th scope="col">Notice before the pickup</th><th scope="col">Rule</th><th scope="col" class="money">Paid</th><th scope="col" class="money">Refund</th><th scope="col">Approved</th></tr></thead>
+          <tbody id="done"></tbody>
+        </table>
+      </section>
+
+      <section class="card rules" aria-labelledby="rules-title">
+        <h2 id="rules-title">The refund rules</h2>
+        <ul class="rows">
+          <li><span class="when">Cancelled 24 hours or more before the trip starts</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
+          <li><span class="when">Cancelled less than 24 hours before the trip starts</span> <span class="chip chip-warning"><i data-icon="alert"></i> 50% refund</span></li>
+          <li><span class="when">If no companion comes</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
+        </ul>
+        <p class="small muted">Notice is counted to the pickup time. Whether a trip starts at the pickup or at the appointment: to be confirmed.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="approve-dialog" aria-labelledby="approve-title">
+    <h2 id="approve-title">Approve this refund?</h2>
+    <p id="approve-trip"></p>
+    <p id="approve-rule"></p>
+    <dl class="sum">
+      <div><dt>Paid</dt><dd id="approve-paid"></dd></div>
+      <div class="total"><dt>Refund</dt><dd id="approve-refund"></dd></div>
+    </dl>
+    <p id="approve-to"></p>
+    <p class="small muted">Prototype: no money moves.</p>
+    <div class="stack">
+      <button class="btn btn-block" type="button" id="approve-confirm"><i data-icon="check"></i> Approve refund</button>
+      <button class="btn btn-block btn-secondary" type="button" data-close>Cancel</button>
+    </div>
+  </dialog>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Refunds: each cancelled trip, the notice the family gave, and the refund from the rules in
+       src/Domain/RefundPolicy.php (Proto.refund). The admin approves it and can't change it. A trip the family cancels
+       on Cancel booking (F9) in this browser joins the list. Approving stays in this browser and adds an audit row. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      function at(month, day, hour, minute) { return new Date(Date.UTC(2027, month - 1, day, hour, minute)); }
+      var DAY_MS = 24 * 60 * 60 * 1000;
+
+      var REQUESTS = [
+        { id: 'apr13', trip: 'apr13', fromCancel: true, senior: 'Mrs Lee Siew Hoon', date: 'Tue 13 Apr 2027', pickup: '9:00 am',
+          starts: at(4, 13, 9, 0), hours: 4, family: 'Lee Mei Ling', cancelled: at(4, 12, 20, 15), cancelledText: 'Mon 12 Apr 2027, 8:15 pm' },
+        { id: 'apr27', trip: 'apr27', fromCancel: true, senior: 'Mrs Lee Siew Hoon', date: 'Tue 27 Apr 2027', pickup: '1:30 pm',
+          starts: at(4, 27, 13, 30), hours: 3, family: 'Lee Mei Ling', cancelled: at(4, 12, 20, 25), cancelledText: 'Mon 12 Apr 2027, 8:25 pm' },
+        { id: 'gopal16', senior: 'Mr Gopal Nair', date: 'Fri 16 Apr 2027', pickup: '9:30 am',
+          starts: at(4, 16, 9, 30), hours: 3, family: 'Priya Nair', cancelled: at(4, 13, 7, 40), cancelledText: 'Tue 13 Apr 2027, 7:40 am' },
+        { id: 'devi12', senior: 'Mrs Devi Raman', date: 'Mon 12 Apr 2027', pickup: '2:00 pm',
+          starts: at(4, 12, 14, 0), hours: 2, family: 'Anand Raman', cancelled: at(4, 12, 8, 5), cancelledText: 'Mon 12 Apr 2027, 8:05 am',
+          approved: 'Mon 12 Apr 2027, 9:30 am by Nadia Tan' }
+      ];
+
+      /* "12 hours 45 minutes", for the notice the family gave. */
+      function duration(ms) {
+        var minutes = Math.round(ms / 60000);
+        var parts = [[Math.floor(minutes / 1440), 'day'], [Math.floor(minutes % 1440 / 60), 'hour'], [minutes % 60, 'minute']];
+        return parts.filter(function (p) { return p[0] > 0; }).map(function (p) { return p[0] + ' ' + p[1] + (p[0] === 1 ? '' : 's'); }).join(' ');
+      }
+
+      /* The refund for a request, as RefundPolicy works it out: all of it with 24 hours' notice or more, else 50%. */
+      function work(request) {
+        var paid = request.hours * Proto.price.hourSen;
+        var lessThan24Hours = request.starts - request.cancelled < DAY_MS;
+        return { paid: paid, late: lessThan24Hours, refund: Proto.refund(paid, lessThan24Hours) };
+      }
+
+      function visible() {
+        var cancelled = Proto.draft().cancelled || {};
+        return REQUESTS.filter(function (r) { return !r.fromCancel || cancelled[r.id]; });
+      }
+      function approvedText(r) {
+        var mine = (Proto.admin().refunds || {})[r.id];
+        if (mine) { return Proto.demoTime(mine.at) + ' by ' + Proto.adminUser.name; }
+        return r.approved || '';
+      }
+
+      function cells(r, w) {
+        var trip = r.trip ? '<a class="tap-link" href="a4-trip-detail.html?trip=' + r.trip + '">' + r.senior + '</a>' : r.senior;
+        var rule = w.late ?
+          '<span class="chip chip-warning"><i data-icon="alert"></i> Less than 24 hours: 50%</span>' :
+          '<span class="chip chip-success"><i data-icon="check"></i> 24 hours or more: full</span>';
+        return '<td><strong>' + r.date + ', ' + r.pickup + '</strong><span class="sub">' + trip + '</span></td>' +
+          '<td>' + r.cancelledText + '<span class="sub">by ' + r.family + ' (family)</span></td>' +
+          '<td>' + duration(r.starts - r.cancelled) + '</td>' +
+          '<td>' + rule + '</td>' +
+          '<td class="money">' + Proto.money(w.paid) + '</td>' +
+          '<td class="money"><strong>' + Proto.money(w.refund) + '</strong></td>';
+      }
+
+      function render() {
+        var todo = '';
+        var done = '';
+        var count = 0;
+        visible().forEach(function (r) {
+          var w = work(r);
+          var approved = approvedText(r);
+          if (approved) {
+            done += '<tr>' + cells(r, w) + '<td>' + approved + '</td></tr>';
+          } else {
+            count += 1;
+            todo += '<tr>' + cells(r, w) + '<td><button class="btn" type="button" data-approve="' + r.id + '"><i data-icon="check"></i> Approve<span class="visually-hidden"> refund for ' + r.senior + ', ' + r.date + '</span></button></td></tr>';
+          }
+        });
+        byId('todo').innerHTML = todo;
+        byId('done').innerHTML = done;
+        Proto.drawIcons(byId('todo'));
+        Proto.drawIcons(byId('done'));
+        byId('todo-none').hidden = count > 0;
+        byId('todo-table').hidden = count === 0;
+      }
+
+      var dialog = null;
+      var picked = null;
+      document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-approve]');
+        if (!button) { return; }
+        picked = REQUESTS.filter(function (r) { return r.id === button.dataset.approve; })[0];
+        var w = work(picked);
+        byId('approve-trip').textContent = picked.senior + ' · ' + picked.date + ', ' + picked.pickup + ' · cancelled ' + picked.cancelledText;
+        byId('approve-paid').textContent = Proto.money(w.paid);
+        byId('approve-rule').textContent = 'Cancelled ' + duration(picked.starts - picked.cancelled) + ' before the pickup, so ' +
+          (w.late ? 'less than 24 hours before: 50% back.' : '24 hours or more before: all of it back.');
+        byId('approve-refund').textContent = Proto.money(w.refund);
+        byId('approve-to').textContent = 'It goes to ' + picked.family + ', who paid for the trip.';
+        dialog = Proto.dialog(byId('approve-dialog'), button);
+      });
+
+      byId('approve-confirm').addEventListener('click', function () {
+        var w = work(picked);
+        var row = Proto.audit({
+          type: 'money', trip: picked.trip || '', action: 'Refund approved',
+          record: picked.senior + "'s trip, " + picked.date + ', ' + picked.pickup,
+          from: 'Requested', to: 'Approved: ' + Proto.money(w.refund) + ' of ' + Proto.money(w.paid)
+        });
+        var all = Proto.admin().refunds || {};
+        all[picked.id] = { at: row.at };
+        Proto.admin({ refunds: all });
+        render();
+        dialog.close(byId('done-title'));
+        Proto.toast('Refund approved: ' + Proto.money(w.refund) + ' to ' + picked.family + '. Prototype: no money moves.');
+      });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

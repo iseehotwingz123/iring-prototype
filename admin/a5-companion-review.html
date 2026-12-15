@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Companion review · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .queue h2 { font-size: var(--text-body); margin-top: var(--space-5); }
+    .queue h2:first-child { margin-top: 0; }
+    .queue ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+    .queue a {
+      display: grid; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); text-decoration: none;
+    }
+    .queue a:hover { border-color: var(--color-primary); }
+    .queue a[aria-current] { border: 2px solid var(--color-primary); background: var(--color-primary-soft); }
+    .queue a strong { color: var(--color-primary-hover); text-decoration: underline; }
+    .queue .chip { justify-self: start; }
+    .applicant { scroll-margin-top: var(--space-4); }
+    .facts { margin: 0 0 var(--space-4); }
+    .facts > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+    .facts dt { color: var(--color-text-muted); }
+    .facts dd { margin: 0; }
+    .facts .hint { display: block; }
+    .docs { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); margin: 0 0 var(--space-5); padding: 0; list-style: none; }
+    .decision { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+    .doc-view {
+      display: grid; place-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-4); margin-bottom: var(--space-4);
+      border: 2px dashed var(--color-border-input); border-radius: var(--radius-md); background: var(--color-primary-soft); color: var(--color-primary-hover); text-align: center;
+    }
+    .doc-view .icon { width: 64px; height: 64px; }
+    .doc-view img { width: 120px; height: 120px; }
+    .doc-view p { margin: 0; }
+  </style>
+</head>
+<body class="admin">
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      <nav aria-label="Admin">
+        <a href="a2-dashboard.html">Dashboard</a>
+        <a href="a3-trips.html">Trips</a>
+        <a href="a5-companion-review.html" aria-current="page">Companion review</a>
+        <a href="a6-payouts.html">Payouts</a>
+        <a href="a7-refunds.html">Refunds</a>
+        <a href="a8-website-pages.html">Website pages</a>
+        <a href="a9-audit-log.html">Audit log</a>
+        <a href="a10-settings.html">Settings</a>
+        <a href="a1-sign-in.html">Log out</a>
+      </nav>
+    </aside>
+
+    <main>
+      <h1>Companion review</h1>
+      <p>Check each applicant's MyKad, selfie, police clearance and first-aid certificate, then approve or reject them.</p>
+
+      <div class="split">
+        <nav class="queue" aria-label="Applicants">
+          <h2 id="waiting-title">Waiting for review <span id="waiting-count"></span></h2>
+          <ul id="waiting" aria-labelledby="waiting-title"></ul>
+          <p class="muted" id="waiting-none" hidden>No one is waiting.</p>
+          <h2 id="decided-title">Decided</h2>
+          <ul id="decided" aria-labelledby="decided-title"></ul>
+        </nav>
+
+        <section class="card applicant" id="detail" aria-labelledby="name">
+          <p class="muted" id="sent"></p>
+          <h2 id="name" tabindex="-1"></h2>
+          <p aria-live="polite"><span class="chip" id="status"></span></p>
+          <p id="decided-line" hidden></p>
+
+          <dl class="facts">
+            <div><dt>Mobile number</dt><dd id="phone"></dd></div>
+            <div><dt>Lives in</dt><dd id="area"></dd></div>
+            <div><dt>MyKad number</dt><dd><span id="ic"></span><span class="hint">Shown masked. Whether applicants type it on Apply or the team reads it from the photo: to be confirmed.</span></dd></div>
+            <div><dt>Consent</dt><dd id="consent"></dd></div>
+          </dl>
+
+          <h3>Documents</h3>
+          <p class="small muted">Prototype: these are samples. Real files are kept private and open only for the Iring team.</p>
+          <ul class="docs" id="docs">
+            <li class="capture is-added">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="card"></i></span>
+              <div class="capture-body">
+                <p><strong>MyKad, front</strong></p>
+                <button class="btn btn-secondary" type="button" data-doc="mykad-front">Open<span class="visually-hidden"> MyKad, front</span></button>
+              </div>
+            </li>
+            <li class="capture is-added">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="card"></i></span>
+              <div class="capture-body">
+                <p><strong>MyKad, back</strong></p>
+                <button class="btn btn-secondary" type="button" data-doc="mykad-back">Open<span class="visually-hidden"> MyKad, back</span></button>
+              </div>
+            </li>
+            <li class="capture is-added">
+              <span class="capture-thumb" aria-hidden="true"><img src="../assets/avatar-companion.svg" alt=""></span>
+              <div class="capture-body">
+                <p><strong>Selfie</strong></p>
+                <button class="btn btn-secondary" type="button" data-doc="selfie">Open<span class="visually-hidden"> selfie</span></button>
+              </div>
+            </li>
+            <li class="capture is-added">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="file"></i></span>
+              <div class="capture-body">
+                <p><strong>Police clearance</strong></p>
+                <button class="btn btn-secondary" type="button" data-doc="police">Open<span class="visually-hidden"> police clearance</span></button>
+              </div>
+            </li>
+            <li class="capture is-added">
+              <span class="capture-thumb" aria-hidden="true"><i data-icon="file"></i></span>
+              <div class="capture-body">
+                <p><strong>First-aid certificate</strong></p>
+                <button class="btn btn-secondary" type="button" data-doc="first-aid">Open<span class="visually-hidden"> first-aid certificate</span></button>
+              </div>
+            </li>
+          </ul>
+
+          <form id="review-form" novalidate>
+            <h3>Your decision</h3>
+            <fieldset class="field" id="checklist">
+              <legend>Before you approve, tick each check you've done</legend>
+              <p class="error" id="checklist-error" hidden></p>
+              <label class="check"><input type="checkbox" name="check" value="mykad"> <span>The MyKad photos are clear, and the name matches the application.</span></label>
+              <label class="check"><input type="checkbox" name="check" value="selfie"> <span>The selfie matches the photo on the MyKad.</span></label>
+              <label class="check"><input type="checkbox" name="check" value="police"> <span>The police clearance is readable and in the applicant's name.</span></label>
+              <label class="check"><input type="checkbox" name="check" value="first-aid"> <span>The first-aid certificate is readable and in the applicant's name.</span></label>
+            </fieldset>
+            <div class="decision">
+              <button class="btn" type="submit"><i data-icon="check"></i> Approve</button>
+              <button class="btn btn-secondary" type="button" id="reject"><i data-icon="x"></i> Reject</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="doc-dialog" aria-labelledby="doc-title">
+    <h2 id="doc-title"></h2>
+    <div class="doc-view" id="doc-view"></div>
+    <p class="small muted">Prototype: a sample, not a real document.</p>
+    <button class="btn btn-block btn-secondary" type="button" data-close>Close</button>
+  </dialog>
+
+  <dialog class="dialog" id="approve-dialog" aria-labelledby="approve-title">
+    <h2 id="approve-title">Approve this applicant?</h2>
+    <p id="approve-text"></p>
+    <div class="stack">
+      <button class="btn btn-block" type="button" id="approve-confirm"><i data-icon="check"></i> Approve</button>
+      <button class="btn btn-block btn-secondary" type="button" data-close>Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="reject-dialog" aria-labelledby="reject-title">
+    <form id="reject-form" novalidate>
+      <h2 id="reject-title">Reject this applicant?</h2>
+      <div class="field">
+        <label for="reason">Reason</label>
+        <p class="hint" id="reason-hint">Say which document or check wasn't right. It's kept with the decision and in the audit log.</p>
+        <textarea class="textarea" id="reason" name="reason" rows="4" aria-describedby="reason-hint"></textarea>
+        <p class="error" id="reason-error" hidden></p>
+      </div>
+      <p class="small muted">How the applicant hears the result, and whether they can apply again: to be confirmed.</p>
+      <div class="stack">
+        <button class="btn btn-block" type="submit"><i data-icon="x"></i> Reject</button>
+        <button class="btn btn-block btn-secondary" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Companion review: the applicants waiting for review, and the one picked (?applicant=). An application sent on
+       Apply (C1) in this browser joins the queue first. The documents are the same samples as on Apply. Approving needs
+       the 4 checks ticked; rejecting needs a reason. Decisions stay in this browser and add an audit row.
+       MyKad numbers only ever show masked. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+
+      var EXAMPLES = {
+        tan: { name: 'Tan Mei Ying', phone: '04-000 0003', area: 'Bayan Lepas', sent: 'Mon 12 Apr 2027, 9:14 pm', ic: '2286' },
+        muthu: { name: 'Muthu Selvam', phone: '04-000 0004', area: 'Butterworth', sent: 'Sun 11 Apr 2027, 4:30 pm', ic: '7350' },
+        lim: { name: 'Lim Kah Wai', phone: '04-000 0005', area: 'Jelutong', sent: 'Wed 7 Apr 2027, 10:02 am', ic: '6143',
+          decision: { status: 'approved', when: 'Fri 9 Apr 2027, 9:05 am', by: 'Nadia Tan' } },
+        chong: { name: 'Chong Wai Ling', phone: '04-000 0006', area: 'Air Itam', sent: 'Tue 6 Apr 2027, 8:45 pm', ic: '9028',
+          decision: { status: 'rejected', when: 'Thu 8 Apr 2027, 10:45 am', by: 'Nadia Tan', reason: 'The police clearance photo was too blurry to read.' } }
+      };
+
+      /* Everyone in the queue: the application from Apply, if there is one, then the examples. */
+      function applicants() {
+        var list = {};
+        var sent = Proto.companion().application;
+        if (sent) {
+          list.c1 = { name: sent.name, phone: sent.phone, area: sent.area, sent: 'Today, from Apply', ic: '4417', fromApply: true };
+        }
+        Object.keys(EXAMPLES).forEach(function (key) { list[key] = EXAMPLES[key]; });
+        var decided = Proto.admin().applicants || {};
+        Object.keys(list).forEach(function (key) {
+          if (decided[key]) {
+            list[key] = Object.assign({}, list[key], {
+              decision: { status: decided[key].status, when: Proto.demoTime(decided[key].at), by: Proto.adminUser.name, reason: decided[key].reason }
+            });
+          }
+        });
+        return list;
+      }
+
+      var list = applicants();
+      var picked = new URLSearchParams(location.search).get('applicant');
+      if (!list[picked]) { picked = list.c1 && !list.c1.decision ? 'c1' : 'tan'; }
+
+      function item(key, a) {
+        var li = document.createElement('li');
+        var link = document.createElement('a');
+        link.href = 'a5-companion-review.html?applicant=' + key + '#detail';
+        if (key === picked) { link.setAttribute('aria-current', 'page'); }
+        var name = document.createElement('strong');
+        name.textContent = a.name;
+        var line = document.createElement('span');
+        line.textContent = a.area + ' · sent ' + a.sent.replace('Today, from Apply', 'today');
+        var chipEl = document.createElement('span');
+        link.appendChild(name);
+        link.appendChild(line);
+        link.appendChild(chipEl);
+        li.appendChild(link);
+        statusChip(chipEl, a);
+        return li;
+      }
+
+      function statusChip(el, a) {
+        if (!a.decision) { Proto.chip(el, 'warning', 'clock', 'Waiting for review'); }
+        else if (a.decision.status === 'approved') { Proto.chip(el, 'success', 'check', 'Approved'); }
+        else { Proto.chip(el, 'danger', 'x', 'Rejected'); }
+      }
+
+      function render() {
+        list = applicants();
+        if (!list[picked]) { picked = 'tan'; } /* The demo was restarted in another tab. */
+        var waiting = byId('waiting');
+        var decided = byId('decided');
+        waiting.textContent = '';
+        decided.textContent = '';
+        var count = 0;
+        Object.keys(list).forEach(function (key) {
+          var a = list[key];
+          (a.decision ? decided : waiting).appendChild(item(key, a));
+          if (!a.decision) { count += 1; }
+        });
+        byId('waiting-count').textContent = '(' + count + ')';
+        byId('waiting-none').hidden = count > 0;
+
+        var a = list[picked];
+        byId('sent').textContent = a.fromApply ? 'Sent today from Apply (C1)' : 'Sent ' + a.sent;
+        byId('name').textContent = a.name;
+        byId('phone').textContent = a.phone;
+        byId('area').textContent = a.area;
+        byId('ic').innerHTML = Proto.masked('ic', a.ic);
+        byId('consent').textContent = 'Agreed when sending, ' + (a.fromApply ? 'today' : a.sent) + ', that Iring may keep these documents to check the application.';
+        statusChip(byId('status'), a);
+        var line = byId('decided-line');
+        line.hidden = !a.decision;
+        if (a.decision) {
+          line.textContent = (a.decision.status === 'approved' ? 'Approved' : 'Rejected') + ' on ' + a.decision.when + ' by ' + a.decision.by + '.' +
+            (a.decision.reason ? ' Reason: ' + a.decision.reason : '');
+        }
+        byId('review-form').hidden = !!a.decision;
+      }
+
+      /* The sample documents, bigger. */
+      var DOCS = {
+        'mykad-front': { title: 'MyKad, front', icon: 'card', words: 'Sample photo of the front of the MyKad.', ic: true },
+        'mykad-back': { title: 'MyKad, back', icon: 'card', words: 'Sample photo of the back of the MyKad.' },
+        'selfie': { title: 'Selfie', img: true, words: 'A drawing stands in for the selfie.' },
+        'police': { title: 'Police clearance', icon: 'file', words: 'Sample document.' },
+        'first-aid': { title: 'First-aid certificate', icon: 'file', words: 'Sample document.' }
+      };
+      byId('docs').addEventListener('click', function (event) {
+        var button = event.target.closest('[data-doc]');
+        if (!button) { return; }
+        var doc = DOCS[button.dataset.doc];
+        var a = list[picked];
+        byId('doc-title').textContent = doc.title + ': ' + a.name;
+        var view = byId('doc-view');
+        view.innerHTML = doc.img ? '<img src="../assets/avatar-companion.svg" alt="">' : '<i data-icon="' + doc.icon + '"></i>';
+        var words = document.createElement('p');
+        words.textContent = doc.words;
+        view.appendChild(words);
+        if (doc.ic) {
+          var number = document.createElement('p');
+          number.innerHTML = 'MyKad number, masked: ' + Proto.masked('ic', a.ic);
+          view.appendChild(number);
+        }
+        Proto.drawIcons(view);
+        Proto.dialog(byId('doc-dialog'), button);
+      });
+
+      function decide(status, reason) {
+        var all = Proto.admin().applicants || {};
+        var a = list[picked];
+        var row = Proto.audit({
+          type: 'companions', applicant: picked,
+          action: status === 'approved' ? 'Companion approved' : 'Companion rejected',
+          record: a.name + ', applicant from ' + a.area,
+          from: 'Waiting for review',
+          to: status === 'approved' ? 'Approved' : 'Rejected. Reason: ' + reason
+        });
+        all[picked] = { status: status, at: row.at, reason: reason || '' };
+        Proto.admin({ applicants: all });
+        render();
+      }
+
+      var approveDialog = null;
+      Proto.form(byId('review-form'), {
+        checks: {
+          'checklist': function (el) {
+            var ticked = el.querySelectorAll('input:checked').length;
+            return ticked === 4 ? '' : 'Tick all 4 checks before you approve. If a document isn\'t right, reject instead.';
+          }
+        },
+        onValid: function () {
+          byId('approve-text').textContent = list[picked].name + ' can then take jobs as an Iring companion.';
+          approveDialog = Proto.dialog(byId('approve-dialog'), byId('review-form').querySelector('[type="submit"]'));
+        }
+      });
+      byId('approve-confirm').addEventListener('click', function () {
+        decide('approved');
+        approveDialog.close(byId('name'));
+        Proto.toast(list[picked].name + ' is approved as a companion.');
+      });
+
+      var rejectDialog = null;
+      var rejectChecks = Proto.form(byId('reject-form'), {
+        checks: {
+          'reason': function (el) { return el.value.trim() ? '' : 'Write the reason for rejecting.'; }
+        },
+        onValid: function () {
+          decide('rejected', byId('reason').value.trim());
+          rejectDialog.close(byId('name'));
+          Proto.toast(list[picked].name + "'s application is rejected.");
+        }
+      });
+      byId('reject').addEventListener('click', function () {
+        rejectChecks.reset();
+        byId('reason').value = '';
+        rejectDialog = Proto.dialog(byId('reject-dialog'), this);
+      });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

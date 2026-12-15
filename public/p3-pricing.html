@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pricing · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .price-grid { max-width: 48rem; }
+    .narrow { max-width: 36rem; }
+    .narrow + h3 { margin-top: var(--space-5); }
+    .with-icon { display: flex; gap: var(--space-3); align-items: flex-start; }
+    .with-icon .icon { margin-top: 0.2em; }
+    .with-icon .icon, .features .icon { color: var(--color-primary); }
+    .features { margin-bottom: var(--space-5); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="p1-home.html">Iring</a>
+      <a class="tap-link header-phone" href="tel:+6040000000"><i data-icon="phone"></i> 04-000&nbsp;0000</a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="tap-link" href="p2-how-it-works.html">How it works</a>
+        <a class="tap-link" href="p3-pricing.html" aria-current="page">Pricing</a>
+        <a class="tap-link" href="p4-faq.html">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap page-head">
+      <h1>Pricing</h1>
+      <p class="lead">You pay by the hour, and you see the price before you book.</p>
+    </div>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Price per hour</h2>
+        <div class="grid price-grid">
+          <div class="card">
+            <h3>Standard companion</h3>
+            <p class="price"><strong>RM40</strong> an hour</p>
+            <p>2-hour minimum, so at least RM80.</p>
+          </div>
+          <div class="card">
+            <h3>Specialist companion</h3>
+            <p class="price"><strong>RM55 to RM60</strong> an hour</p>
+            <p>A 4-hour trip: RM220 to RM240.</p>
+            <p class="muted small">What makes a companion a specialist: to be confirmed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band">
+      <div class="wrap">
+        <h2>What a trip costs</h2>
+        <p>Examples with a standard companion:</p>
+        <div class="card narrow">
+          <ul class="rows">
+            <li><span>2 hours</span> <strong>RM80</strong></li>
+            <li><span>3 hours</span> <strong>RM120</strong></li>
+            <li><span>4 hours</span> <strong>RM160</strong></li>
+          </ul>
+          <p class="with-icon"><i data-icon="car"></i> <span>Transport is charged at cost after the trip. It's not part of these prices.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>What every trip includes</h2>
+        <ul class="icon-list features">
+          <li><i data-icon="home"></i> <span>Your companion picks your parent up and brings them home.</span></li>
+          <li><i data-icon="hospital"></i> <span>They stay with your parent at the hospital.</span></li>
+          <li><i data-icon="phone"></i> <span>You see each step on your phone, from pickup to home.</span></li>
+          <li><i data-icon="file"></i> <span>You get a short visit report after the trip.</span></li>
+          <li><i data-icon="backup"></i> <span>If your companion has to cancel, we send a backup companion.</span></li>
+        </ul>
+        <div class="note"><i data-icon="info"></i><span>Companions are not nurses and don't give medical advice.</span></div>
+      </div>
+    </section>
+
+    <section class="section band" id="cancelling">
+      <div class="wrap">
+        <h2>Cancelling</h2>
+        <p>Your refund depends on when you cancel.</p>
+        <div class="card narrow">
+          <ul class="rows">
+            <li><span class="when">24 hours or more before the trip starts</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
+            <li><span class="when">Less than 24 hours before the trip starts</span> <span class="chip chip-warning"><i data-icon="alert"></i> 50% refund</span></li>
+            <li><span class="when">If no companion comes</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
+          </ul>
+          <p class="with-icon"><i data-icon="info"></i> <span><strong>Example:</strong> you cancel a RM160 trip 10 hours before it starts. You get RM80 back.</span></p>
+        </div>
+        <h3>How to cancel</h3>
+        <p>To cancel, open My bookings. You see your refund before you confirm.</p>
+        <p><a class="tap-link" href="../family/f8-my-bookings.html">Go to My bookings <i data-icon="arrow"></i></a></p>
+      </div>
+    </section>
+
+    <section class="section" id="paying">
+      <div class="wrap">
+        <h2>Paying</h2>
+        <ul class="icon-list features">
+          <li><i data-icon="card"></i> <span>You pay online when you book, through a licensed payment provider.</span></li>
+          <li><i data-icon="lock"></i> <span>Iring never sees or keeps your card details.</span></li>
+          <li><i data-icon="money"></i> <span>Refunds go back the way you paid.</span></li>
+          <li><i data-icon="file"></i> <span>Your receipts are in My bookings.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section band">
+      <div class="wrap">
+        <h2>Book a companion</h2>
+        <p>Questions first? Call us and talk to a person.</p>
+        <div class="actions">
+          <a class="btn btn-lg" href="../family/f1-sign-in.html">Book a companion</a>
+          <a class="btn btn-lg btn-secondary" href="tel:+6040000000"><i data-icon="phone"></i> Call 04-000&nbsp;0000</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Iring</p>
+          <p>A companion for hospital visits in Penang.</p>
+          <p class="small">Companions are not nurses and don't give medical advice.</p>
+        </div>
+        <nav aria-label="Footer">
+          <a class="tap-link" href="p2-how-it-works.html">How it works</a>
+          <a class="tap-link" href="p3-pricing.html" aria-current="page">Pricing</a>
+          <a class="tap-link" href="p4-faq.html">FAQ</a>
+          <a class="tap-link" href="p5-hospitals-insurers.html">For hospitals and insurers</a>
+          <a class="tap-link" href="p6-become-a-companion.html">Become a companion</a>
+        </nav>
+        <div class="footer-contact">
+          <a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call 04-000&nbsp;0000</a>
+          <a class="tap-link" href="#" data-soon="WhatsApp chat"><i data-icon="chat"></i> WhatsApp 010-000&nbsp;0000</a>
+        </div>
+      </div>
+      <p class="footer-note small">Prototype for testing. Names, phone numbers and hospitals are made up. <a class="tap-link" href="../index.html">Screen index</a></p>
+    </div>
+  </footer>
+  <script src="../assets/proto.js"></script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Earnings · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .page > section { margin-top: var(--space-6); }
+    .job .sum { margin-bottom: var(--space-3); }
+    .checks-title { margin: var(--space-5) 0 var(--space-3); font-weight: 600; }
+    .job .timeline { margin-bottom: var(--space-4); }
+    .job .stack { margin-bottom: 0; }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="c2-jobs.html">Iring<span class="visually-hidden">, Jobs</span></a>
+      <span class="chip">Companion</span>
+    </header>
+
+    <main class="page">
+      <h1>Earnings</h1>
+      <p>You get 75% of the price of each job. PERKESO takes 1.25% of your share.</p>
+
+      <div class="card">
+        <h2>April 2027</h2>
+        <dl class="sum">
+          <div><dt>Pending release</dt><dd id="total-pending"></dd></div>
+          <div><dt>Approved</dt><dd id="total-approved"></dd></div>
+          <div><dt>Paid</dt><dd id="total-paid"></dd></div>
+        </dl>
+      </div>
+
+      <section aria-labelledby="pending-title">
+        <h2 id="pending-title">Pending release</h2>
+        <p id="no-pending" hidden>No jobs waiting right now.</p>
+        <article class="card job" id="job-apr13" aria-labelledby="apr13-title">
+          <div class="trip-head">
+            <h3 id="apr13-title">Tue 13 Apr 2027</h3>
+            <span class="chip" id="apr13-status"></span>
+          </div>
+          <p>Mrs Lee Siew Hoon · Seri Bayu Specialist Centre · 4 hours</p>
+          <dl class="sum" data-hours="4" data-status="pending"></dl>
+          <p class="checks-title" id="apr13-checks-title">Before we pay you</p>
+          <ol class="timeline" id="apr13-checks" aria-labelledby="apr13-checks-title"></ol>
+          <div class="stack" id="apr13-next" hidden>
+            <a class="btn btn-block" id="apr13-action" href="c6-check-out.html"></a>
+          </div>
+        </article>
+      </section>
+
+      <section aria-labelledby="approved-title">
+        <h2 id="approved-title">Approved</h2>
+        <article class="card job" aria-labelledby="apr08-title">
+          <div class="trip-head">
+            <h3 id="apr08-title">Thu 8 Apr 2027</h3>
+            <span class="chip chip-success"><i data-icon="check"></i> Approved</span>
+          </div>
+          <p>Mdm Khoo Bee Lin · Bukit Cahaya Hospital · 3 hours</p>
+          <dl class="sum" data-hours="3" data-status="approved"></dl>
+          <p class="small muted">Approved by the Iring team. Next: the bank transfer.</p>
+        </article>
+      </section>
+
+      <section aria-labelledby="paid-title">
+        <h2 id="paid-title">Paid</h2>
+        <article class="card job" aria-labelledby="apr06-title">
+          <div class="trip-head">
+            <h3 id="apr06-title">Tue 6 Apr 2027</h3>
+            <span class="chip chip-success"><i data-icon="check"></i> Paid</span>
+          </div>
+          <p>Mrs Lee Siew Hoon · Teluk Permai Medical Centre · 2 hours</p>
+          <dl class="sum" data-hours="2" data-status="paid"></dl>
+          <p class="small muted">Paid by bank transfer.</p>
+        </article>
+        <article class="card job" aria-labelledby="apr01-title">
+          <div class="trip-head">
+            <h3 id="apr01-title">Thu 1 Apr 2027</h3>
+            <span class="chip chip-success"><i data-icon="check"></i> Paid</span>
+          </div>
+          <p>Mr Ismail Yusof · Seri Bayu Specialist Centre · 5 hours</p>
+          <dl class="sum" data-hours="5" data-status="paid"></dl>
+          <p class="small muted">Paid by bank transfer.</p>
+        </article>
+      </section>
+
+      <div class="note note-info"><i data-icon="card"></i><span>We pay by bank transfer once the Iring team approves a job. When it reaches your bank: to be confirmed.</span></div>
+
+      <div class="app-foot">
+        <div class="note"><i data-icon="info"></i><span>You're a companion, not a nurse. Don't give medical advice.</span></div>
+        <p>Questions about your pay?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Earnings: each job's price, the companion's 75% share, PERKESO (1.25% of the share) and the take-home pay, as
+       JobPayout splits them, grouped by pending release, approved and paid. Mrs Lee's job on 13 Apr follows the shared
+       demo from check-in, with the checks PayoutRelease needs before an admin can approve it, and moves to Approved once
+       an admin approves it on Payouts (A6). Other jobs are examples. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+
+      function takeHome(hours) { return Proto.payout(hours * Proto.price.hourSen).takeHome; }
+
+      document.querySelectorAll('.sum[data-hours]').forEach(function (dl) {
+        var hours = +dl.dataset.hours;
+        var pay = Proto.payout(hours * Proto.price.hourSen);
+        dl.innerHTML =
+          '<div><dt>Price (' + hours + ' hours at RM40)</dt><dd>' + Proto.money(pay.price) + '</dd></div>' +
+          '<div><dt>Your share (75%)</dt><dd>' + Proto.money(pay.share) + '</dd></div>' +
+          '<div><dt>PERKESO (1.25% of your share)</dt><dd>minus ' + Proto.money(pay.perkeso) + '</dd></div>' +
+          '<div class="total"><dt>You take home</dt><dd>' + Proto.money(pay.takeHome) + '</dd></div>';
+      });
+
+      function total(status) {
+        var sen = 0;
+        document.querySelectorAll('.sum[data-status="' + status + '"]').forEach(function (dl) {
+          if (!dl.closest('[hidden]')) { sen += takeHome(+dl.dataset.hours); }
+        });
+        return Proto.money(sen);
+      }
+
+      function setChip(el, kind, icon, text) {
+        el.className = 'chip' + (kind ? ' chip-' + kind : '');
+        el.textContent = '';
+        if (icon) {
+          var i = document.createElement('i');
+          i.setAttribute('data-icon', icon);
+          el.appendChild(i);
+          el.appendChild(document.createTextNode(' '));
+        }
+        el.appendChild(document.createTextNode(text));
+        Proto.drawIcons(el);
+      }
+
+      function render() {
+        var step = Proto.load().step;
+        var me = Proto.companion();
+        var family = Proto.draft().report;
+        /* The family can only answer a report that was sent, so their answer on Visit report counts as sent too. */
+        var reported = step === 6 && (!!me.report || !!family);
+        var checkedOut = step === 6 && (!!me.checkOut || reported);
+
+        /* Approved on Payouts (A6): the job moves to Approved, and only the bank transfer is left. */
+        var approval = (Proto.admin().payouts || {}).apr13;
+        var approved = !!approval && reported;
+        var job = byId('job-apr13');
+        var approvedList = byId('approved-title').parentNode;
+        if (approved && job.parentNode !== approvedList) { approvedList.insertBefore(job, approvedList.querySelector('article')); }
+        if (!approved && job.parentNode === approvedList) { byId('pending-title').parentNode.appendChild(job); }
+        job.querySelector('.sum').dataset.status = approved ? 'approved' : 'pending';
+
+        /* The job is in Earnings from check-in. */
+        job.hidden = step < 2;
+        byId('no-pending').hidden = step >= 2 && !approved;
+
+        var status = byId('apr13-status');
+        if (approved) { setChip(status, 'success', 'check', 'Approved'); }
+        else if (step < 6) { setChip(status, 'warning', '', 'Job in progress'); }
+        else if (!reported) { setChip(status, 'warning', 'file', 'Report needed'); }
+        else if (family === 'problem') { setChip(status, 'warning', 'alert', 'Problem reported'); }
+        else { setChip(status, '', 'clock', 'Pending release'); }
+
+        var checks = [
+          { label: 'Checked in at pickup', done: step >= 2, time: '9:02 am' },
+          { label: 'Checked out', done: checkedOut, time: me.checkOut || '1:00 pm' },
+          { label: 'Visit report sent', done: reported, time: me.report || '1:10 pm' },
+          { label: reported && family === 'confirmed' ? 'The family confirmed the report' :
+              (reported && family === 'problem' ? 'The family reported a problem. What happens next: to be confirmed' :
+                'The family confirms the report, or 24 hours pass'), done: reported && family === 'confirmed' },
+          { label: 'The Iring team approves', done: approved,
+            time: approved ? Proto.formatTime(Math.floor(approval.at / 60) + ':' + (approval.at % 60)) : '' },
+          { label: 'Paid by bank transfer', done: false }
+        ];
+        var next = -1;
+        byId('apr13-checks').innerHTML = checks.map(function (check, i) {
+          var cls = check.done ? 'done' : '';
+          if (!check.done && next === -1) { next = i; cls = 'now'; }
+          var mark = check.done ? '✓' : (cls === 'now' ? '●' : String(i + 1));
+          return '<li class="' + cls + '"><span class="dot" aria-hidden="true">' + mark + '</span>' +
+            '<span class="label">' + check.label + (check.done ? ' (done)' : (cls === 'now' ? ' (next)' : '')) + '</span>' +
+            (check.done && check.time ? '<span class="time">' + check.time + '</span>' : '') + '</li>';
+        }).join('');
+
+        var action = byId('apr13-action');
+        byId('apr13-next').hidden = reported;
+        if (step < 6) {
+          action.textContent = 'Continue the job';
+          action.href = 'c5-job-active.html';
+          action.className = 'btn btn-block btn-secondary';
+        } else {
+          action.textContent = 'Check out and write report';
+          action.href = 'c6-check-out.html';
+          action.className = 'btn btn-block';
+        }
+
+        byId('total-pending').textContent = total('pending');
+        byId('total-approved').textContent = total('approved');
+        byId('total-paid').textContent = total('paid');
+      }
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

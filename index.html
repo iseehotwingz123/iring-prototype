@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Iring prototype</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <style>
+    .index { max-width: 760px; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-7); }
+    .index main > section { margin-top: var(--space-6); }
+    .uses { margin: 0 0 var(--space-4); padding-left: var(--space-6); }
+    .demo-list { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+    .demo-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
+    .demo-list .btn { min-width: min(100%, 15rem); }
+    .flow h3, .group-head { display: flex; align-items: center; gap: var(--space-3); }
+    .flow .step-num { flex: none; margin: 0; }
+    .flow-steps { margin: 0; padding-left: var(--space-6); }
+    .flow-steps li::marker { color: var(--color-text-muted); }
+    .group-head { flex-wrap: wrap; justify-content: space-between; margin-bottom: var(--space-2); }
+    .group-head h3 { margin: 0; }
+    .screens { margin: 0; padding: 0; list-style: none; }
+    .screens li {
+      display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2);
+      min-height: var(--tap); border-top: 1px solid var(--color-border);
+    }
+    .sid { flex: none; width: 2.5rem; font-weight: 700; }
+    .index > footer { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+  </style>
+</head>
+<body>
+  <div class="index">
+    <header>
+      <p class="brand">Iring</p>
+    </header>
+
+    <main id="main">
+      <h1>Iring prototype</h1>
+      <p class="lead">A clickable prototype of the Iring MVP: 32 screens in 4 portals. Iring is a working name. Names, phone numbers, addresses and hospitals are made up. Prices and refund rules are the planned ones.</p>
+      <p>It has three uses:</p>
+      <ol class="uses">
+        <li>The boss signs off on the scope.</li>
+        <li>Usability tests with families and companions in Penang.</li>
+        <li>The visual spec for the PHP screens.</li>
+      </ol>
+
+      <section class="card">
+        <h2>Try the live demo</h2>
+        <p>Open these 3 screens. Each button opens a new tab.</p>
+        <ul class="demo-list">
+          <li><a class="btn" href="companion/c5-job-active.html" target="_blank" rel="noopener">C5 During the job</a> <span class="muted">The companion's phone</span></li>
+          <li><a class="btn" href="family/f6-trip-status.html" target="_blank" rel="noopener">F6 Trip status</a> <span class="muted">The family's phone</span></li>
+          <li><a class="btn" href="admin/a2-dashboard.html" target="_blank" rel="noopener">A2 Dashboard</a> <span class="muted">The Iring office</span></li>
+        </ul>
+        <p>Tap the next step on C5 and the other two update. Send an SOS from C5 and A2 shows the alert.</p>
+        <div class="note note-info"><i data-icon="info"></i><span>Use Chrome or Edge, with all 3 tabs in the same browser.</span></div>
+        <p>Restart the demo before each new tester. This puts the trip back to Picked up, with no SOS, and clears what was typed or decided on the family, companion and admin screens.</p>
+        <button type="button" class="btn btn-secondary" id="reset">Restart the demo</button>
+      </section>
+
+      <section>
+        <h2>Flows</h2>
+        <p>The 7 flows from the brief, with their screens in order.</p>
+
+        <div class="card flow">
+          <h3><span class="step-num">1</span> A family books a 4-hour trip and pays</h3>
+          <ol class="flow-steps">
+            <li><a class="tap-link" href="public/p1-home.html">P1 Home</a></li>
+            <li><a class="tap-link" href="family/f1-sign-in.html">F1 Sign up / log in</a></li>
+            <li><a class="tap-link" href="family/f2-senior-profile.html">F2 Senior profile</a></li>
+            <li><a class="tap-link" href="family/f3-book-trip.html">F3 Book a trip</a></li>
+            <li><a class="tap-link" href="family/f4-review-pay.html">F4 Review and pay</a></li>
+            <li><a class="tap-link" href="family/f5-booking-confirmed.html">F5 Booking confirmed</a></li>
+          </ol>
+        </div>
+
+        <div class="card flow">
+          <h3><span class="step-num">2</span> The companion accepts, starts with the PIN, updates status, checks out and reports</h3>
+          <ol class="flow-steps">
+            <li><a class="tap-link" href="companion/c2-jobs.html?step=0">C2 Jobs, with Mrs Lee's trip as a new offer</a></li>
+            <li><a class="tap-link" href="companion/c3-job-detail.html?step=0">C3 Job detail, before accepting</a></li>
+            <li><a class="tap-link" href="companion/c4-start-job.html?step=0">C4 Start job, before setting off</a></li>
+            <li><a class="tap-link" href="companion/c5-job-active.html">C5 During the job</a></li>
+            <li><a class="tap-link" href="companion/c6-check-out.html?step=6">C6 Check out and report, with Mrs Lee home</a></li>
+          </ol>
+        </div>
+
+        <div class="card flow">
+          <h3><span class="step-num">3</span> The family reads the report and confirms</h3>
+          <ol class="flow-steps">
+            <li><a class="tap-link" href="family/f6-trip-status.html?step=6">F6 Trip status, with Mrs Lee home</a></li>
+            <li><a class="tap-link" href="family/f7-visit-report.html">F7 Visit report</a></li>
+          </ol>
+        </div>
+
+        <div class="card flow">
+          <h3><span class="step-num">4</span> Admin approves the payout</h3>
+          <ol class="flow-steps">
+            <li><a class="tap-link" href="admin/a2-dashboard.html">A2 Dashboard</a></li>
+            <li><a class="tap-link" href="admin/a6-payouts.html">A6 Payouts</a></li>
+          </ol>
+        </div>
+
+        <div class="card flow">
+          <h3><span class="step-num">5</span> The family cancels less than 24 hours before and sees a 50% refund</h3>
+          <ol class="flow-steps">
+            <li><a class="tap-link" href="family/f8-my-bookings.html?step=0">F8 My bookings, the evening before the trip</a></li>
+            <li><a class="tap-link" href="family/f9-cancel-booking.html?step=0">F9 Cancel booking, the evening before the trip</a></li>
+          </ol>
+        </div>
+
+        <div class="card flow">
+          <h3><span class="step-num">6</span> The companion presses SOS and the admin dashboard shows the alert</h3>
+          <ol class="flow-steps">
+            <li><a class="tap-link" href="companion/c5-job-active.html">C5 During the job</a></li>
+            <li><a class="tap-link" href="admin/a2-dashboard.html">A2 Dashboard</a></li>
+          </ol>
+        </div>
+
+        <div class="card flow">
+          <h3><span class="step-num">7</span> A new companion applies and admin approves them</h3>
+          <ol class="flow-steps">
+            <li><a class="tap-link" href="public/p6-become-a-companion.html">P6 Become a companion</a></li>
+            <li><a class="tap-link" href="companion/c1-apply.html">C1 Apply</a></li>
+            <li><a class="tap-link" href="admin/a5-companion-review.html">A5 Companion review</a></li>
+          </ol>
+        </div>
+      </section>
+
+      <section>
+        <h2>All screens</h2>
+        <p>All 32 are built.</p>
+        <div class="grid">
+          <div class="card">
+            <div class="group-head">
+              <h3>Public site</h3>
+              <span class="chip chip-success"><i data-icon="check"></i> 6 of 6 built</span>
+            </div>
+            <ul class="screens">
+              <li><a class="tap-link" href="public/p1-home.html"><span class="sid">P1</span> Home</a></li>
+              <li><a class="tap-link" href="public/p2-how-it-works.html"><span class="sid">P2</span> How it works</a></li>
+              <li><a class="tap-link" href="public/p3-pricing.html"><span class="sid">P3</span> Pricing</a></li>
+              <li><a class="tap-link" href="public/p4-faq.html"><span class="sid">P4</span> FAQ</a></li>
+              <li><a class="tap-link" href="public/p5-hospitals-insurers.html"><span class="sid">P5</span> For hospitals and insurers</a></li>
+              <li><a class="tap-link" href="public/p6-become-a-companion.html"><span class="sid">P6</span> Become a companion</a></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="group-head">
+              <h3>Family app, phone</h3>
+              <span class="chip chip-success"><i data-icon="check"></i> 9 of 9 built</span>
+            </div>
+            <ul class="screens">
+              <li><a class="tap-link" href="family/f1-sign-in.html"><span class="sid">F1</span> Sign up / log in</a></li>
+              <li><a class="tap-link" href="family/f2-senior-profile.html"><span class="sid">F2</span> Senior profile</a></li>
+              <li><a class="tap-link" href="family/f3-book-trip.html"><span class="sid">F3</span> Book a trip</a></li>
+              <li><a class="tap-link" href="family/f4-review-pay.html"><span class="sid">F4</span> Review and pay</a></li>
+              <li><a class="tap-link" href="family/f5-booking-confirmed.html"><span class="sid">F5</span> Booking confirmed</a></li>
+              <li><a class="tap-link" href="family/f6-trip-status.html"><span class="sid">F6</span> Trip status</a></li>
+              <li><a class="tap-link" href="family/f7-visit-report.html"><span class="sid">F7</span> Visit report</a></li>
+              <li><a class="tap-link" href="family/f8-my-bookings.html"><span class="sid">F8</span> My bookings</a></li>
+              <li><a class="tap-link" href="family/f9-cancel-booking.html?step=0"><span class="sid">F9</span> Cancel booking</a></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="group-head">
+              <h3>Companion app, phone</h3>
+              <span class="chip chip-success"><i data-icon="check"></i> 7 of 7 built</span>
+            </div>
+            <ul class="screens">
+              <li><a class="tap-link" href="companion/c1-apply.html"><span class="sid">C1</span> Apply</a></li>
+              <li><a class="tap-link" href="companion/c2-jobs.html?step=0"><span class="sid">C2</span> Jobs</a></li>
+              <li><a class="tap-link" href="companion/c3-job-detail.html?step=0"><span class="sid">C3</span> Job detail</a></li>
+              <li><a class="tap-link" href="companion/c4-start-job.html?step=0"><span class="sid">C4</span> Start job</a></li>
+              <li><a class="tap-link" href="companion/c5-job-active.html"><span class="sid">C5</span> During the job</a></li>
+              <li><a class="tap-link" href="companion/c6-check-out.html?step=6"><span class="sid">C6</span> Check out and report</a></li>
+              <li><a class="tap-link" href="companion/c7-earnings.html"><span class="sid">C7</span> Earnings</a></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="group-head">
+              <h3>Admin console, desktop</h3>
+              <span class="chip chip-success"><i data-icon="check"></i> 10 of 10 built</span>
+            </div>
+            <ul class="screens">
+              <li><a class="tap-link" href="admin/a1-sign-in.html"><span class="sid">A1</span> Log in and 2FA</a></li>
+              <li><a class="tap-link" href="admin/a2-dashboard.html"><span class="sid">A2</span> Dashboard</a></li>
+              <li><a class="tap-link" href="admin/a3-trips.html"><span class="sid">A3</span> Trips board</a></li>
+              <li><a class="tap-link" href="admin/a4-trip-detail.html"><span class="sid">A4</span> Trip detail</a></li>
+              <li><a class="tap-link" href="admin/a5-companion-review.html"><span class="sid">A5</span> Companion review</a></li>
+              <li><a class="tap-link" href="admin/a6-payouts.html"><span class="sid">A6</span> Payouts</a></li>
+              <li><a class="tap-link" href="admin/a7-refunds.html"><span class="sid">A7</span> Refunds</a></li>
+              <li><a class="tap-link" href="admin/a8-website-pages.html"><span class="sid">A8</span> Website pages</a></li>
+              <li><a class="tap-link" href="admin/a9-audit-log.html"><span class="sid">A9</span> Audit log</a></li>
+              <li><a class="tap-link" href="admin/a10-settings.html"><span class="sid">A10</span> Settings</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="small muted">Prototype for testing. What you type stays in this browser: nothing is sent anywhere.</p>
+    </footer>
+  </div>
+
+  <script src="assets/proto.js"></script>
+  <script>
+    document.getElementById('reset').addEventListener('click', function () {
+      Proto.reset();
+      Proto.toast('Demo restarted.');
+    });
+  </script>
+</body>
+</html>

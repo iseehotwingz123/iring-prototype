@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Booking confirmed · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .done-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+    .done-head h1 { margin: 0; }
+    .done-icon {
+      display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap);
+      border-radius: var(--radius-pill); background: var(--color-success-soft); color: var(--color-success);
+    }
+    .person + .icon-list { margin-top: var(--space-4); }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="f8-my-bookings.html?step=0">Iring<span class="visually-hidden">, My bookings</span></a>
+      <a class="btn btn-secondary" href="tel:+6040000000"><i data-icon="phone"></i> Help</a>
+    </header>
+
+    <main class="page">
+      <div class="done-head">
+        <span class="done-icon"><i data-icon="check"></i></span>
+        <h1>Booking confirmed</h1>
+      </div>
+      <p>You've paid <strong data-fill="price">RM160.00</strong>. You'll find this trip in My bookings.</p>
+
+      <div class="card">
+        <h2>Your companion</h2>
+        <div class="person">
+          <img class="avatar" src="../assets/avatar-companion.svg" alt="Drawing standing in for the companion's photo">
+          <div>
+            <strong>Aisyah Rahman</strong>
+            <span class="chip chip-success"><i data-icon="shield"></i> Verified companion</span>
+          </div>
+        </div>
+        <ul class="icon-list">
+          <li><i data-icon="check"></i><span>Checked by our team: MyKad, selfie, police clearance and first-aid certificate.</span></li>
+          <li><i data-icon="backup"></i><span>If Aisyah has to cancel, we send a backup companion.</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Your trip</h2>
+        <ul class="icon-list">
+          <li><i data-icon="user"></i><span data-fill="who">Mrs Lee Siew Hoon</span></li>
+          <li><i data-icon="hospital"></i><span data-fill="hospital">Seri Bayu Specialist Centre</span></li>
+          <li><i data-icon="calendar"></i><span data-fill="date">Tue 13 Apr 2027</span></li>
+          <li><i data-icon="clock"></i><span>Pickup <span data-fill="pickup">9:00 am</span>, appointment <span data-fill="appointment">10:00 am</span></span></li>
+          <li><i data-icon="pin"></i><span data-fill="address">12 Jalan Contoh, George Town</span></li>
+          <li><i data-icon="money"></i><span><span data-fill="hours">4</span> hours booked</span></li>
+        </ul>
+      </div>
+
+      <div class="note note-info"><i data-icon="lock"></i><span>At pickup, Aisyah checks your trip PIN. When and how you get the PIN: to be confirmed.</span></div>
+
+      <div class="stack">
+        <button class="btn btn-block" type="button" id="calendar"><i data-icon="calendar"></i> Add to calendar</button>
+        <a class="btn btn-block btn-secondary" href="f6-trip-status.html?step=0">See trip status</a>
+        <a class="btn btn-block btn-secondary" href="f8-my-bookings.html?step=0">Go to My bookings</a>
+      </div>
+
+      <div class="app-foot">
+        <div class="note"><i data-icon="info"></i><span>Companions don't give medical advice. Please ask the hospital team about health questions.</span></div>
+        <p>Need a person?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Booking confirmed: shows the trip just paid for (or Mrs Lee's example trip). The links set the shared demo to
+       "Companion assigned", so Trip status and My bookings show this trip before it starts. */
+    (function () {
+      'use strict';
+      function fill(key, text) {
+        document.querySelectorAll('[data-fill="' + key + '"]').forEach(function (el) { el.textContent = text; });
+      }
+
+      /* The trip is booked now: keep it for this screen, and start the next booking from an empty form. */
+      var draft = Proto.draft();
+      var trip = draft.trip || draft.booked;
+      if (draft.trip) { Proto.draft({ booked: draft.trip, trip: null }); }
+
+      if (draft.senior) { fill('who', draft.senior.name); }
+      if (trip) {
+        fill('hospital', trip.hospital);
+        fill('date', Proto.formatDate(trip.date));
+        fill('pickup', Proto.formatTime(trip.pickup));
+        fill('appointment', Proto.formatTime(trip.appointment));
+        fill('address', trip.address.replace(/\s*\n\s*/g, ', '));
+        fill('hours', String(trip.hours));
+      }
+      fill('price', Proto.money((trip ? trip.hours : 4) * Proto.price.hourSen));
+
+      document.getElementById('calendar').addEventListener('click', function () {
+        Proto.toast('Prototype: on a real phone, this adds the trip to your calendar.');
+      });
+    })();
+  </script>
+</body>
+</html>

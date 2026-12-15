@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>For hospitals and insurers · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .feature-icon {
+      display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); margin-bottom: var(--space-3);
+      border-radius: var(--radius-pill); background: var(--color-primary-soft); color: var(--color-primary);
+    }
+    .step-cards { margin: 0; padding: 0; list-style: none; }
+    .contact { display: grid; gap: var(--space-5); align-items: start; }
+    .contact .card { margin: 0; }
+    .form-note { margin-top: var(--space-3); }
+    @media (min-width: 600px) {
+      .grid.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .contact .card { padding: var(--space-5); }
+    }
+    @media (min-width: 900px) {
+      .contact { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="p1-home.html">Iring</a>
+      <a class="tap-link header-phone" href="tel:+6040000000"><i data-icon="phone"></i> 04-000&nbsp;0000</a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="tap-link" href="p2-how-it-works.html">How it works</a>
+        <a class="tap-link" href="p3-pricing.html">Pricing</a>
+        <a class="tap-link" href="p4-faq.html">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap page-head">
+      <h1>For hospitals and insurers</h1>
+      <p class="lead">A companion we've checked takes patients to their appointments and back again. You get a visit report after every trip, and one invoice a month.</p>
+      <p class="muted">For international patient desks, clinic and discharge teams, and insurers. Penang only for now.</p>
+      <div class="actions">
+        <a class="btn" href="#talk">Talk to us</a>
+      </div>
+    </div>
+
+    <section class="section band">
+      <div class="wrap">
+        <h2>What you get</h2>
+        <div class="grid grid-2">
+          <div class="card">
+            <span class="feature-icon"><i data-icon="money"></i></span>
+            <h3>Monthly invoices</h3>
+            <p>You get one invoice a month.</p>
+          </div>
+          <div class="card">
+            <span class="feature-icon"><i data-icon="file"></i></span>
+            <h3>A visit report after every trip</h3>
+            <p>Short, factual notes: times, places and the next appointment date.</p>
+          </div>
+          <div class="card">
+            <span class="feature-icon"><i data-icon="shield"></i></span>
+            <h3>Companions we've checked, with a backup</h3>
+            <p>Our team reviews each companion's MyKad, selfie, police clearance and first-aid certificate before they can take jobs.</p>
+            <p>If a companion has to cancel, we send a backup companion.</p>
+            <p class="muted small">Insurance: to be confirmed.</p>
+          </div>
+          <div class="card">
+            <span class="feature-icon"><i data-icon="clock"></i></span>
+            <h3>Each step as it happens</h3>
+            <p>The companion taps each step in their app, from pickup to drop-off.</p>
+            <p class="muted small">Who sees these updates: to be confirmed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>How it works for your team</h2>
+        <ol class="grid step-cards" role="list">
+          <li class="card"><span class="step-num">1</span><h3>Book a trip</h3><p>Book a trip for a patient. Tell us where and when.</p></li>
+          <li class="card"><span class="step-num">2</span><h3>A companion goes with them</h3><p>The companion picks the patient up, stays with them at the hospital and takes them back.</p></li>
+          <li class="card"><span class="step-num">3</span><h3>Report and invoice</h3><p>You get a short visit report after the trip, and one invoice a month.</p></li>
+        </ol>
+        <p>International patient desks can also refer patients to us.</p>
+        <div class="note"><i data-icon="info"></i><span>Companions are not nurses and don't give medical advice. Medical care stays with the hospital team.</span></div>
+        <p><a class="tap-link" href="p2-how-it-works.html#what-companions-do">What companions do and don't do <i data-icon="arrow"></i></a></p>
+      </div>
+    </section>
+
+    <section class="section band">
+      <div class="wrap contact">
+        <div class="card">
+          <h2 id="talk">Talk to us</h2>
+          <form id="contact-form" method="post" aria-labelledby="talk" novalidate>
+            <p>Send us a message and we'll get back to you.</p>
+            <p class="visually-hidden" id="contact-live" role="status"></p>
+
+            <div class="field">
+              <label for="contact-name">Your name</label>
+              <input class="input" type="text" id="contact-name" name="name" autocomplete="name" required>
+              <p class="error" id="contact-name-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="contact-org">Organisation</label>
+              <input class="input" type="text" id="contact-org" name="organisation" autocomplete="organization" required>
+              <p class="error" id="contact-org-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="contact-title">Job title (optional)</label>
+              <input class="input" type="text" id="contact-title" name="job_title" autocomplete="organization-title">
+            </div>
+
+            <div class="field">
+              <label for="contact-email">Work email</label>
+              <input class="input" type="email" id="contact-email" name="email" autocomplete="email" required>
+              <p class="error" id="contact-email-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="contact-phone">Phone (optional)</label>
+              <input class="input" type="tel" id="contact-phone" name="phone" autocomplete="tel">
+              <p class="error" id="contact-phone-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="contact-topic">What would you like to talk about?</label>
+              <select class="select" id="contact-topic" name="topic" required>
+                <option value="">Choose one</option>
+                <option>Hospital referrals</option>
+                <option>Working with insurers</option>
+                <option>Something else</option>
+              </select>
+              <p class="error" id="contact-topic-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="contact-message">Message</label>
+              <p class="hint" id="contact-message-hint">Please don't include patient names or health details.</p>
+              <textarea class="textarea" id="contact-message" name="message" rows="5" aria-describedby="contact-message-hint" required></textarea>
+              <p class="error" id="contact-message-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label class="check" for="contact-consent">
+                <input type="checkbox" id="contact-consent" name="consent" required>
+                <span>I agree that Iring may use these details to reply to me.</span>
+              </label>
+              <p class="error" id="contact-consent-error" hidden></p>
+            </div>
+
+            <button class="btn btn-lg" type="submit">Send</button>
+            <p class="small muted form-note">Prototype: nothing is sent.</p>
+          </form>
+
+          <div id="contact-sent" hidden>
+            <div class="note note-info" id="contact-sent-note" role="status" tabindex="-1"><i data-icon="check"></i><span id="contact-thanks"></span></div>
+            <button class="btn btn-secondary" type="button" id="contact-again">Send another message</button>
+          </div>
+        </div>
+
+        <div>
+          <h2>Prefer to call?</h2>
+          <p>Talk to a person at our office.</p>
+          <p><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call 04-000&nbsp;0000</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Iring</p>
+          <p>A companion for hospital visits in Penang.</p>
+          <p class="small">Companions are not nurses and don't give medical advice.</p>
+        </div>
+        <nav aria-label="Footer">
+          <a class="tap-link" href="p2-how-it-works.html">How it works</a>
+          <a class="tap-link" href="p3-pricing.html">Pricing</a>
+          <a class="tap-link" href="p4-faq.html">FAQ</a>
+          <a class="tap-link" href="p5-hospitals-insurers.html" aria-current="page">For hospitals and insurers</a>
+          <a class="tap-link" href="p6-become-a-companion.html">Become a companion</a>
+        </nav>
+        <div class="footer-contact">
+          <a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call 04-000&nbsp;0000</a>
+          <a class="tap-link" href="#" data-soon="WhatsApp chat"><i data-icon="chat"></i> WhatsApp 010-000&nbsp;0000</a>
+        </div>
+      </div>
+      <p class="footer-note small">Prototype for testing. Names, phone numbers and hospitals are made up. <a class="tap-link" href="../index.html">Screen index</a></p>
+    </div>
+  </footer>
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Contact form: checks the fields in the browser and shows a thank-you. Nothing is sent or stored. */
+    (function () {
+      'use strict';
+      var form = document.getElementById('contact-form');
+      var sent = document.getElementById('contact-sent');
+      var sentNote = document.getElementById('contact-sent-note');
+      var thanks = document.getElementById('contact-thanks');
+      var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      /* One check per field with a rule, in page order. Each returns an error message, or '' when the field is fine. */
+      var checks = Proto.form(form, {
+        live: document.getElementById('contact-live'),
+        checks: {
+          'contact-name': function (el) { return el.value.trim() ? '' : 'Enter your name.'; },
+          'contact-org': function (el) { return el.value.trim() ? '' : 'Enter your organisation.'; },
+          'contact-email': function (el) {
+            var value = el.value.trim();
+            if (!value) { return 'Enter your work email.'; }
+            return emailPattern.test(value) ? '' : 'Enter an email like name@example.com.';
+          },
+          'contact-phone': function (el) {
+            var value = el.value.trim();
+            if (!value) { return ''; }
+            return value.replace(/\D/g, '').length >= 7 ? '' : 'This phone number looks too short.';
+          },
+          'contact-topic': function (el) { return el.value ? '' : "Choose what you'd like to talk about."; },
+          'contact-message': function (el) { return el.value.trim() ? '' : 'Write a short message.'; },
+          'contact-consent': function (el) { return el.checked ? '' : 'Tick the box so we can reply to you.'; }
+        },
+        onValid: function () {
+          /* Prototype: the details stay on this page and are never sent anywhere. */
+          thanks.textContent = 'Thanks, ' + document.getElementById('contact-name').value.trim() + ". We'll be in touch.";
+          form.hidden = true;
+          sent.hidden = false;
+          sentNote.focus();
+        }
+      });
+
+      document.getElementById('contact-again').addEventListener('click', function () {
+        form.reset();
+        checks.reset();
+        thanks.textContent = '';
+        sent.hidden = true;
+        form.hidden = false;
+        document.getElementById('contact-name').focus();
+      });
+    })();
+  </script>
+</body>
+</html>

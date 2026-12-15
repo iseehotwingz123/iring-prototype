@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Audit log · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .filter-fields { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+    .log-table { min-width: 1040px; }
+    .log-table td:nth-child(1) { white-space: nowrap; }
+    .log-table td:nth-child(4), .log-table td:nth-child(5), .log-table td:nth-child(6) { max-width: 18rem; }
+    .log-table .sub { display: block; }
+    .log-table .none { color: var(--color-text-muted); }
+    .rows-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+    .rows-top h2 { margin-bottom: var(--space-2); }
+    .rows-top p { margin: 0 0 var(--space-2); }
+  </style>
+</head>
+<body class="admin">
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      <nav aria-label="Admin">
+        <a href="a2-dashboard.html">Dashboard</a>
+        <a href="a3-trips.html">Trips</a>
+        <a href="a5-companion-review.html">Companion review</a>
+        <a href="a6-payouts.html">Payouts</a>
+        <a href="a7-refunds.html">Refunds</a>
+        <a href="a8-website-pages.html">Website pages</a>
+        <a href="a9-audit-log.html" aria-current="page">Audit log</a>
+        <a href="a10-settings.html">Settings</a>
+        <a href="a1-sign-in.html">Log out</a>
+      </nav>
+    </aside>
+
+    <main>
+      <h1>Audit log</h1>
+      <p>Who did what and when, with the old and the new value. Every money movement and every admin action adds a row.</p>
+      <div class="note note-info"><i data-icon="lock"></i><span>Rows are only ever added. Nobody can change or delete a row, not even a superadmin. A mistake in a money record is fixed with a new reversing entry, and that adds its own row.</span></div>
+
+      <form class="card" id="filters" aria-labelledby="filters-title">
+        <h2 id="filters-title">Filter the rows</h2>
+        <div class="filter-fields">
+          <div class="field">
+            <label for="who">Who</label>
+            <select class="select" id="who" name="who">
+              <option value="">Everyone</option>
+              <option value="Nadia Tan">Nadia Tan, superadmin</option>
+              <option value="Ravi Kumar">Ravi Kumar, admin</option>
+              <option value="family">Families</option>
+              <option value="system">System</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="what">What</label>
+            <select class="select" id="what" name="what">
+              <option value="">Everything</option>
+              <option value="money">Money: payments, payouts and refunds</option>
+              <option value="trips">Trips</option>
+              <option value="companions">Companion review</option>
+              <option value="website">Website pages</option>
+              <option value="settings">Settings</option>
+              <option value="signin">Log-ins</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="when">When</label>
+            <select class="select" id="when" name="when">
+              <option value="">Any day</option>
+              <option value="13">Tue 13 Apr 2027 (today)</option>
+              <option value="12">Mon 12 Apr 2027</option>
+              <option value="11">Sun 11 Apr 2027</option>
+              <option value="10">Sat 10 Apr 2027</option>
+              <option value="9">Fri 9 Apr 2027</option>
+              <option value="8">Thu 8 Apr 2027</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-secondary" type="reset" id="clear"><i data-icon="x"></i> Clear filters</button>
+      </form>
+
+      <section class="card" aria-labelledby="rows-title">
+        <div class="rows-top">
+          <h2 id="rows-title">Rows, newest first</h2>
+          <p id="count" role="status"></p>
+        </div>
+        <div class="scroll" id="log-box" tabindex="0" role="region" aria-labelledby="rows-title">
+          <table class="log-table">
+            <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Record</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
+            <tbody id="log"></tbody>
+          </table>
+        </div>
+        <p id="none" hidden>No rows match these filters.</p>
+        <p class="small muted">Times are Malaysia time. IC numbers, bank account numbers, health notes, codes and passwords are never written in the log. How long rows are kept, and which admins may see the log: to be confirmed.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Audit log: example rows from Thu 8 to Tue 13 Apr 2027, which match the trips, applicants, payouts and refunds on
+       A3 to A7, plus the rows this browser added in the demo: the admin's own actions, and the family's cancellations
+       on F9. Filters show only some rows. Rows can't be changed or deleted here. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+
+      var WHAT = { money: 'Money', trips: 'Trips', companions: 'Companion review', website: 'Website pages', settings: 'Settings', signin: 'Log-ins' };
+      var DAYS = { 8: 'Thu 8 Apr 2027', 9: 'Fri 9 Apr 2027', 10: 'Sat 10 Apr 2027', 11: 'Sun 11 Apr 2027', 12: 'Mon 12 Apr 2027', 13: 'Tue 13 Apr 2027' };
+      var PEOPLE = {
+        nadia: ['Nadia Tan', 'Superadmin'], ravi: ['Ravi Kumar', 'Admin'], system: ['System', 'Automatic'],
+        anand: ['Anand Raman', 'Family'], priya: ['Priya Nair', 'Family'], mei: ['Lee Mei Ling', 'Family']
+      };
+      var SIGN_IN = 'Admin console, with password and 2FA code';
+
+      /* [day, minutes after midnight, who, what, action, record, old value, new value] */
+      var EXAMPLES = [
+        [8, 535, 'ravi', 'signin', 'Logged in', SIGN_IN, '', ''],
+        [8, 580, 'nadia', 'signin', 'Logged in', SIGN_IN, '', ''],
+        [8, 590, 'nadia', 'settings', 'Hospital added', 'Hospital list', 'None', 'Bukit Cahaya Hospital'],
+        [8, 645, 'nadia', 'companions', 'Companion rejected', 'Chong Wai Ling, applicant from Air Itam', 'Waiting for review', 'Rejected. Reason: The police clearance photo was too blurry to read.'],
+        [8, 690, 'system', 'money', 'Payment received', "Mr Gopal Nair's trip, Tue 13 Apr 2027, 9:30 am", 'None', 'Paid: RM120.00 by Priya Nair, receipt IR-2027-0036'],
+        [8, 840, 'ravi', 'trips', 'Companion assigned', "Mr Gopal Nair's trip, Tue 13 Apr 2027, 9:30 am", 'None', 'Farid Hassan'],
+        [8, 940, 'system', 'money', 'Payment received', "Mdm Khoo Bee Lin's trip, Tue 13 Apr 2027, 8:00 am", 'None', 'Paid: RM80.00 by Khoo Wei Ming, receipt IR-2027-0037'],
+        [8, 1020, 'ravi', 'trips', 'Companion assigned', "Mdm Khoo Bee Lin's trip, Tue 13 Apr 2027, 8:00 am", 'None', 'Wong Jia Hui'],
+        [9, 530, 'nadia', 'signin', 'Logged in', SIGN_IN, '', ''],
+        [9, 545, 'nadia', 'companions', 'Companion approved', 'Lim Kah Wai, applicant from Jelutong', 'Waiting for review', 'Approved'],
+        [9, 560, 'system', 'money', 'Payment received', "Mrs Devi Raman's trip, Tue 13 Apr 2027, 3:30 pm", 'None', 'Paid: RM80.00 by Anand Raman, receipt IR-2027-0038'],
+        [9, 570, 'nadia', 'money', 'Bank file exported', 'Approved payouts', 'None', '1 payout, RM59.25 take-home'],
+        [9, 585, 'ravi', 'signin', 'Logged in', SIGN_IN, '', ''],
+        [9, 600, 'ravi', 'trips', 'Backup assigned', "Mdm Khoo Bee Lin's trip, Tue 13 Apr 2027, 8:00 am", 'None', 'Nurul Aina'],
+        [9, 620, 'nadia', 'money', 'Payout approved', "Aisyah Rahman, Mdm Khoo Bee Lin's trip, Thu 8 Apr 2027", 'Ready to approve', 'Approved: RM88.87 take-home'],
+        [9, 675, 'ravi', 'trips', 'Companion assigned', "Mrs Devi Raman's trip, Tue 13 Apr 2027, 3:30 pm", 'None', 'Nurul Aina'],
+        [9, 760, 'system', 'money', 'Payment received', "Mrs Lee Siew Hoon's trip, Tue 27 Apr 2027, 1:30 pm", 'None', 'Paid: RM120.00 by Lee Mei Ling, receipt IR-2027-0039'],
+        [9, 900, 'ravi', 'trips', 'Companion assigned', "Mrs Lee Siew Hoon's trip, Tue 27 Apr 2027, 1:30 pm", 'None', 'Aisyah Rahman'],
+        [9, 960, 'nadia', 'money', 'Payout paid', "Aisyah Rahman, Mrs Lee Siew Hoon's trip, Tue 6 Apr 2027", 'Approved', 'Paid by bank transfer: RM59.25 take-home'],
+        [10, 970, 'system', 'money', 'Payout ready to approve', "Farid Hassan, Mr Gopal Nair's trip, Fri 9 Apr 2027", 'Waiting for checks', 'Ready to approve: 24 hours after the visit report'],
+        [11, 1210, 'system', 'money', 'Payment received', "Mdm Siti Aminah's trip, Thu 15 Apr 2027, 8:30 am", 'None', 'Paid: RM80.00 by Zainab Ahmad, receipt IR-2027-0040'],
+        [12, 485, 'anand', 'money', 'Refund requested', "Mrs Devi Raman's trip, Mon 12 Apr 2027, 2:00 pm", 'Booked', 'Cancelled by the family: RM40.00 of RM80.00 back'],
+        [12, 525, 'nadia', 'signin', 'Logged in', SIGN_IN, '', ''],
+        [12, 530, 'ravi', 'signin', 'Logged in', SIGN_IN, '', ''],
+        [12, 540, 'ravi', 'trips', 'Backup assigned', "Mrs Devi Raman's trip, Tue 13 Apr 2027, 3:30 pm", 'None', 'Aisyah Rahman'],
+        [12, 570, 'nadia', 'money', 'Refund approved', "Mrs Devi Raman's trip, Mon 12 Apr 2027, 2:00 pm", 'Requested', 'Approved: RM40.00 of RM80.00'],
+        [12, 615, 'ravi', 'trips', 'Companion assigned', "Mdm Siti Aminah's trip, Thu 15 Apr 2027, 8:30 am", 'None', 'Wong Jia Hui'],
+        [12, 660, 'nadia', 'website', 'Page published', 'P4 FAQ: intro', 'Short answers about safety, checks on companions, paying and cancelling.', 'Short answers about safety, checks on companions, insurance, paying and cancelling.'],
+        [12, 1005, 'system', 'money', 'Payment received', "Mrs Lee Siew Hoon's trip, Tue 13 Apr 2027, 9:00 am", 'None', 'Paid: RM160.00 by Lee Mei Ling, receipt IR-2027-0042'],
+        [12, 1030, 'ravi', 'trips', 'Companion assigned', "Mrs Lee Siew Hoon's trip, Tue 13 Apr 2027, 9:00 am", 'None', 'Aisyah Rahman'],
+        [13, 460, 'priya', 'money', 'Refund requested', "Mr Gopal Nair's trip, Fri 16 Apr 2027, 9:30 am", 'Booked', 'Cancelled by the family: RM120.00 of RM120.00 back'],
+        [13, 475, 'system', 'money', 'Payment received', "Mr Ismail Yusof's trip, Tue 13 Apr 2027, 2:00 pm", 'None', 'Paid: RM160.00 by Nor Aini Ismail, receipt IR-2027-0043'],
+        [13, 480, 'nadia', 'signin', 'Logged in', SIGN_IN, '', ''],
+        [13, 510, 'system', 'money', 'Payment received', "Mr Tan Boon Huat's trip, Wed 14 Apr 2027, 10:00 am", 'None', 'Paid: RM120.00 by Tan Li Na, receipt IR-2027-0044']
+      ];
+
+      function example(row) {
+        return { day: row[0], at: row[1], who: PEOPLE[row[2]][0], role: PEOPLE[row[2]][1], type: row[3], action: row[4], record: row[5], from: row[6], to: row[7] };
+      }
+
+      /* The family's cancellations on F9 ask for a refund, from the amount the refund policy gives. */
+      function cancellations() {
+        var cancelled = Proto.draft().cancelled || {};
+        var rows = [];
+        if (cancelled.apr13) {
+          rows.push({ day: 12, at: 1215, who: 'Lee Mei Ling', role: 'Family', type: 'money', action: 'Refund requested',
+            record: "Mrs Lee Siew Hoon's trip, Tue 13 Apr 2027, 9:00 am", from: 'Booked',
+            to: 'Cancelled by the family: ' + Proto.money(Proto.refund(16000, true)) + ' of ' + Proto.money(16000) + ' back' });
+        }
+        if (cancelled.apr27) {
+          rows.push({ day: 12, at: 1225, who: 'Lee Mei Ling', role: 'Family', type: 'money', action: 'Refund requested',
+            record: "Mrs Lee Siew Hoon's trip, Tue 27 Apr 2027, 1:30 pm", from: 'Booked',
+            to: 'Cancelled by the family: ' + Proto.money(Proto.refund(12000, false)) + ' of ' + Proto.money(12000) + ' back' });
+        }
+        return rows;
+      }
+
+      function allRows() {
+        var demo = (Proto.admin().audit || []).map(function (row) { return Object.assign({ day: 13 }, row); });
+        var rows = EXAMPLES.map(example).concat(cancellations(), demo);
+        return rows.sort(function (a, b) { return (b.day * 1440 + b.at) - (a.day * 1440 + a.at); });
+      }
+
+      function text(value) {
+        var p = document.createElement('p');
+        p.textContent = value;
+        return p.innerHTML;
+      }
+      function cell(value) {
+        return value && value !== 'None' ? '<td>' + text(value) + '</td>' : '<td><span class="none">None</span></td>';
+      }
+      function when(row) {
+        var time = Proto.formatTime(Math.floor(row.at / 60) + ':' + (row.at % 60));
+        return DAYS[row.day] + ',<span class="sub">' + time + '</span>';
+      }
+      function matches(row) {
+        var who = byId('who').value;
+        var what = byId('what').value;
+        var day = byId('when').value;
+        if (who === 'family' && row.role !== 'Family') { return false; }
+        if (who === 'system' && row.who !== 'System') { return false; }
+        if (who && who !== 'family' && who !== 'system' && row.who !== who) { return false; }
+        if (what && row.type !== what) { return false; }
+        if (day && String(row.day) !== day) { return false; }
+        return true;
+      }
+
+      function render() {
+        var rows = allRows();
+        var shown = rows.filter(matches);
+        byId('log').innerHTML = shown.map(function (row) {
+          return '<tr><td>' + when(row) + '</td>' +
+            '<td><strong>' + text(row.who) + '</strong><span class="sub muted">' + text(row.role) + '</span></td>' +
+            '<td>' + text(row.action) + '<span class="sub muted">' + WHAT[row.type] + '</span></td>' +
+            '<td>' + text(row.record) + '</td>' + cell(row.from) + cell(row.to) + '</tr>';
+        }).join('');
+        byId('none').hidden = shown.length > 0;
+        byId('log-box').hidden = shown.length === 0;
+        byId('count').textContent = shown.length === rows.length ?
+          'Showing all ' + rows.length + ' rows.' :
+          'Showing ' + shown.length + ' of ' + rows.length + ' rows.';
+      }
+
+      ['who', 'what', 'when'].forEach(function (id) { byId(id).addEventListener('change', render); });
+      /* The form's own reset puts every filter back to its first choice; the rows follow straight after. */
+      byId('filters').addEventListener('reset', function () { setTimeout(render, 0); });
+      byId('filters').addEventListener('submit', function (event) { event.preventDefault(); });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

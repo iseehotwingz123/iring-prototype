@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cancel booking · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .card .icon-list { margin-bottom: var(--space-4); }
+    .sum { margin-bottom: var(--space-3); }
+    .accordion { margin-bottom: var(--space-5); }
+    .accordion .rows { margin-bottom: 0; }
+    #cancelled .note, #started .note { font-size: var(--text-body); }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="f8-my-bookings.html">Iring<span class="visually-hidden">, My bookings</span></a>
+      <a class="btn btn-secondary" href="tel:+6040000000"><i data-icon="phone"></i> Help</a>
+    </header>
+
+    <main class="page">
+      <h1 id="title">Cancel this trip?</h1>
+
+      <div class="card">
+        <h2 data-fill="date">Tue 13 Apr 2027</h2>
+        <ul class="icon-list">
+          <li><i data-icon="clock"></i><span>Pickup <span data-fill="pickup">9:00 am</span></span></li>
+          <li><i data-icon="hospital"></i><span data-fill="hospital">Seri Bayu Specialist Centre</span></li>
+          <li><i data-icon="user"></i><span>Mrs Lee Siew Hoon · <span data-fill="hours">4</span> hours</span></li>
+        </ul>
+        <div class="person">
+          <img class="avatar" src="../assets/avatar-companion.svg" alt="Drawing standing in for the companion's photo">
+          <div>
+            <strong>Aisyah Rahman</strong>
+            <span class="chip chip-success"><i data-icon="shield"></i> Verified companion</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="refund-card">
+        <h2>Your refund</h2>
+        <p id="notice"><strong>This trip starts in less than 24 hours,</strong> so you get 50% back.</p>
+        <dl class="sum">
+          <div><dt>You paid</dt><dd data-fill="paid">RM160.00</dd></div>
+          <div class="total"><dt>You get back</dt><dd data-fill="refund">RM80.00</dd></div>
+        </dl>
+        <p>It goes back the way you paid.</p>
+      </div>
+
+      <details class="accordion" id="rules">
+        <summary>See the refund rules</summary>
+        <div class="answer">
+          <ul class="rows">
+            <li><span class="when">24 hours or more before the trip starts</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
+            <li><span class="when">Less than 24 hours before the trip starts</span> <span class="chip chip-warning"><i data-icon="alert"></i> 50% refund</span></li>
+            <li><span class="when">If no companion comes</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="stack" id="choices">
+        <button class="btn btn-lg btn-block" type="button" id="cancel-trip"><span>Cancel trip and get <span data-fill="refund">RM80.00</span>&nbsp;back</span></button>
+        <a class="btn btn-block btn-secondary" href="f8-my-bookings.html">Keep this trip</a>
+      </div>
+
+      <div id="cancelled" hidden>
+        <div class="note note-info" id="cancelled-note" role="status" tabindex="-1"><i data-icon="check"></i><span>Trip cancelled. <span data-fill="refund">RM80.00</span> goes back the way you paid.</span></div>
+        <a class="btn btn-block" href="f8-my-bookings.html">Back to My bookings</a>
+      </div>
+
+      <div id="started" hidden>
+        <div class="note note-info" id="started-note" tabindex="-1"><i data-icon="info"></i><span id="started-text">Your companion has already set off.</span></div>
+        <div class="stack">
+          <a class="btn btn-block" href="f6-trip-status.html">See the trip</a>
+          <a class="btn btn-block btn-secondary" href="f8-my-bookings.html">Back to My bookings</a>
+        </div>
+      </div>
+
+      <div class="app-foot">
+        <div class="note"><i data-icon="info"></i><span>Companions don't give medical advice. Please ask the hospital team about health questions.</span></div>
+        <p>Need a person?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Cancel booking: shows the refund by the rules before the family confirms. Without ?trip=, it's Mrs Lee's trip
+       on 13 Apr, less than 24 hours away (50% back). ?trip=apr27 is a trip more than 24 hours away (all back).
+       The refund matches src/Domain/RefundPolicy.php. Nothing is sent; the cancelling is kept in this browser.
+       Mrs Lee's trip follows the shared demo, also when another tab changes it: from step 1 her companion has set
+       off, F8 no longer offers Cancel, and this page says the trip can't be cancelled here. RefundPolicy would still
+       give 50% back then; whether a family may cancel once the companion has set off is README question 6. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      function fill(key, text) {
+        document.querySelectorAll('[data-fill="' + key + '"]').forEach(function (el) { el.textContent = text; });
+      }
+      var trips = {
+        apr13: { date: 'Tue 13 Apr 2027', pickup: '9:00 am', hospital: 'Seri Bayu Specialist Centre', hours: 4, late: true },
+        apr27: { date: 'Tue 27 Apr 2027', pickup: '1:30 pm', hospital: 'Bukit Cahaya Hospital', hours: 3, late: false }
+      };
+      var id = new URLSearchParams(location.search).get('trip') === 'apr27' ? 'apr27' : 'apr13';
+      var trip = trips[id];
+      var paidSen = trip.hours * Proto.price.hourSen;
+      var refundSen = Proto.refund(paidSen, trip.late);
+
+      fill('date', trip.date);
+      fill('pickup', trip.pickup);
+      fill('hospital', trip.hospital);
+      fill('hours', String(trip.hours));
+      fill('paid', Proto.money(paidSen));
+      fill('refund', Proto.money(refundSen));
+      if (!trip.late) {
+        byId('notice').innerHTML = '<strong>This trip starts in 24 hours or more,</strong> so you get a full refund.';
+      }
+
+      /* What the page shows: the refund and the choice, the trip cancelled, or Mrs Lee's trip once her companion
+         has set off (step 1 to 5) or once she's home (step 6). */
+      function current() {
+        if ((Proto.draft().cancelled || {})[id]) { return 'cancelled'; }
+        var step = id === 'apr13' ? Proto.load().step : 0;
+        if (step === 6) { return 'over'; }
+        return step > 0 ? 'set-off' : 'choice';
+      }
+      var TITLES = {
+        choice: 'Cancel this trip?',
+        cancelled: 'Trip cancelled',
+        'set-off': 'This trip can\'t be cancelled here',
+        over: 'This trip is over'
+      };
+      var NOTES = {
+        'set-off': 'Your companion has already set off.',
+        over: 'Mrs Lee is home, so there\'s nothing to cancel.'
+      };
+      var shown = '';
+
+      /* Draws the state. When it changes while the page is open (another tab, or a click), focus on a part that's
+         now hidden moves to the new note, so it's read out. Otherwise a trip that has moved on is announced. */
+      function render(live, focusNote) {
+        var now = current();
+        if (now === shown) { return; }
+        var had = document.activeElement;
+        var moved = now === 'set-off' || now === 'over';
+        shown = now;
+        byId('title').textContent = TITLES[now];
+        document.title = (now === 'choice' ? 'Cancel booking' : TITLES[now]) + ' · Iring';
+        byId('refund-card').hidden = moved;
+        byId('rules').hidden = moved;
+        byId('choices').hidden = now !== 'choice';
+        byId('cancelled').hidden = now !== 'cancelled';
+        byId('started').hidden = !moved;
+        if (moved) { byId('started-text').textContent = NOTES[now]; }
+        if (!live) { return; }
+        var note = now === 'cancelled' ? byId('cancelled-note') : (moved ? byId('started-note') : null);
+        var lost = had && had !== document.body && !had.getClientRects().length;
+        if (note && (focusNote || lost)) {
+          note.focus();
+        } else if (moved) {
+          Proto.toast(now === 'over' ? NOTES.over : 'Your companion has set off, so this trip can\'t be cancelled here.');
+        }
+      }
+
+      render(false);
+      Proto.onChange(function () { render(true); });
+
+      byId('cancel-trip').addEventListener('click', function () {
+        if (current() !== 'choice') { render(true, true); return; } /* The companion set off in another tab just now. */
+        var cancelled = Proto.draft().cancelled || {};
+        cancelled[id] = true;
+        Proto.draft({ cancelled: cancelled });
+        render(true, true);
+      });
+    })();
+  </script>
+</body>
+</html>

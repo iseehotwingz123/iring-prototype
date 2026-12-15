@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Job details · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .card .icon-list { margin-bottom: var(--space-3); }
+    .sum { margin-bottom: var(--space-3); }
+    #decide, #next { margin-top: var(--space-5); }
+    #result { font-size: var(--text-body); }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="c2-jobs.html">Iring<span class="visually-hidden">, Jobs</span></a>
+      <span class="chip">Companion</span>
+    </header>
+
+    <main class="page">
+      <p class="muted"><span data-fill="date">Tue 13 Apr 2027</span> · <span data-fill="hospital">Seri Bayu Specialist Centre</span></p>
+      <h1>Job details</h1>
+      <p aria-live="polite"><span class="chip" id="status">New offer</span></p>
+
+      <div class="card">
+        <h2>The trip</h2>
+        <ul class="icon-list">
+          <li><i data-icon="calendar"></i><span data-fill="date">Tue 13 Apr 2027</span></li>
+          <li><i data-icon="clock"></i><span>Pickup <span data-fill="pickup">9:00 am</span>, appointment <span data-fill="appointment">10:00 am</span></span></li>
+          <li><i data-icon="pin"></i><span>Pickup at 12 Jalan Contoh, George Town</span></li>
+          <li><i data-icon="hospital"></i><span data-fill="hospital">Seri Bayu Specialist Centre</span></li>
+          <li><i data-icon="clock"></i><span><span data-fill="hours">4</span> hours booked</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>About Mrs Lee</h2>
+        <ul class="icon-list">
+          <li><i data-icon="user"></i><span>Mrs Lee Siew Hoon, 74</span></li>
+          <li><i data-icon="info"></i><span>Walks with a stick</span></li>
+          <li><i data-icon="chat"></i><span>Speaks Hokkien and English</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Your pay</h2>
+        <dl class="sum">
+          <div><dt><span data-fill="hours">4</span> hours at RM40</dt><dd data-fill="price">RM160.00</dd></div>
+          <div><dt>Your share (75%)</dt><dd data-fill="share">RM120.00</dd></div>
+          <div><dt>PERKESO (1.25% of your share)</dt><dd>minus <span data-fill="perkeso">RM1.50</span></dd></div>
+          <div class="total"><dt>You take home</dt><dd data-fill="take-home">RM118.50</dd></div>
+        </dl>
+        <p class="small muted">We pay you by bank transfer after the Iring team checks and approves the job.</p>
+      </div>
+
+      <div class="card">
+        <h2>Family contact</h2>
+        <p>Lee Mei Ling</p>
+        <a class="btn btn-block btn-secondary" id="call-family" href="tel:+6040000002" hidden><i data-icon="phone"></i> Call the family</a>
+        <p id="call-later">You can call the family once you accept the job.</p>
+      </div>
+
+      <section id="decide" aria-labelledby="decide-title" hidden>
+        <h2 id="decide-title">Take this job?</h2>
+        <div class="stack">
+          <button class="btn btn-lg btn-block" type="button" id="accept"><i data-icon="check"></i> Accept job</button>
+          <button class="btn btn-block btn-secondary" type="button" id="decline"><i data-icon="x"></i> Decline</button>
+        </div>
+      </section>
+
+      <div id="next" hidden>
+        <div class="note note-info" id="result" role="status" tabindex="-1" hidden><i data-icon="check"></i><span id="result-text"></span></div>
+        <div class="stack">
+          <a class="btn btn-lg btn-block" id="action" href="c4-start-job.html" hidden></a>
+          <p class="small muted" id="hint" hidden></p>
+          <a class="btn btn-block btn-secondary" href="c2-jobs.html">Back to my jobs</a>
+        </div>
+      </div>
+
+      <div class="app-foot">
+        <div class="note"><i data-icon="info"></i><span>You're a companion, not a nurse. Don't give medical advice.</span></div>
+        <p>Questions about this job?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="decline-dialog" aria-labelledby="decline-title" aria-describedby="decline-text">
+    <h2 id="decline-title">Decline this job?</h2>
+    <p id="decline-text">It goes out of your offers.</p>
+    <div class="stack">
+      <button class="btn btn-block" type="button" id="decline-confirm">Decline job</button>
+      <button class="btn btn-block btn-secondary" type="button" data-close>Keep the offer</button>
+    </div>
+  </dialog>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Job details: the senior's needs, pickup, hospital, timings, pay and family contact, then accept or decline.
+       Without ?job=, it's Mrs Lee's job on 13 Apr, which follows the shared demo: accepting keeps the trip at
+       "Companion assigned", and later steps show what to do next. ?job=apr27 is a job already accepted. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      function fill(key, text) {
+        document.querySelectorAll('[data-fill="' + key + '"]').forEach(function (el) { el.textContent = text; });
+      }
+      var jobs = {
+        apr13: { date: 'Tue 13 Apr 2027', pickup: '9:00 am', appointment: '10:00 am', hospital: 'Seri Bayu Specialist Centre', hours: 4 },
+        apr27: { date: 'Tue 27 Apr 2027', pickup: '1:30 pm', appointment: '2:30 pm', hospital: 'Bukit Cahaya Hospital', hours: 3 }
+      };
+      var id = new URLSearchParams(location.search).get('job') === 'apr27' ? 'apr27' : 'apr13';
+      var job = jobs[id];
+      var pay = Proto.payout(job.hours * Proto.price.hourSen);
+      fill('date', job.date);
+      fill('pickup', job.pickup);
+      fill('appointment', job.appointment);
+      fill('hospital', job.hospital);
+      fill('hours', String(job.hours));
+      fill('price', Proto.money(pay.price));
+      fill('share', Proto.money(pay.share));
+      fill('perkeso', Proto.money(pay.perkeso));
+      fill('take-home', Proto.money(pay.takeHome));
+
+      function setChip(el, kind, icon, text) {
+        el.className = 'chip' + (kind ? ' chip-' + kind : '');
+        el.textContent = '';
+        if (icon) {
+          var i = document.createElement('i');
+          i.setAttribute('data-icon', icon);
+          el.appendChild(i);
+          el.appendChild(document.createTextNode(' '));
+        }
+        el.appendChild(document.createTextNode(text));
+        Proto.drawIcons(el);
+      }
+
+      /* Where this job is, for the companion. The family can only answer a report that was sent, so their answer
+         on Visit report counts as sent too. */
+      function jobState() {
+        if (id === 'apr27') { return 'later'; }
+        var step = Proto.load().step;
+        var me = Proto.companion();
+        if (step === 0) { return me.job === 'declined' ? 'declined' : (me.job === 'accepted' ? 'accepted' : 'offer'); }
+        if (step === 1) { return 'onway'; }
+        if (step < 6) { return 'during'; }
+        return me.report || Proto.draft().report ? 'reported' : 'home';
+      }
+
+      function render() {
+        var state = jobState();
+        var views = {
+          offer: { chip: ['', 'bell', 'New offer'] },
+          accepted: { chip: ['success', 'check', 'Accepted'], action: ['Start job', 'c4-start-job.html'],
+            hint: 'Prototype: on a real phone, you start the job on the day.' },
+          declined: { chip: ['danger', 'x', 'Declined'] },
+          later: { chip: ['success', 'check', 'Accepted'], hint: 'You can start this job on the day, Tue 27 Apr.' },
+          onway: { chip: ['warning', '', 'Now: On the way'], action: ['Check in at pickup', 'c4-start-job.html'] },
+          during: { chip: ['warning', '', 'Now: ' + Proto.steps[Proto.load().step]], action: ['Continue the job', 'c5-job-active.html'] },
+          home: { chip: ['warning', 'file', 'Report needed'], action: ['Check out and write report', 'c6-check-out.html'] },
+          reported: { chip: ['success', 'check', 'Report sent'], action: ['See my earnings', 'c7-earnings.html'] }
+        };
+        var view = views[state];
+        setChip(byId('status'), view.chip[0], view.chip[1], view.chip[2]);
+
+        byId('decide').hidden = state !== 'offer';
+        byId('next').hidden = state === 'offer';
+        byId('call-family').hidden = state === 'offer' || state === 'declined';
+        byId('call-later').hidden = state !== 'offer';
+
+        var action = byId('action');
+        action.hidden = !view.action;
+        if (view.action) {
+          action.textContent = view.action[0];
+          action.href = view.action[1];
+        }
+        byId('hint').hidden = !view.hint;
+        byId('hint').textContent = view.hint || '';
+
+        /* A declined job says so each time. The "accepted" message shows only right after accepting. */
+        if (state === 'declined') {
+          showResult("You've declined this job. It's no longer in your offers.", 'x');
+        } else if (state !== 'accepted') {
+          byId('result').hidden = true;
+        }
+      }
+
+      function showResult(text, icon) {
+        var note = byId('result');
+        note.querySelector('svg').outerHTML = '<i data-icon="' + icon + '"></i>';
+        Proto.drawIcons(note);
+        byId('result-text').textContent = text;
+        note.hidden = false;
+      }
+
+      byId('accept').addEventListener('click', function () {
+        Proto.companion({ job: 'accepted' });
+        var state = Proto.load();
+        state.step = 0;
+        Proto.save(state);
+        render();
+        showResult("Job accepted. It's in your upcoming jobs.", 'check');
+        byId('result').focus();
+      });
+
+      var declineDialog = null;
+      byId('decline').addEventListener('click', function () {
+        declineDialog = Proto.dialog(byId('decline-dialog'), this);
+      });
+      byId('decline-confirm').addEventListener('click', function () {
+        Proto.companion({ job: 'declined' });
+        render();
+        declineDialog.close(byId('result'));
+      });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

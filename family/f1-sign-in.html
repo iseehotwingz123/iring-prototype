@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sign up or log in · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .link-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0;
+      border: 0; background: none; color: var(--color-primary); font: inherit; font-weight: 600;
+      text-decoration: underline; cursor: pointer;
+    }
+    .sent-to { margin-bottom: 0; }
+    .sent-to + .link-btn { margin-bottom: var(--space-3); }
+    .field .link-btn { justify-self: start; }
+    .form-note { margin-top: var(--space-3); }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="../public/p1-home.html">Iring</a>
+      <a class="btn btn-secondary" href="tel:+6040000000"><i data-icon="phone"></i> Help</a>
+    </header>
+
+    <main class="page">
+      <h1>Sign up or log in</h1>
+      <p>Use your mobile number. We send you a code by SMS, so there's no password to remember.</p>
+
+      <form id="phone-form" novalidate>
+        <div class="field">
+          <label for="phone">Mobile number</label>
+          <p class="hint" id="phone-hint">We'll send a 6-digit code to this number.</p>
+          <input class="input" type="tel" id="phone" name="phone" autocomplete="tel" aria-describedby="phone-hint">
+          <p class="error" id="phone-error" hidden></p>
+        </div>
+        <button class="btn btn-lg btn-block" type="submit">Send code</button>
+      </form>
+
+      <form id="code-form" novalidate hidden>
+        <h2 id="code-title" tabindex="-1">Check your phone</h2>
+        <p class="sent-to">We sent a 6-digit code to <strong id="sent-to"></strong>.</p>
+        <button class="link-btn" type="button" id="change-number">Change number</button>
+
+        <div class="note note-info"><i data-icon="info"></i><span>Prototype: no SMS is sent. Your code is 482 913.</span></div>
+
+        <div class="field">
+          <label for="code">6-digit code</label>
+          <input class="input input-short" type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code">
+          <p class="error" id="code-error" hidden></p>
+          <button class="link-btn" type="button" id="resend">Send a new code</button>
+        </div>
+
+        <div class="field">
+          <label for="your-name">Your name</label>
+          <p class="hint" id="your-name-hint">We show it on your bookings and receipts.</p>
+          <input class="input" type="text" id="your-name" name="name" autocomplete="name" aria-describedby="your-name-hint">
+          <p class="error" id="your-name-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="check" for="consent">
+            <input type="checkbox" id="consent" name="consent">
+            <span>I agree that Iring may keep my parent's health details, such as how they get around, to arrange their trips.</span>
+          </label>
+          <p class="error" id="consent-error" hidden></p>
+        </div>
+
+        <button class="btn btn-lg btn-block" type="submit">Continue</button>
+        <p class="small muted form-note">Prototype: every number counts as a new account, and nothing is sent.</p>
+      </form>
+
+      <div class="app-foot">
+        <ul class="icon-list">
+          <li><i data-icon="shield"></i><span>Every companion is checked by our team: MyKad, selfie, police clearance and first-aid certificate.</span></li>
+        </ul>
+        <div class="note"><i data-icon="info"></i><span>Companions don't give medical advice. Please ask the hospital team about health questions.</span></div>
+        <p>Need a person?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Sign up or log in: phone number, then the code from the SMS. Nothing is sent; the code is always 482 913. */
+    (function () {
+      'use strict';
+      var phoneForm = document.getElementById('phone-form');
+      var codeForm = document.getElementById('code-form');
+      var phone = document.getElementById('phone');
+      var CODE = '482913';
+
+      Proto.form(phoneForm, {
+        checks: {
+          'phone': function (el) {
+            var value = el.value.trim();
+            return value ? Proto.phoneProblem(value) : 'Enter your mobile number.';
+          }
+        },
+        onValid: function () {
+          document.getElementById('sent-to').textContent = phone.value.trim();
+          phoneForm.hidden = true;
+          codeForm.hidden = false;
+          document.getElementById('code-title').focus();
+        }
+      });
+
+      var codeChecks = Proto.form(codeForm, {
+        checks: {
+          'code': function (el) {
+            var value = el.value.replace(/\s/g, '');
+            if (!value) { return 'Enter the 6-digit code.'; }
+            if (!/^\d{6}$/.test(value)) { return 'The code has 6 numbers.'; }
+            return value === CODE ? '' : "That code doesn't match. Check the SMS, or send a new code.";
+          },
+          'your-name': function (el) { return el.value.trim() ? '' : 'Enter your name.'; },
+          'consent': function (el) { return el.checked ? '' : 'Tick the box to agree. We need it to arrange trips.'; }
+        },
+        onValid: function () {
+          /* A new account starts with nothing from an earlier try in this browser. */
+          Proto.clearDraft();
+          Proto.draft({ account: { name: document.getElementById('your-name').value.trim() } });
+          location.href = 'f2-senior-profile.html';
+        }
+      });
+
+      document.getElementById('change-number').addEventListener('click', function () {
+        codeChecks.reset();
+        codeForm.hidden = true;
+        phoneForm.hidden = false;
+        phone.focus();
+      });
+
+      document.getElementById('resend').addEventListener('click', function () {
+        Proto.toast('New code sent. Prototype: no SMS, so use 482 913.');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>How it works · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .card h3 .icon { color: var(--color-primary); }
+    .card .person { margin: var(--space-4) 0; }
+    .stages { margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+    .stages > li { display: flex; flex-direction: column; align-items: flex-start; }
+    .on-phone { margin-top: auto; }
+    .on-phone p { margin-bottom: var(--space-2); }
+    .on-phone ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+    .report .timeline { margin-bottom: var(--space-4); }
+    .note a { color: inherit; }
+    .note .tap-link .icon { margin-top: 0; }
+    @media (min-width: 600px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .stages { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="p1-home.html">Iring</a>
+      <a class="tap-link header-phone" href="tel:+6040000000"><i data-icon="phone"></i> 04-000&nbsp;0000</a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="tap-link" href="p2-how-it-works.html" aria-current="page">How it works</a>
+        <a class="tap-link" href="p3-pricing.html">Pricing</a>
+        <a class="tap-link" href="p4-faq.html">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap page-head">
+      <h1>How it works</h1>
+      <p class="lead">A companion we've checked goes with your parent to the hospital and back, and you see each step on your phone.</p>
+    </div>
+
+    <section class="section band" id="before">
+      <div class="wrap">
+        <h2>Before the trip</h2>
+        <div class="grid">
+          <div class="card">
+            <h3><i data-icon="calendar"></i> Book online</h3>
+            <p>Choose the hospital, date and time, and add the pickup address.</p>
+            <p>Tell us what your parent needs. Then choose how many hours to book (at least 2).</p>
+            <p class="small muted">Penang only for now.</p>
+          </div>
+          <div class="card">
+            <h3><i data-icon="lock"></i> Pay online</h3>
+            <p>You see the price first and pay when you book. Transport is charged at cost after the trip.</p>
+            <p class="small muted">A licensed payment provider handles the payment. We never see or keep your card details.</p>
+            <a class="tap-link" href="p3-pricing.html">See prices and refunds <i data-icon="arrow"></i></a>
+          </div>
+          <div class="card">
+            <h3><i data-icon="shield"></i> See who's coming</h3>
+            <p>You see your companion's name, photo and verified badge. You also get a trip PIN for pickup.</p>
+            <div class="person">
+              <img class="avatar" src="../assets/avatar-companion.svg" alt="Drawing standing in for the companion's photo">
+              <div>
+                <strong>Aisyah Rahman</strong>
+                <span class="chip chip-success"><i data-icon="shield"></i> Verified companion</span>
+              </div>
+            </div>
+            <p>If your companion has to cancel, we send a backup companion.</p>
+            <a class="tap-link" href="p4-faq.html#checks">How we check companions <i data-icon="arrow"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="on-the-day">
+      <div class="wrap">
+        <h2>On the day</h2>
+        <p>Your companion taps each step in their app, and you see it on your phone. You can call your companion, or call our office to talk to a person.</p>
+        <ol class="grid stages" role="list">
+          <li class="card">
+            <span class="step-num">1</span>
+            <h3><i data-icon="pin"></i> Pickup</h3>
+            <p>Your companion comes to the pickup address. They confirm your trip PIN, take a selfie and do a GPS check-in. Then they go to the hospital together.</p>
+            <div class="on-phone">
+              <p class="small muted">On your phone:</p>
+              <ul>
+                <li class="chip">On the way</li>
+                <li class="chip">Picked up</li>
+              </ul>
+            </div>
+          </li>
+          <li class="card">
+            <span class="step-num">2</span>
+            <h3><i data-icon="hospital"></i> At the hospital</h3>
+            <p>Your companion stays with your parent at the hospital, so they don't wait alone.</p>
+            <div class="on-phone">
+              <p class="small muted">On your phone:</p>
+              <ul>
+                <li class="chip">At hospital</li>
+              </ul>
+            </div>
+          </li>
+          <li class="card">
+            <span class="step-num">3</span>
+            <h3><i data-icon="user"></i> Consultation</h3>
+            <p>Your parent sees the doctor. Afterwards, your companion writes down the next appointment for you.</p>
+            <div class="on-phone">
+              <p class="small muted">On your phone:</p>
+              <ul>
+                <li class="chip">In consultation</li>
+              </ul>
+            </div>
+          </li>
+          <li class="card">
+            <span class="step-num">4</span>
+            <h3><i data-icon="home"></i> Home</h3>
+            <p>Your companion brings your parent home, then checks out with GPS and writes the visit report.</p>
+            <div class="on-phone">
+              <p class="small muted">On your phone:</p>
+              <ul>
+                <li class="chip">Heading home</li>
+                <li class="chip">Home</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+        <p><a class="tap-link" href="../family/f6-trip-status.html">See an example trip <i data-icon="arrow"></i></a></p>
+      </div>
+    </section>
+
+    <section class="section band" id="after">
+      <div class="wrap">
+        <h2>After the trip</h2>
+        <div class="grid">
+          <div>
+            <p>After every trip, you can read a short visit report on your phone. It gives the facts: times, places and the next appointment.</p>
+            <ul class="icon-list">
+              <li><i data-icon="check"></i><span><strong>Confirm</strong> the report if all went well.</span></li>
+              <li><i data-icon="alert"></i><span><strong>Report a problem</strong> if something wasn't right.</span></li>
+            </ul>
+          </div>
+          <div class="card report">
+            <h3><i data-icon="file"></i> Example: Mrs Lee's visit report</h3>
+            <p class="small muted">Tue 13 Apr, Seri Bayu Specialist Centre<br>Companion: Aisyah Rahman</p>
+            <ol class="timeline">
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Picked up</span><span class="time">9:02 am</span></li>
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">At hospital</span><span class="time">9:31 am</span></li>
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">In consultation</span><span class="time">10:05 am</span></li>
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Heading home</span><span class="time">12:20 pm</span></li>
+              <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Home</span><span class="time">1:00 pm</span></li>
+            </ol>
+            <p><strong>Next appointment:</strong> Tue 8 Jun, 9:30 am, Seri Bayu Specialist Centre</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="what-companions-do">
+      <div class="wrap">
+        <div class="grid">
+          <div class="card">
+            <h2>What companions do</h2>
+            <ul class="icon-list do">
+              <li><i data-icon="check"></i><span>Pick your parent up at the address you gave</span></li>
+              <li><i data-icon="check"></i><span>Go with them to the hospital and back home</span></li>
+              <li><i data-icon="check"></i><span>Stay with them while they wait at the hospital</span></li>
+              <li><i data-icon="check"></i><span>Update each step, so you see it on your phone</span></li>
+              <li><i data-icon="check"></i><span>Write a short visit report with the next appointment</span></li>
+              <li><i data-icon="check"></i><span>Call 999 if someone is in danger, then alert our team with the SOS button</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>What companions don't do</h2>
+            <ul class="icon-list dont">
+              <li><i data-icon="x"></i><span>Give medical advice or explain test results</span></li>
+              <li><i data-icon="x"></i><span>Diagnose health problems</span></li>
+              <li><i data-icon="x"></i><span>Give medicine or do nursing tasks</span></li>
+              <li><i data-icon="x"></i><span>Manage your parent's medicine</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="note">
+          <i data-icon="info"></i>
+          <div>
+            <p>Companions are not nurses and don't give medical advice. Please ask the hospital team about health questions.</p>
+            <a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band">
+      <div class="wrap">
+        <h2>Book a companion</h2>
+        <p>Questions first? Call us and talk to a person.</p>
+        <div class="actions">
+          <a class="btn btn-lg" href="../family/f1-sign-in.html">Book a companion</a>
+          <a class="btn btn-lg btn-secondary" href="tel:+6040000000"><i data-icon="phone"></i> Call 04-000&nbsp;0000</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Iring</p>
+          <p>A companion for hospital visits in Penang.</p>
+          <p class="small">Companions are not nurses and don't give medical advice.</p>
+        </div>
+        <nav aria-label="Footer">
+          <a class="tap-link" href="p2-how-it-works.html" aria-current="page">How it works</a>
+          <a class="tap-link" href="p3-pricing.html">Pricing</a>
+          <a class="tap-link" href="p4-faq.html">FAQ</a>
+          <a class="tap-link" href="p5-hospitals-insurers.html">For hospitals and insurers</a>
+          <a class="tap-link" href="p6-become-a-companion.html">Become a companion</a>
+        </nav>
+        <div class="footer-contact">
+          <a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call 04-000&nbsp;0000</a>
+          <a class="tap-link" href="#" data-soon="WhatsApp chat"><i data-icon="chat"></i> WhatsApp 010-000&nbsp;0000</a>
+        </div>
+      </div>
+      <p class="footer-note small">Prototype for testing. Names, phone numbers and hospitals are made up. <a class="tap-link" href="../index.html">Screen index</a></p>
+    </div>
+  </footer>
+  <script src="../assets/proto.js"></script>
+</body>
+</html>

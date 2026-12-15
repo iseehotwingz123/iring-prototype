@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Iring: a companion for hospital visits in Penang</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .hero { display: grid; gap: var(--space-6); padding-top: var(--space-6); padding-bottom: var(--space-7); }
+    .hero h1 { font-size: var(--text-2xl); }
+    .hero hr { border: 0; border-top: 1px solid var(--color-border); margin: var(--space-4) 0; }
+    @media (min-width: 900px) {
+      .hero { grid-template-columns: 1.15fr 1fr; align-items: center; padding-top: var(--space-7); }
+      .hero h1 { font-size: var(--text-3xl); }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="p1-home.html">Iring</a>
+      <a class="tap-link header-phone" href="tel:+6040000000"><i data-icon="phone"></i> 04-000&nbsp;0000</a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="tap-link" href="p2-how-it-works.html">How it works</a>
+        <a class="tap-link" href="p3-pricing.html">Pricing</a>
+        <a class="tap-link" href="p4-faq.html">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap hero">
+      <div>
+        <h1>Someone to go with your parent to the hospital.</h1>
+        <p>A companion we've checked picks them up, stays with them at the hospital and brings them home. You see each step on your phone.</p>
+        <div class="actions">
+          <a class="btn btn-lg" href="../family/f1-sign-in.html">Book a companion</a>
+          <a class="btn btn-lg btn-secondary" href="../family/f6-trip-status.html">See an example trip</a>
+        </div>
+        <p><a class="tap-link" href="#" data-soon="WhatsApp chat"><i data-icon="chat"></i> WhatsApp us: 010-000&nbsp;0000</a></p>
+        <p class="muted small">Penang only. Companions don't give medical advice.</p>
+      </div>
+      <div class="card">
+        <p class="small muted">Example trip</p>
+        <div class="person">
+          <img class="avatar" src="../assets/avatar-companion.svg" alt="Drawing standing in for the companion's photo">
+          <div>
+            <strong>Aisyah Rahman</strong>
+            <span class="chip chip-success"><i data-icon="shield"></i> Verified companion</span>
+          </div>
+        </div>
+        <hr>
+        <ol class="timeline">
+          <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Picked up</span><span class="time">9:02 am</span></li>
+          <li class="now"><span class="dot" aria-hidden="true">●</span><span class="label">At hospital (now)</span><span class="time">9:31 am</span></li>
+          <li><span class="dot" aria-hidden="true">3</span><span class="label">In consultation</span></li>
+          <li><span class="dot" aria-hidden="true">4</span><span class="label">Heading home</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <section class="section band">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <div class="grid">
+          <div class="card"><span class="step-num">1</span><h3>Book</h3><p>Choose the hospital, date and time. See the price before you pay.</p></div>
+          <div class="card"><span class="step-num">2</span><h3>See each step</h3><p>Your companion updates each step, from pickup until home.</p></div>
+          <div class="card"><span class="step-num">3</span><h3>Read</h3><p>After every trip you get a short visit report and the next appointment date.</p></div>
+        </div>
+        <p><a class="tap-link" href="p2-how-it-works.html">See how a trip works <i data-icon="arrow"></i></a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Why families can trust us</h2>
+        <ul class="trust-list">
+          <li><i data-icon="shield"></i> MyKad and police clearance checked</li>
+          <li><i data-icon="check"></i> First-aid certificate checked</li>
+          <li><i data-icon="backup"></i> Backup companion if one cancels</li>
+          <li><i data-icon="file"></i> Visit report after every trip</li>
+          <li><i data-icon="info"></i> Insurance: to be confirmed</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section band">
+      <div class="wrap grid">
+        <div class="card">
+          <h2>Price</h2>
+          <p><strong>RM40 an hour</strong>, 2-hour minimum.</p>
+          <p>Specialist companion: RM55 to RM60 an hour.</p>
+          <p>Transport is charged at cost after the trip.</p>
+          <a class="tap-link" href="p3-pricing.html">See prices and refunds <i data-icon="arrow"></i></a>
+        </div>
+        <div class="card">
+          <h2>Cancelling</h2>
+          <p>24 hours or more before the trip starts: full refund.</p>
+          <p>Less than 24 hours before the trip starts: 50% refund.</p>
+          <p>If no companion comes: full refund.</p>
+        </div>
+        <div class="card">
+          <h2>Hospitals we go to</h2>
+          <ul>
+            <li>Seri Bayu Specialist Centre</li>
+            <li>Teluk Permai Medical Centre</li>
+            <li>Bukit Cahaya Hospital</li>
+          </ul>
+          <p class="muted small">Made-up names for this prototype.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap grid">
+        <div class="card">
+          <h2>For hospitals and insurers</h2>
+          <p>Monthly invoices and a visit report after every trip.</p>
+          <a class="btn btn-secondary" href="p5-hospitals-insurers.html">Work with us</a>
+        </div>
+        <div class="card">
+          <h2>Become a companion</h2>
+          <p>Help Penang seniors get to their hospital visits. About RM30 an hour.</p>
+          <a class="btn btn-secondary" href="p6-become-a-companion.html">See how to join</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Iring</p>
+          <p>A companion for hospital visits in Penang.</p>
+          <p class="small">Companions are not nurses and don't give medical advice.</p>
+        </div>
+        <nav aria-label="Footer">
+          <a class="tap-link" href="p2-how-it-works.html">How it works</a>
+          <a class="tap-link" href="p3-pricing.html">Pricing</a>
+          <a class="tap-link" href="p4-faq.html">FAQ</a>
+          <a class="tap-link" href="p5-hospitals-insurers.html">For hospitals and insurers</a>
+          <a class="tap-link" href="p6-become-a-companion.html">Become a companion</a>
+        </nav>
+        <div class="footer-contact">
+          <a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call 04-000&nbsp;0000</a>
+          <a class="tap-link" href="#" data-soon="WhatsApp chat"><i data-icon="chat"></i> WhatsApp 010-000&nbsp;0000</a>
+        </div>
+      </div>
+      <p class="footer-note small">Prototype for testing. Names, phone numbers and hospitals are made up. <a class="tap-link" href="../index.html">Screen index</a></p>
+    </div>
+  </footer>
+  <script src="../assets/proto.js"></script>
+</body>
+</html>

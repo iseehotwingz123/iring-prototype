@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Settings · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .settings { display: grid; gap: var(--space-5); align-items: start; margin-top: var(--space-5); }
+    @media (min-width: 1200px) { .settings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .settings .card { margin: 0; }
+    .pair { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+    .example { background: var(--color-bg); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
+    .hospital-list { margin: 0 0 var(--space-5); padding: 0; list-style: none; }
+    .hospital-list li {
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3);
+      padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border);
+    }
+    .hospital-list li > strong { flex: 1 1 14rem; }
+    .add-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+    .add-row .field { flex: 1 1 16rem; margin-bottom: 0; }
+  </style>
+</head>
+<body class="admin">
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      <nav aria-label="Admin">
+        <a href="a2-dashboard.html">Dashboard</a>
+        <a href="a3-trips.html">Trips</a>
+        <a href="a5-companion-review.html">Companion review</a>
+        <a href="a6-payouts.html">Payouts</a>
+        <a href="a7-refunds.html">Refunds</a>
+        <a href="a8-website-pages.html">Website pages</a>
+        <a href="a9-audit-log.html">Audit log</a>
+        <a href="a10-settings.html" aria-current="page">Settings</a>
+        <a href="a1-sign-in.html">Log out</a>
+      </nav>
+    </aside>
+
+    <main>
+      <h1>Settings</h1>
+      <p>Prices, the split of each payment, and the hospitals families can choose. Every change adds a row to the audit log.</p>
+      <div class="note note-info"><i data-icon="info"></i><span>Prototype: changes stay on this screen. The website, the apps and the other admin screens keep the planned values.</span></div>
+      <div class="note"><i data-icon="question"></i><span>Who may change each setting (superadmin or admin): to be confirmed. When a change takes effect, for example only for new bookings: to be confirmed.</span></div>
+
+      <div class="settings">
+        <section class="card" aria-labelledby="prices-title">
+          <h2 id="prices-title">Prices</h2>
+          <form id="prices-form" novalidate>
+            <div class="field">
+              <label for="hour">Standard price per hour (RM)</label>
+              <p class="hint" id="hour-hint">Planned: RM40.00.</p>
+              <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="hour" name="hour" aria-describedby="hour-hint">
+              <p class="error" id="hour-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="min-hours">Minimum hours for each trip</label>
+              <p class="hint" id="min-hours-hint">Planned: 2 hours.</p>
+              <input class="input input-short" type="text" inputmode="numeric" autocomplete="off" id="min-hours" name="min-hours" aria-describedby="min-hours-hint">
+              <p class="error" id="min-hours-error" hidden></p>
+            </div>
+            <fieldset class="field">
+              <legend class="label">Specialist price per hour</legend>
+              <p class="hint">Planned: RM55.00 to RM60.00.</p>
+              <div class="pair">
+                <div class="field">
+                  <label for="special-from">From (RM)</label>
+                  <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="special-from" name="special-from">
+                  <p class="error" id="special-from-error" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="special-to">To (RM)</label>
+                  <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="special-to" name="special-to">
+                  <p class="error" id="special-to-error" hidden></p>
+                </div>
+              </div>
+            </fieldset>
+            <button class="btn" type="submit"><i data-icon="check"></i> Save prices</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="split-title">
+          <h2 id="split-title">Split of each payment</h2>
+          <form id="split-form" novalidate>
+            <div class="field">
+              <label for="commission">Commission (% of the price)</label>
+              <p class="hint" id="commission-hint">Planned: 25%. The companion's share is the rest.</p>
+              <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="commission" name="commission" aria-describedby="commission-hint">
+              <p class="error" id="commission-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="perkeso">PERKESO (% of the companion's share)</label>
+              <p class="hint" id="perkeso-hint">Planned: 1.25%. Whether this rate should be changed here: to be confirmed.</p>
+              <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="perkeso" name="perkeso" aria-describedby="perkeso-hint">
+              <p class="error" id="perkeso-error" hidden></p>
+            </div>
+            <p class="example" id="example" aria-live="polite"></p>
+            <button class="btn" type="submit"><i data-icon="check"></i> Save the split</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="hospitals-title">
+          <h2 id="hospitals-title">Hospitals</h2>
+          <p>Families choose from these hospitals when they book.</p>
+          <ul class="hospital-list" id="hospitals"></ul>
+          <form id="hospital-form" novalidate>
+            <div class="add-row">
+              <div class="field">
+                <label for="hospital">Add a hospital</label>
+                <input class="input" type="text" autocomplete="off" id="hospital" name="hospital">
+                <p class="error" id="hospital-error" hidden></p>
+              </div>
+              <button class="btn btn-secondary" type="submit"><i data-icon="plus"></i> Add hospital</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="stop-dialog" aria-labelledby="stop-title">
+    <h2 id="stop-title"></h2>
+    <p>Families can't choose it for new bookings. You can offer it again later.</p>
+    <p class="small muted">What happens to trips already booked there: to be confirmed.</p>
+    <div class="stack">
+      <button class="btn btn-block" type="button" id="stop-confirm">Stop offering</button>
+      <button class="btn btn-block btn-secondary" type="button" data-close>Cancel</button>
+    </div>
+  </dialog>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Settings: prices, the commission and PERKESO rates, and the hospital list. Money is whole sen and rates are
+       basis points, as in the PHP code. Prototype: changes stay in this browser, on this screen only, and add a row
+       to the audit log for each value that changed. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+
+      var PLANNED = {
+        hourSen: 4000, minHours: 2, specialFromSen: 5500, specialToSen: 6000, commissionBps: 2500, perkesoBps: 125,
+        hospitals: [
+          { name: 'Seri Bayu Specialist Centre', offered: true },
+          { name: 'Teluk Permai Medical Centre', offered: true },
+          { name: 'Bukit Cahaya Hospital', offered: true }
+        ]
+      };
+      function settings() {
+        return Object.assign(JSON.parse(JSON.stringify(PLANNED)), Proto.admin().settings || {});
+      }
+      function store(part) {
+        Proto.admin({ settings: Object.assign(settings(), part) });
+      }
+
+      /* "40.00" as 4000 sen, or null. Whole sen only: no floating point. */
+      function sen(value) {
+        var m = /^(\d{1,4})(?:\.(\d{1,2}))?$/.exec(value.trim());
+        return m ? Number(m[1]) * 100 + Number(((m[2] || '') + '00').slice(0, 2)) : null;
+      }
+      function senText(amount) { return Proto.money(amount).slice(2).replace(/,/g, ''); }
+      /* "1.25" as 125 basis points, or null. */
+      function bps(value) {
+        var m = /^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(value.trim());
+        return m ? Number(m[1]) * 100 + Number(((m[2] || '') + '00').slice(0, 2)) : null;
+      }
+      function pct(points) {
+        var whole = Math.floor(points / 100);
+        var part = points % 100;
+        if (!part) { return String(whole); }
+        return whole + '.' + (part < 10 ? '0' + part : String(part)).replace(/0$/, '');
+      }
+
+      function amountProblem(el, empty) {
+        if (!el.value.trim()) { return empty; }
+        var amount = sen(el.value);
+        if (amount === null) { return 'Enter an amount like 40.00, with numbers only.'; }
+        if (amount === 0) { return 'The price must be more than RM0.00.'; }
+        return '';
+      }
+      function rateProblem(el, empty) {
+        if (!el.value.trim()) { return empty; }
+        var points = bps(el.value);
+        if (points === null || points > 10000) { return 'Enter a percentage from 0 to 100, like 25 or 1.25.'; }
+        return '';
+      }
+
+      function fill() {
+        var s = settings();
+        byId('hour').value = senText(s.hourSen);
+        byId('min-hours').value = String(s.minHours);
+        byId('special-from').value = senText(s.specialFromSen);
+        byId('special-to').value = senText(s.specialToSen);
+        byId('commission').value = pct(s.commissionBps);
+        byId('perkeso').value = pct(s.perkesoBps);
+        showExample(s);
+        renderHospitals();
+      }
+
+      /* What the saved split does to a 4-hour trip at the saved standard price. */
+      function showExample(s) {
+        var p = Proto.payout(4 * s.hourSen, { commissionBps: s.commissionBps, perkesoBps: s.perkesoBps });
+        byId('example').textContent = 'On a 4-hour trip at ' + Proto.money(s.hourSen) + ' an hour (' + Proto.money(p.price) + '): commission ' +
+          Proto.money(p.commission) + ', companion\'s share ' + Proto.money(p.share) + ', PERKESO ' + Proto.money(p.perkeso) +
+          ', take-home ' + Proto.money(p.takeHome) + '.';
+      }
+
+      /* One audit row for each value that changed. Returns how many changed. */
+      function logChanges(changes) {
+        changes.forEach(function (c) {
+          Proto.audit({ type: 'settings', action: c[0], record: c[1], from: c[2], to: c[3] });
+        });
+        return changes.length;
+      }
+
+      Proto.form(byId('prices-form'), {
+        checks: {
+          'hour': function (el) { return amountProblem(el, 'Enter the standard price per hour.'); },
+          'min-hours': function (el) {
+            var v = el.value.trim();
+            if (!v) { return 'Enter the minimum hours.'; }
+            if (!/^\d{1,2}$/.test(v) || Number(v) === 0) { return 'Enter a whole number of hours, like 2.'; }
+            return '';
+          },
+          'special-from': function (el) { return amountProblem(el, 'Enter the lowest specialist price per hour.'); },
+          'special-to': function (el) {
+            var problem = amountProblem(el, 'Enter the highest specialist price per hour.');
+            if (problem) { return problem; }
+            var from = sen(byId('special-from').value);
+            return from !== null && sen(el.value) < from ? 'This must be the same as the lowest price or more.' : '';
+          }
+        },
+        onValid: function () {
+          var s = settings();
+          var next = {
+            hourSen: sen(byId('hour').value), minHours: Number(byId('min-hours').value.trim()),
+            specialFromSen: sen(byId('special-from').value), specialToSen: sen(byId('special-to').value)
+          };
+          var changes = [];
+          if (next.hourSen !== s.hourSen) { changes.push(['Price changed', 'Standard price per hour', Proto.money(s.hourSen), Proto.money(next.hourSen)]); }
+          if (next.minHours !== s.minHours) { changes.push(['Price changed', 'Minimum hours for each trip', s.minHours + ' hours', next.minHours + (next.minHours === 1 ? ' hour' : ' hours')]); }
+          if (next.specialFromSen !== s.specialFromSen || next.specialToSen !== s.specialToSen) {
+            changes.push(['Price changed', 'Specialist price per hour', Proto.money(s.specialFromSen) + ' to ' + Proto.money(s.specialToSen),
+              Proto.money(next.specialFromSen) + ' to ' + Proto.money(next.specialToSen)]);
+          }
+          if (!changes.length) { Proto.toast('Nothing changed.'); fill(); return; }
+          store(next);
+          logChanges(changes);
+          fill();
+          Proto.toast('Prices saved, and added to the audit log. Prototype: the website and the apps keep the planned prices.');
+        }
+      });
+
+      Proto.form(byId('split-form'), {
+        checks: {
+          'commission': function (el) { return rateProblem(el, 'Enter the commission.'); },
+          'perkeso': function (el) { return rateProblem(el, 'Enter the PERKESO rate.'); }
+        },
+        onValid: function () {
+          var s = settings();
+          var next = { commissionBps: bps(byId('commission').value), perkesoBps: bps(byId('perkeso').value) };
+          var changes = [];
+          if (next.commissionBps !== s.commissionBps) { changes.push(['Split changed', 'Commission (% of the price)', pct(s.commissionBps) + '%', pct(next.commissionBps) + '%']); }
+          if (next.perkesoBps !== s.perkesoBps) { changes.push(['Split changed', "PERKESO (% of the companion's share)", pct(s.perkesoBps) + '%', pct(next.perkesoBps) + '%']); }
+          if (!changes.length) { Proto.toast('Nothing changed.'); fill(); return; }
+          store(next);
+          logChanges(changes);
+          fill();
+          Proto.toast('Split saved, and added to the audit log. Prototype: payouts keep the planned split.');
+        }
+      });
+
+      function renderHospitals() {
+        var list = settings().hospitals;
+        byId('hospitals').innerHTML = list.map(function (h, i) {
+          var name = document.createElement('p');
+          name.textContent = h.name;
+          return '<li><strong>' + name.innerHTML + '</strong>' +
+            (h.offered ? '<span class="chip chip-success"><i data-icon="check"></i> Offered</span>' :
+              '<span class="chip"><i data-icon="x"></i> Not offered</span>') +
+            '<button class="btn btn-secondary" type="button" data-hospital="' + i + '">' +
+            (h.offered ? 'Stop offering' : 'Offer again') + '<span class="visually-hidden"> ' + name.innerHTML + '</span></button></li>';
+        }).join('');
+        Proto.drawIcons(byId('hospitals'));
+      }
+
+      var stopping = null;
+      var dialog = null;
+      function setOffered(index, offered) {
+        var list = settings().hospitals;
+        var h = list[index];
+        h.offered = offered;
+        store({ hospitals: list });
+        logChanges([[offered ? 'Hospital offered again' : 'Hospital stopped', h.name, offered ? 'Not offered' : 'Offered', offered ? 'Offered' : 'Not offered']]);
+        renderHospitals();
+        return h;
+      }
+      byId('hospitals').addEventListener('click', function (event) {
+        var button = event.target.closest('[data-hospital]');
+        if (!button) { return; }
+        var index = Number(button.dataset.hospital);
+        var h = settings().hospitals[index];
+        if (h.offered) {
+          stopping = index;
+          byId('stop-title').textContent = 'Stop offering ' + h.name + '?';
+          dialog = Proto.dialog(byId('stop-dialog'), button);
+          return;
+        }
+        setOffered(index, true);
+        byId('hospitals').querySelector('[data-hospital="' + index + '"]').focus();
+        Proto.toast(h.name + ' is offered again.');
+      });
+      byId('stop-confirm').addEventListener('click', function () {
+        var h = setOffered(stopping, false);
+        dialog.close(byId('hospitals').querySelector('[data-hospital="' + stopping + '"]'));
+        Proto.toast(h.name + ' is no longer offered. Prototype: the family app still shows it.');
+      });
+
+      Proto.form(byId('hospital-form'), {
+        checks: {
+          'hospital': function (el) {
+            var name = el.value.trim().replace(/\s+/g, ' ');
+            if (!name) { return "Enter the hospital's name."; }
+            var taken = settings().hospitals.some(function (h) { return h.name.toLowerCase() === name.toLowerCase(); });
+            return taken ? 'That hospital is already on the list.' : '';
+          }
+        },
+        onValid: function () {
+          var name = byId('hospital').value.trim().replace(/\s+/g, ' ');
+          var list = settings().hospitals;
+          list.push({ name: name, offered: true });
+          store({ hospitals: list });
+          logChanges([['Hospital added', 'Hospital list', 'None', name]]);
+          byId('hospital').value = '';
+          renderHospitals();
+          Proto.toast(name + ' added. Prototype: the family app keeps the planned list.');
+        }
+      });
+
+      fill();
+      Proto.onChange(fill);
+    })();
+  </script>
+</body>
+</html>

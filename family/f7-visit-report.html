@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Visit report · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .person + p { margin: var(--space-3) 0 0; }
+    .timeline + .icon-list { margin-top: var(--space-5); }
+    .notes { margin: 0 0 var(--space-3); padding-left: var(--space-5); }
+    .notes li + li { margin-top: var(--space-2); }
+    .card .icon-list { margin-bottom: var(--space-3); }
+    .form-note { margin-top: var(--space-3); }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="f8-my-bookings.html?step=6">Iring<span class="visually-hidden">, My bookings</span></a>
+      <a class="btn btn-secondary" href="tel:+6040000000"><i data-icon="phone"></i> Help</a>
+    </header>
+
+    <main class="page">
+      <p class="muted">Tue 13 Apr 2027 · Seri Bayu Specialist Centre</p>
+      <h1>Mrs Lee's visit report</h1>
+
+      <div class="card">
+        <div class="person">
+          <img class="avatar" src="../assets/avatar-companion.svg" alt="Drawing standing in for the companion's photo">
+          <div>
+            <strong>Aisyah Rahman</strong>
+            <span class="chip chip-success"><i data-icon="shield"></i> Verified companion</span>
+          </div>
+        </div>
+        <p class="small muted">Report written at 1:10 pm.</p>
+      </div>
+
+      <div class="card">
+        <h2>Times</h2>
+        <ol class="timeline">
+          <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Picked up</span><span class="time">9:02 am</span></li>
+          <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">At hospital</span><span class="time">9:31 am</span></li>
+          <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">In consultation</span><span class="time">10:05 am</span></li>
+          <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Heading home</span><span class="time">12:20 pm</span></li>
+          <li class="done"><span class="dot" aria-hidden="true">✓</span><span class="label">Home</span><span class="time">1:00 pm</span></li>
+        </ol>
+        <ul class="icon-list">
+          <li><i data-icon="lock"></i><span>At pickup: trip PIN confirmed, selfie taken and GPS check-in.</span></li>
+          <li><i data-icon="pin"></i><span>At the end: GPS check-out at 1:00 pm.</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Notes from Aisyah</h2>
+        <ul class="notes">
+          <li>Mrs Lee was ready at 9:00 am, with her walking stick.</li>
+          <li>We waited at Clinic 3 on level 2. Her turn came at 10:05 am.</li>
+          <li>The hospital gave her a card for the next appointment. It's in her handbag.</li>
+        </ul>
+        <p class="small muted">Visit reports give facts only, like times and places. For health questions, please ask the hospital team.</p>
+      </div>
+
+      <div class="card">
+        <h2>Next appointment</h2>
+        <ul class="icon-list">
+          <li><i data-icon="calendar"></i><span>Tue 8 Jun 2027, 9:30 am</span></li>
+          <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
+        </ul>
+        <a class="btn btn-block btn-secondary" href="f3-book-trip.html" id="book-next"><i data-icon="plus"></i> Book a companion for it</a>
+      </div>
+
+      <section id="decide" aria-labelledby="decide-title">
+        <h2 id="decide-title">Was everything all right?</h2>
+        <p>Confirm the report if all went well. Report a problem if something wasn't right.</p>
+        <div class="stack">
+          <button class="btn btn-lg btn-block" type="button" id="confirm"><i data-icon="check"></i> Confirm</button>
+          <button class="btn btn-block btn-secondary" type="button" id="problem"><i data-icon="alert"></i> Report a problem</button>
+        </div>
+      </section>
+
+      <form id="problem-form" novalidate hidden>
+        <h2 id="problem-title" tabindex="-1">Report a problem</h2>
+        <div class="field">
+          <label for="problem-text">What wasn't right?</label>
+          <p class="hint" id="problem-text-hint">Tell us what happened. Please don't write diagnoses or medicines.</p>
+          <textarea class="textarea" id="problem-text" name="problem" rows="5" aria-describedby="problem-text-hint"></textarea>
+          <p class="error" id="problem-text-error" hidden></p>
+        </div>
+        <div class="stack">
+          <button class="btn btn-lg btn-block" type="submit">Send</button>
+          <button class="btn btn-block btn-secondary" type="button" id="problem-back">Go back</button>
+        </div>
+        <p class="small muted form-note">Prototype: nothing is sent.</p>
+      </form>
+
+      <div id="done" hidden>
+        <div class="note note-info" id="done-note" role="status" tabindex="-1"><i data-icon="check"></i><span id="done-text"></span></div>
+        <a class="btn btn-block" href="f8-my-bookings.html?step=6">Back to My bookings</a>
+      </div>
+
+      <div class="app-foot">
+        <div class="note"><i data-icon="info"></i><span>Companions don't give medical advice. Please ask the hospital team about health questions.</span></div>
+        <p>Need a person?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Visit report: the family confirms it or reports a problem. The answer stays in this browser, so My bookings
+       shows it. Nothing is sent. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      var decide = byId('decide');
+      var problemForm = byId('problem-form');
+      var messages = {
+        confirmed: "Thanks. You've confirmed this visit report.",
+        problem: 'Thanks for telling us. Our team will look into it.'
+      };
+
+      function showDone(answer, moveFocus) {
+        byId('done-text').textContent = messages[answer];
+        decide.hidden = true;
+        problemForm.hidden = true;
+        byId('done').hidden = false;
+        if (moveFocus) { byId('done-note').focus(); }
+      }
+
+      /* Already answered on an earlier visit to this screen. */
+      var answered = Proto.draft().report;
+      if (messages[answered]) { showDone(answered, false); }
+
+      byId('confirm').addEventListener('click', function () {
+        Proto.draft({ report: 'confirmed' });
+        showDone('confirmed', true);
+      });
+
+      byId('problem').addEventListener('click', function () {
+        decide.hidden = true;
+        problemForm.hidden = false;
+        byId('problem-title').focus();
+      });
+
+      var problemChecks = Proto.form(problemForm, {
+        checks: {
+          'problem-text': function (el) { return el.value.trim() ? '' : 'Tell us what went wrong.'; }
+        },
+        onValid: function () {
+          /* Prototype: the text stays on this page. Only the answer is kept, so My bookings can show it. */
+          Proto.draft({ report: 'problem' });
+          showDone('problem', true);
+        }
+      });
+
+      byId('problem-back').addEventListener('click', function () {
+        problemChecks.reset();
+        problemForm.hidden = true;
+        decide.hidden = false;
+        byId('problem').focus();
+      });
+
+      /* Book the next appointment: Book a trip starts with the hospital, date and time filled in. */
+      byId('book-next').addEventListener('click', function () {
+        Proto.draft({ trip: { hospital: 'Seri Bayu Specialist Centre', date: '2027-06-08', appointment: '09:30' } });
+      });
+    })();
+  </script>
+</body>
+</html>

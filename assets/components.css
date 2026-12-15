@@ -1,0 +1,346 @@
+/* Shared components. Colours and sizes come from tokens.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 var(--text-body)/1.55 var(--font-sans);
+  overflow-wrap: break-word;
+}
+h1, h2, h3 { line-height: 1.25; margin: 0 0 var(--space-3); }
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-lg); }
+h3 { font-size: var(--text-body); }
+p { margin: 0 0 var(--space-3); }
+a { color: var(--color-primary); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.tap-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); min-width: var(--tap); }
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.muted { color: var(--color-text-muted); }
+.small { font-size: var(--text-sm); }
+.icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--tap); padding: var(--space-2) var(--space-5);
+  border: 2px solid var(--color-primary); border-radius: var(--radius-md);
+  background: var(--color-primary); color: var(--color-on-primary);
+  font: 600 var(--text-body)/1.3 var(--font-sans); text-decoration: none; text-align: center;
+  cursor: pointer;
+}
+.btn:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+.btn-secondary { background: var(--color-surface); color: var(--color-primary); }
+.btn-secondary:hover { background: var(--color-primary-soft); }
+.btn-accent { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.btn-accent:hover { background: #e79a26; border-color: #e79a26; }
+.btn-block { display: flex; width: 100%; }
+.btn-lg { min-height: 72px; font-size: var(--text-lg); }
+.btn-sos {
+  min-height: var(--tap-sos); width: 100%;
+  background: var(--color-danger); border-color: var(--color-danger); font-size: var(--text-xl);
+}
+.btn-sos:hover { background: #8f1c13; border-color: #8f1c13; }
+
+/* Cards, notes, chips */
+.card {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+  padding: var(--space-4); margin-bottom: var(--space-4);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 2px var(--space-3); border-radius: var(--radius-pill);
+  font-size: var(--text-sm); font-weight: 600; line-height: 1.6;
+  background: var(--color-primary-soft); color: var(--color-primary-hover);
+}
+.chip-success { background: var(--color-success-soft); color: var(--color-success); }
+.chip-warning { background: var(--color-warning-soft); color: var(--color-warning); }
+.chip-danger  { background: var(--color-danger-soft);  color: var(--color-danger); }
+.note {
+  display: flex; gap: var(--space-3); align-items: flex-start;
+  padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4);
+  border-radius: var(--radius-md); background: var(--color-warning-soft); color: var(--color-warning);
+  font-size: var(--text-sm);
+}
+.note .icon { margin-top: 0.2em; }
+.note-info { background: var(--color-primary-soft); color: var(--color-primary-hover); }
+
+/* Person (companion card) */
+.person { display: flex; gap: var(--space-3); align-items: center; }
+.person strong { display: block; font-size: var(--text-lg); line-height: 1.3; }
+.avatar { width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--color-primary-soft); }
+
+/* Step timeline: done, current, upcoming (marked by shape and words, not colour alone) */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { position: relative; display: flex; gap: var(--space-3); padding-bottom: var(--space-4); }
+.timeline li::before {
+  content: ""; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: var(--color-border);
+}
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li:last-child::before { display: none; }
+.timeline .dot {
+  width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--color-border-input); background: var(--color-surface);
+  font-size: var(--text-sm); font-weight: 700; color: var(--color-text-muted);
+}
+.timeline .label { flex: 1; padding-top: 2px; color: var(--color-text-muted); }
+.timeline .time { padding-top: 3px; font-size: var(--text-sm); color: var(--color-text-muted); white-space: nowrap; }
+.timeline .done .dot { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.timeline .done::before { background: var(--color-primary); }
+.timeline .done .label { color: var(--color-text); }
+.timeline .now .dot { background: var(--color-accent); border-color: var(--color-on-accent); color: var(--color-on-accent); }
+.timeline .now .label { color: var(--color-text); font-weight: 700; }
+
+/* Mobile app shell */
+.app { max-width: 440px; margin: 0 auto; min-height: 100vh; background: var(--color-bg); }
+.topbar {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-3); padding: var(--space-2) var(--space-4); min-height: 64px;
+  background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap);
+  font-weight: 800; font-size: var(--text-lg); color: var(--color-primary); text-decoration: none;
+}
+.page { padding: var(--space-4); }
+@media (min-width: 600px) {
+  body.mobile-screen { background: #efe9df; }
+  .app { border-left: 1px solid var(--color-border); border-right: 1px solid var(--color-border); }
+}
+
+/* Modal and toast */
+.modal {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--space-4);
+  background: rgba(28, 43, 42, 0.6);
+}
+.modal > div {
+  width: 100%; max-width: 400px; background: var(--color-surface);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); padding: var(--space-5);
+}
+.modal .btn { margin-top: var(--space-3); }
+.toast {
+  position: fixed; left: 50%; bottom: var(--space-5); transform: translateX(-50%); z-index: 30;
+  width: max-content; max-width: calc(100% - 32px); padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md); background: var(--color-text); color: #fff;
+  font-size: var(--text-sm); box-shadow: var(--shadow-raised);
+}
+/* The toast stays in the page as a live region; empty, it takes no space. */
+.toast:empty { padding: 0; box-shadow: none; }
+
+/* Public site shell: header, footer, sections. Copied from P1 so every public page matches. */
+.skip-link {
+  position: absolute; left: var(--space-2); top: -200px; z-index: 50;
+  padding: var(--space-3) var(--space-4); border: 2px solid var(--color-primary); border-radius: var(--radius-sm);
+  background: var(--color-surface); font-weight: 600;
+}
+.skip-link:focus { top: var(--space-2); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-4); }
+.site-header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.site-header .wrap {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3);
+  padding-top: var(--space-2); padding-bottom: var(--space-2);
+}
+.site-nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); order: 3; width: 100%; }
+.site-nav a, .header-phone { font-weight: 600; text-decoration: none; }
+.site-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.header-phone { margin-left: auto; }
+.page-head { padding-top: var(--space-6); padding-bottom: var(--space-4); }
+.lead { font-size: var(--text-lg); max-width: 38em; }
+.section { padding-top: var(--space-6); padding-bottom: var(--space-6); }
+.band { background: var(--color-primary-soft); }
+.grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.grid > .card { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-5) 0 var(--space-4); }
+.step-num {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; margin-bottom: var(--space-3);
+  border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-weight: 800;
+}
+.trust-list { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.trust-list li {
+  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill); background: var(--color-surface); font-weight: 600;
+}
+.site-footer { padding: var(--space-6) 0 var(--space-4); background: var(--color-text); color: #fff; }
+.site-footer a { color: #fff; }
+.site-footer :focus-visible { outline-color: #fff; }
+.footer-brand { margin-bottom: var(--space-2); font-size: var(--text-lg); font-weight: 800; }
+.footer-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.footer-grid nav, .footer-contact { display: grid; align-content: start; justify-items: start; }
+.footer-note { margin: var(--space-5) 0 0; padding-top: var(--space-3); border-top: 1px solid rgba(255, 255, 255, 0.3); }
+@media (min-width: 900px) {
+  .site-nav { order: 0; width: auto; margin-left: auto; }
+  .header-phone { margin-left: 0; }
+}
+
+/* Lists with an icon on each item: check for "do", x for "don't". Shape and heading carry the meaning. */
+.icon-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.icon-list li { display: flex; gap: var(--space-3); align-items: flex-start; }
+.icon-list .icon { margin-top: 0.2em; }
+.icon-list.do .icon { color: var(--color-success); }
+.icon-list.dont .icon { color: var(--color-danger); }
+
+/* Forms */
+.field { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
+.field > label, .label { font-weight: 600; }
+.hint { font-size: var(--text-sm); color: var(--color-text-muted); }
+.input, .select, .textarea {
+  width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border-input); border-radius: var(--radius-sm);
+  background: var(--color-surface); color: var(--color-text); font: inherit;
+}
+.textarea { min-height: 128px; resize: vertical; }
+.input-short { max-width: 12rem; }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible { border-color: var(--color-primary); outline-offset: 0; }
+.input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--color-danger); }
+.check { display: flex; gap: var(--space-3); align-items: flex-start; min-height: var(--tap); padding: var(--space-2) 0; cursor: pointer; }
+.check input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--color-primary); }
+.error { display: flex; gap: var(--space-2); align-items: flex-start; color: var(--color-danger); font-size: var(--text-sm); font-weight: 600; }
+
+/* Accordion (FAQ). Native <details>, so it works without JavaScript. */
+.accordion { margin-bottom: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.accordion > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  min-height: var(--tap); padding: var(--space-3) var(--space-4); font-weight: 600; cursor: pointer; list-style: none;
+}
+.accordion > summary::-webkit-details-marker { display: none; }
+/* The second content line stops screen readers reading "plus" on every question. Older browsers skip it. */
+.accordion > summary::after { content: "+"; content: "+" / ""; flex: none; font-size: var(--text-xl); line-height: 1; color: var(--color-primary); }
+.accordion[open] > summary::after { content: "\2212"; content: "\2212" / ""; }
+.accordion .answer { padding: 0 var(--space-4) var(--space-4); }
+.accordion .answer > :last-child { margin-bottom: 0; }
+
+/* Shared spacing, so pages don't each add their own: a gap after a grid, and no extra space at the end of a card. */
+.grid + * { margin-top: var(--space-5); }
+.card > :last-child { margin-bottom: 0; }
+
+/* Footer: mark the link to the page you're on, as the header nav does. */
+.site-footer a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
+
+/* Form details shared by every form: no extra space around hints and errors, and the error icon lined up. */
+.field > p { margin: 0; }
+.error .icon { margin-top: 0.15em; }
+/* A group of radio buttons or checkboxes: a fieldset that looks like any other field. */
+fieldset.field { min-width: 0; margin: 0 0 var(--space-4); padding: 0; border: 0; }
+fieldset.field > legend { padding: 0; margin-bottom: var(--space-1); font-weight: 600; }
+
+/* Money. The big price figure, as in "RM40 an hour". */
+.price { font-weight: 600; color: var(--color-text-muted); }
+.price strong { display: block; font-size: var(--text-2xl); font-weight: 800; line-height: 1.2; color: var(--color-primary); }
+/* .rows: a list with the label on the left and the amount or result on the right, such as price examples
+   or refund rules. A row wraps on narrow phones. */
+.rows { margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.rows li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border);
+}
+.rows li:first-child { padding-top: 0; }
+.rows strong { font-size: var(--text-lg); }
+.rows .when { flex: 1 1 14rem; }
+.rows .chip { font-size: var(--text-body); }
+/* .sum: a sum as a <dl>, one <div> per line with the amount on the right, and an optional .total line. */
+.sum { margin: 0; }
+.sum > div {
+  display: flex; flex-wrap: wrap; gap: 0 var(--space-3);
+  padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border);
+}
+.sum dd { margin: 0 0 0 auto; font-weight: 600; }
+.sum .total { border-bottom: 0; font-size: var(--text-lg); }
+.sum .total dt, .sum .total dd { font-weight: 700; }
+
+/* The end of every family screen: how companions are checked, the medical advice note and a person to call. */
+.app-foot { margin-top: var(--space-6); }
+.app-foot .icon-list { margin-bottom: var(--space-4); }
+
+/* Buttons stacked one under another, full width, as on the family screens. */
+.stack { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+
+/* Dialog: a native <dialog>, opened with Proto.dialog(), so the page behind it can't be reached. */
+.dialog {
+  width: calc(100% - 2 * var(--space-4)); max-width: 400px; max-height: calc(100% - 2 * var(--space-4));
+  padding: var(--space-5); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-raised);
+  background: var(--color-surface); color: var(--color-text);
+}
+.dialog::backdrop { background: rgba(28, 43, 42, 0.6); }
+.dialog > :last-child { margin-bottom: 0; }
+
+/* A trip or job card's first line: the date on the left, its status chip on the right (F8, C2, C3 and C7). */
+.trip-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3);
+}
+.trip-head h3 { margin: 0; font-size: var(--text-lg); }
+
+/* A photo, document or GPS check the companion adds (C1, C4 and C6). The prototype opens no camera or GPS and sends
+   nothing: the button puts a sample in the tile. The words in the tile say whether it's done, not the border or colour. */
+.capture {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3); border: 2px dashed var(--color-border-input); border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.capture.is-added { border-style: solid; border-color: var(--color-primary); }
+.capture-thumb {
+  display: grid; place-items: center; flex: none; width: 64px; height: 64px;
+  border-radius: var(--radius-sm); background: var(--color-primary-soft); color: var(--color-primary);
+}
+.capture-thumb .icon { width: 32px; height: 32px; }
+.capture-thumb img { width: 100%; height: 100%; border-radius: inherit; }
+.capture-body { display: grid; justify-items: start; gap: var(--space-2); min-width: 0; }
+.capture-body > p { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; }
+.capture-body > p .icon { margin-top: 0.2em; }
+
+/* Admin console (desktop, designed at 1440 wide). Put class="admin" on <body>. These are the approved dashboard's
+   values (A2 keeps the same rules in its own <style>), so every admin screen matches it. The admin exceptions to the
+   design rules: body text is 16px, not 18px, and table headers are 14px. */
+.admin { font-size: 1rem; }
+.admin .shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.admin .side { background: var(--color-surface); border-right: 1px solid var(--color-border); padding: var(--space-4); }
+.admin .side nav { display: grid; gap: var(--space-1); margin-top: var(--space-4); }
+.admin .side nav a {
+  display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-3);
+  border-radius: var(--radius-sm); color: var(--color-text); text-decoration: none;
+}
+.admin .side nav a[aria-current] { background: var(--color-primary-soft); color: var(--color-primary-hover); font-weight: 700; }
+.admin main { padding: var(--space-6); }
+.admin .stats { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: var(--space-5); }
+.admin .stats .card { margin: 0; }
+.admin .stats b { display: block; font-size: var(--text-2xl); line-height: 1.2; }
+.admin .alert { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); border-left: 6px solid var(--color-warning); margin-bottom: var(--space-3); }
+.admin .alert p { margin: 0; flex: 1; min-width: 220px; }
+.admin .alert-sos { border: 3px solid var(--color-danger); background: var(--color-danger-soft); }
+/* A wide table scrolls inside its own box, so the page never scrolls sideways. The box is positioned so that
+   screen-reader-only text in the table stays inside it too. */
+.admin .scroll { overflow-x: auto; position: relative; }
+.admin table { width: 100%; border-collapse: collapse; min-width: 720px; }
+.admin th, .admin td { text-align: left; padding: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.admin th { color: var(--color-text-muted); font-size: 0.875rem; }
+.admin td.money, .admin th.money { text-align: right; }
+.admin td { vertical-align: top; }
+/* A link in a table row keeps a 48px target without making the row taller. Padding makes up the target, so a
+   link that wraps onto a second line still pushes the next line down. */
+.admin td .tap-link { margin: calc(-1 * var(--space-3)) 0; padding-block: var(--space-3); }
+@media (max-width: 900px) {
+  .admin .shell { grid-template-columns: minmax(0, 1fr); }
+  .admin .side { border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .admin .side nav { display: flex; flex-wrap: wrap; }
+  .admin main { padding: var(--space-4); }
+}
+/* The top of an admin screen: the heading on the left, the screen's main action on the right. */
+.admin .page-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.admin .page-top h1 { margin: 0; }
+/* A list with the chosen item open beside it (A5). Side by side on wide screens, one under the other below. */
+.admin .split { display: grid; gap: var(--space-5); align-items: start; }
+@media (min-width: 1200px) { .admin .split { grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); } }
+.admin .dialog { max-width: 32rem; }
+/* A list of checks with a tick or an open circle and words, such as a payout's release checks. */
+.checks { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.checks li { display: flex; gap: var(--space-2); align-items: flex-start; }
+.checks .icon { margin-top: 0.2em; }
+.checks .is-done .icon { color: var(--color-success); }
+.checks .is-todo { color: var(--color-text-muted); }

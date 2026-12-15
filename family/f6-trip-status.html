@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Trip status · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="f8-my-bookings.html">Iring<span class="visually-hidden">, My bookings</span></a>
+      <a class="btn btn-secondary" href="tel:+6040000000"><i data-icon="phone"></i> Help</a>
+    </header>
+
+    <main class="page">
+      <p class="muted">Tue 13 Apr, 9:00 am · Seri Bayu Specialist Centre</p>
+      <h1>Mrs Lee's trip</h1>
+      <p aria-live="polite"><span class="chip chip-warning" id="now"></span></p>
+
+      <div class="card">
+        <div class="person">
+          <img class="avatar" src="../assets/avatar-companion.svg" alt="Drawing standing in for the companion's photo">
+          <div>
+            <strong>Aisyah Rahman</strong>
+            <span class="chip chip-success"><i data-icon="shield"></i> Verified companion</span>
+          </div>
+        </div>
+        <a class="btn btn-block" style="margin-top: var(--space-4)" href="tel:+6040000001"><i data-icon="phone"></i> Call Aisyah</a>
+      </div>
+
+      <div class="card">
+        <h2>Where they are</h2>
+        <ol class="timeline" id="timeline"></ol>
+      </div>
+
+      <div class="stack" id="report" hidden>
+        <a class="btn btn-block btn-accent" href="f7-visit-report.html"><i data-icon="file"></i> Read the visit report</a>
+      </div>
+
+      <div class="note"><i data-icon="info"></i><span>Companions don't give medical advice. Please ask the hospital team about health questions.</span></div>
+      <p>Need a person?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    (function () {
+      var times = ['Mon 5:10 pm', '8:35 am', '9:02 am', '9:31 am', '10:05 am', '12:20 pm', '1:00 pm'];
+      function render() {
+        var step = Proto.load().step;
+        document.getElementById('now').textContent = 'Now: ' + Proto.steps[step];
+        document.getElementById('timeline').innerHTML = Proto.steps.map(function (name, i) {
+          var done = i < step || step === 6;
+          var cls = done ? 'done' : (i === step ? 'now' : '');
+          var mark = done ? '✓' : (i === step ? '●' : String(i + 1));
+          return '<li class="' + cls + '"><span class="dot" aria-hidden="true">' + mark + '</span>' +
+            '<span class="label">' + name + (cls === 'now' ? ' (now)' : '') + '</span>' +
+            (i <= step ? '<span class="time">' + times[i] + '</span>' : '') + '</li>';
+        }).join('');
+        document.getElementById('report').hidden = step !== 6;
+      }
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

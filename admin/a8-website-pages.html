@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Website pages · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    main > section { margin-top: var(--space-5); }
+    .pages-table a[aria-current] { font-weight: 700; }
+    .pages-table td .sub { display: block; }
+    #editor { scroll-margin-top: var(--space-4); }
+    .editor-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+    .editor-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+    .editor-actions .tap-link { margin-left: auto; }
+    .textarea { min-height: 112px; }
+  </style>
+</head>
+<body class="admin">
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      <nav aria-label="Admin">
+        <a href="a2-dashboard.html">Dashboard</a>
+        <a href="a3-trips.html">Trips</a>
+        <a href="a5-companion-review.html">Companion review</a>
+        <a href="a6-payouts.html">Payouts</a>
+        <a href="a7-refunds.html">Refunds</a>
+        <a href="a8-website-pages.html" aria-current="page">Website pages</a>
+        <a href="a9-audit-log.html">Audit log</a>
+        <a href="a10-settings.html">Settings</a>
+        <a href="a1-sign-in.html">Log out</a>
+      </nav>
+    </aside>
+
+    <main>
+      <h1>Website pages</h1>
+      <p>Edit the public website's pages. Save a draft while you work: it goes on the website only when you publish it.</p>
+      <div class="note note-info"><i data-icon="info"></i><span>Prototype: the public pages never change. Saving and publishing only change this screen and add a row to the audit log.</span></div>
+
+      <section class="card scroll" aria-labelledby="pages-title">
+        <h2 id="pages-title">Pages</h2>
+        <table class="pages-table">
+          <thead><tr><th scope="col">Page</th><th scope="col">Status</th><th scope="col">Last published</th><th scope="col">Edit</th><th scope="col">Live page</th></tr></thead>
+          <tbody id="pages"></tbody>
+        </table>
+      </section>
+
+      <section class="card" id="editor" aria-labelledby="editor-title">
+        <h2 id="editor-title" tabindex="-1"></h2>
+        <p class="editor-status" aria-live="polite"><span class="chip" id="editor-status"></span> <span id="editor-when"></span></p>
+        <form id="editor-form" novalidate>
+          <div class="field">
+            <label for="heading">Heading</label>
+            <p class="hint" id="heading-hint">The page's main heading.</p>
+            <input class="input" type="text" id="heading" name="heading" aria-describedby="heading-hint">
+            <p class="error" id="heading-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="intro">Intro</label>
+            <p class="hint" id="intro-hint">The first lines under the heading. Keep them short and plain.</p>
+            <textarea class="textarea" id="intro" name="intro" rows="3" aria-describedby="intro-hint"></textarea>
+            <p class="error" id="intro-error" hidden></p>
+          </div>
+          <p class="small muted">Prices on the website come from Settings, not from this text.</p>
+          <div class="editor-actions">
+            <button class="btn btn-secondary" type="submit" data-intent="draft"><i data-icon="edit"></i> Save draft</button>
+            <button class="btn" type="submit" data-intent="publish"><i data-icon="globe"></i> Publish</button>
+            <a class="tap-link" id="view-live" href="../public/p1-home.html">View the live page</a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="publish-dialog" aria-labelledby="publish-title">
+    <h2 id="publish-title"></h2>
+    <p>Everyone who opens the website sees the new heading and intro.</p>
+    <p class="small muted">Prototype: the public page doesn't change.</p>
+    <div class="stack">
+      <button class="btn btn-block" type="button" id="publish-confirm"><i data-icon="globe"></i> Publish</button>
+      <button class="btn btn-block btn-secondary" type="button" data-close>Cancel</button>
+    </div>
+  </dialog>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Website pages: the public pages (P1 to P6), each with its heading and intro, and an editor with a draft and
+       publishing. ?page= picks the page to edit. Prototype: drafts and publishing stay in this browser and add audit
+       rows; the public pages never change. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+
+      var PAGES = {
+        p1: { code: 'P1', name: 'Home', file: '../public/p1-home.html', published: 'Mon 5 Apr 2027, 10:00 am',
+          heading: 'Someone to go with your parent to the hospital.',
+          intro: "A companion we've checked picks them up, stays with them at the hospital and brings them home. You see each step on your phone." },
+        p2: { code: 'P2', name: 'How it works', file: '../public/p2-how-it-works.html', published: 'Mon 5 Apr 2027, 10:05 am',
+          heading: 'How it works',
+          intro: "A companion we've checked goes with your parent to the hospital and back, and you see each step on your phone." },
+        p3: { code: 'P3', name: 'Pricing', file: '../public/p3-pricing.html', published: 'Mon 5 Apr 2027, 10:10 am',
+          heading: 'Pricing',
+          intro: 'You pay by the hour, and you see the price before you book.' },
+        p4: { code: 'P4', name: 'FAQ', file: '../public/p4-faq.html', published: 'Mon 12 Apr 2027, 11:00 am',
+          heading: 'FAQ: questions and answers',
+          intro: 'Short answers about safety, checks on companions, insurance, paying and cancelling.' },
+        p5: { code: 'P5', name: 'For hospitals and insurers', file: '../public/p5-hospitals-insurers.html', published: 'Mon 5 Apr 2027, 10:20 am',
+          heading: 'For hospitals and insurers',
+          intro: "A companion we've checked takes patients to their appointments and back again. You get a visit report after every trip, and one invoice a month." },
+        p6: { code: 'P6', name: 'Become a companion', file: '../public/p6-become-a-companion.html', published: 'Mon 5 Apr 2027, 10:25 am',
+          heading: 'Become a companion',
+          intro: 'Help Penang seniors get to their hospital visits. Earn about RM30 an hour.' }
+      };
+      var picked = new URLSearchParams(location.search).get('page');
+      if (!PAGES[picked]) { picked = 'p1'; }
+
+      /* A page as it is now: what's live, and any draft, with the admin's changes from this browser. */
+      function page(key) {
+        var base = PAGES[key];
+        var mine = (Proto.admin().pages || {})[key] || {};
+        var live = mine.live || { heading: base.heading, intro: base.intro };
+        return {
+          key: key, code: base.code, name: base.name, file: base.file, live: live, draft: mine.draft || null,
+          published: mine.live ? Proto.demoTime(mine.live.at) : base.published,
+          by: Proto.adminUser.name
+        };
+      }
+      function title(p) { return p.code + ' ' + p.name; }
+
+      function renderList() {
+        var rows = '';
+        Object.keys(PAGES).forEach(function (key) {
+          var p = page(key);
+          var status = p.draft ? '<span class="chip chip-warning"><i data-icon="edit"></i> Draft, not published</span>' :
+            '<span class="chip chip-success"><i data-icon="check"></i> Published</span>';
+          rows += '<tr><td><strong>' + title(p) + '</strong></td><td>' + status + '</td>' +
+            '<td>' + p.published + '<span class="sub muted">by ' + p.by + '</span></td>' +
+            '<td><a class="tap-link" href="a8-website-pages.html?page=' + key + '#editor"' + (key === picked ? ' aria-current="true"' : '') + '>Edit<span class="visually-hidden"> ' + title(p) + '</span></a></td>' +
+            '<td><a class="tap-link" href="' + p.file + '">View<span class="visually-hidden"> the live ' + title(p) + ' page</span></a></td></tr>';
+        });
+        byId('pages').innerHTML = rows;
+        Proto.drawIcons(byId('pages'));
+      }
+
+      function renderEditor(fill) {
+        var p = page(picked);
+        byId('editor-title').textContent = 'Edit: ' + title(p);
+        if (p.draft) {
+          Proto.chip(byId('editor-status'), 'warning', 'edit', 'Draft, not published');
+          byId('editor-when').textContent = 'The website still shows the version published ' + p.published + '.';
+        } else {
+          Proto.chip(byId('editor-status'), 'success', 'check', 'Published');
+          byId('editor-when').textContent = 'Last published ' + p.published + ' by ' + p.by + '.';
+        }
+        byId('view-live').href = p.file;
+        if (fill) {
+          var content = p.draft || p.live;
+          byId('heading').value = content.heading;
+          byId('intro').value = content.intro;
+        }
+      }
+
+      function typed() { return { heading: byId('heading').value.trim(), intro: byId('intro').value.trim() }; }
+      function same(a, b) { return a.heading === b.heading && a.intro === b.intro; }
+
+      var intent = 'draft';
+      document.querySelectorAll('[data-intent]').forEach(function (button) {
+        button.addEventListener('click', function () { intent = button.dataset.intent; });
+      });
+
+      var dialog = null;
+      Proto.form(byId('editor-form'), {
+        checks: {
+          'heading': function (el) { return el.value.trim() ? '' : 'Write a heading.'; },
+          'intro': function (el) { return el.value.trim() ? '' : 'Write the intro.'; }
+        },
+        onValid: function () {
+          var p = page(picked);
+          var content = typed();
+          if (intent === 'draft') {
+            if (same(content, p.draft || p.live)) { Proto.toast('Nothing changed since the last save.'); return; }
+            saveDraft(p, content);
+            return;
+          }
+          if (!p.draft && same(content, p.live)) { Proto.toast("Nothing to publish: this is what's on the website."); return; }
+          byId('publish-title').textContent = 'Publish ' + p.name + '?';
+          dialog = Proto.dialog(byId('publish-dialog'), document.querySelector('[data-intent="publish"]'));
+        }
+      });
+
+      function store(key, part) {
+        var all = Proto.admin().pages || {};
+        all[key] = Object.assign(all[key] || {}, part);
+        Proto.admin({ pages: all });
+      }
+
+      function saveDraft(p, content) {
+        store(p.key, { draft: content });
+        Proto.audit({ type: 'website', action: 'Draft saved', record: title(p), from: p.draft ? 'Earlier draft' : 'Published version', to: 'New draft, not published' });
+        renderList();
+        renderEditor(false);
+        Proto.toast("Draft saved. It isn't on the website until you publish it.");
+      }
+
+      byId('publish-confirm').addEventListener('click', function () {
+        var p = page(picked);
+        var content = typed();
+        var row = null;
+        [['heading', 'Heading'], ['intro', 'Intro']].forEach(function (field) {
+          if (content[field[0]] !== p.live[field[0]]) {
+            row = Proto.audit({ type: 'website', action: 'Page published', record: title(p) + ': ' + field[1].toLowerCase(), from: p.live[field[0]], to: content[field[0]] });
+          }
+        });
+        if (!row) {
+          row = Proto.audit({ type: 'website', action: 'Draft dropped', record: title(p), from: 'Draft, not published', to: 'Published version kept' });
+        }
+        store(p.key, { draft: null, live: { heading: content.heading, intro: content.intro, at: row.at } });
+        renderList();
+        renderEditor(true);
+        dialog.close(byId('editor-title'));
+        Proto.toast('Published. Prototype: the public page doesn\'t change.');
+      });
+
+      renderList();
+      renderEditor(true);
+      Proto.onChange(function () { renderList(); renderEditor(false); });
+    })();
+  </script>
+</body>
+</html>

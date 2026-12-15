@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Trips · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .board { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; }
+    .column { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+    .column > h2 { font-size: var(--text-body); margin: var(--space-1) var(--space-1) var(--space-3); }
+    .column-list { display: grid; gap: var(--space-3); }
+    .column-list:empty { display: none; }
+    .column .trip { margin: 0; }
+    .trip-status { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
+    .trip h3 { margin: 0 0 var(--space-2); }
+    .trip .icon-list { gap: var(--space-1); margin-bottom: var(--space-3); }
+    .people { margin: 0 0 var(--space-3); }
+    .people > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+    .people dt { color: var(--color-text-muted); }
+    .people dd { margin: 0; font-weight: 600; }
+    #cancelled { margin-top: var(--space-5); }
+    #cancelled .column-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+    .option-note { display: block; color: var(--color-text-muted); }
+  </style>
+</head>
+<body class="admin">
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      <nav aria-label="Admin">
+        <a href="a2-dashboard.html">Dashboard</a>
+        <a href="a3-trips.html" aria-current="page">Trips</a>
+        <a href="a5-companion-review.html">Companion review</a>
+        <a href="a6-payouts.html">Payouts</a>
+        <a href="a7-refunds.html">Refunds</a>
+        <a href="a8-website-pages.html">Website pages</a>
+        <a href="a9-audit-log.html">Audit log</a>
+        <a href="a10-settings.html">Settings</a>
+        <a href="a1-sign-in.html">Log out</a>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="page-top">
+        <h1>Trips</h1>
+        <p class="muted">Today is Tue 13 Apr 2027.</p>
+      </div>
+      <p>Today's trips and the next ones booked, by status. Open a trip to see its timeline, report and payment.</p>
+
+      <div class="board">
+        <section class="column" aria-labelledby="unassigned-title">
+          <h2 id="unassigned-title">Unassigned <span id="unassigned-count"></span></h2>
+          <div class="column-list" id="unassigned-list">
+            <article class="card trip" id="trip-ismail" aria-labelledby="ismail-name">
+              <p class="trip-status"><span class="chip chip-warning" id="ismail-status">Unassigned</span></p>
+              <h3 id="ismail-name"><a class="tap-link" href="a4-trip-detail.html?trip=ismail">Mr Ismail Yusof</a></h3>
+              <ul class="icon-list">
+                <li><i data-icon="clock"></i><span>Today, 2:00 pm · 4 hours</span></li>
+                <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
+              </ul>
+              <dl class="people">
+                <div><dt>Companion:</dt><dd id="ismail-companion">None yet</dd></div>
+                <div><dt>Backup:</dt><dd id="ismail-backup">None yet</dd></div>
+              </dl>
+              <div class="stack">
+                <button class="btn btn-block" type="button" data-assign="companion" data-trip="ismail">Assign companion<span class="visually-hidden"> for Mr Ismail Yusof</span></button>
+                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="ismail" hidden><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mr Ismail Yusof</span></button>
+              </div>
+            </article>
+            <article class="card trip" id="trip-tan" aria-labelledby="tan-name">
+              <p class="trip-status"><span class="chip chip-warning" id="tan-status">Unassigned</span></p>
+              <h3 id="tan-name"><a class="tap-link" href="a4-trip-detail.html?trip=tan">Mr Tan Boon Huat</a></h3>
+              <ul class="icon-list">
+                <li><i data-icon="clock"></i><span>Wed 14 Apr, 10:00 am · 3 hours</span></li>
+                <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
+              </ul>
+              <dl class="people">
+                <div><dt>Companion:</dt><dd id="tan-companion">None yet</dd></div>
+                <div><dt>Backup:</dt><dd id="tan-backup">None yet</dd></div>
+              </dl>
+              <div class="stack">
+                <button class="btn btn-block" type="button" data-assign="companion" data-trip="tan">Assign companion<span class="visually-hidden"> for Mr Tan Boon Huat</span></button>
+                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="tan" hidden><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mr Tan Boon Huat</span></button>
+              </div>
+            </article>
+          </div>
+          <p class="muted" id="unassigned-none" hidden>No trips.</p>
+        </section>
+
+        <section class="column" aria-labelledby="assigned-title">
+          <h2 id="assigned-title">Companion assigned <span id="assigned-count"></span></h2>
+          <div class="column-list" id="assigned-list">
+            <article class="card trip" id="trip-gopal" aria-labelledby="gopal-name">
+              <p class="trip-status"><span class="chip chip-warning" id="gopal-status"><i data-icon="alert"></i> Late check-in</span></p>
+              <h3 id="gopal-name"><a class="tap-link" href="a4-trip-detail.html?trip=gopal">Mr Gopal Nair</a></h3>
+              <ul class="icon-list">
+                <li><i data-icon="clock"></i><span>Today, 9:30 am · 3 hours</span></li>
+                <li><i data-icon="hospital"></i><span>Teluk Permai Medical Centre</span></li>
+              </ul>
+              <dl class="people">
+                <div><dt>Companion:</dt><dd id="gopal-companion">Farid Hassan</dd></div>
+                <div><dt>Backup:</dt><dd id="gopal-backup">None yet</dd></div>
+              </dl>
+              <div class="stack">
+                <button class="btn btn-block" type="button" data-assign="companion" data-trip="gopal" hidden>Assign companion<span class="visually-hidden"> for Mr Gopal Nair</span></button>
+                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="gopal"><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mr Gopal Nair</span></button>
+              </div>
+            </article>
+            <article class="card trip" id="trip-devi" aria-labelledby="devi-name">
+              <p class="trip-status"><span class="chip" id="devi-status">Companion assigned</span></p>
+              <h3 id="devi-name"><a class="tap-link" href="a4-trip-detail.html?trip=devi">Mrs Devi Raman</a></h3>
+              <ul class="icon-list">
+                <li><i data-icon="clock"></i><span>Today, 3:30 pm · 2 hours</span></li>
+                <li><i data-icon="hospital"></i><span>Teluk Permai Medical Centre</span></li>
+              </ul>
+              <dl class="people">
+                <div><dt>Companion:</dt><dd id="devi-companion">Nurul Aina</dd></div>
+                <div><dt>Backup:</dt><dd id="devi-backup">Aisyah Rahman</dd></div>
+              </dl>
+              <div class="stack">
+                <button class="btn btn-block" type="button" data-assign="companion" data-trip="devi" hidden>Assign companion<span class="visually-hidden"> for Mrs Devi Raman</span></button>
+                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="devi"><span class="assign-label">Change backup</span><span class="visually-hidden"> for Mrs Devi Raman</span></button>
+              </div>
+            </article>
+            <article class="card trip" id="trip-siti" aria-labelledby="siti-name">
+              <p class="trip-status"><span class="chip" id="siti-status">Companion assigned</span></p>
+              <h3 id="siti-name"><a class="tap-link" href="a4-trip-detail.html?trip=siti">Mdm Siti Aminah</a></h3>
+              <ul class="icon-list">
+                <li><i data-icon="clock"></i><span>Thu 15 Apr, 8:30 am · 2 hours</span></li>
+                <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
+              </ul>
+              <dl class="people">
+                <div><dt>Companion:</dt><dd id="siti-companion">Wong Jia Hui</dd></div>
+                <div><dt>Backup:</dt><dd id="siti-backup">None yet</dd></div>
+              </dl>
+              <div class="stack">
+                <button class="btn btn-block" type="button" data-assign="companion" data-trip="siti" hidden>Assign companion<span class="visually-hidden"> for Mdm Siti Aminah</span></button>
+                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="siti"><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mdm Siti Aminah</span></button>
+              </div>
+            </article>
+            <article class="card trip" id="trip-apr27" aria-labelledby="apr27-name">
+              <p class="trip-status"><span class="chip" id="apr27-status">Companion assigned</span></p>
+              <h3 id="apr27-name"><a class="tap-link" href="a4-trip-detail.html?trip=apr27">Mrs Lee Siew Hoon</a></h3>
+              <ul class="icon-list">
+                <li><i data-icon="clock"></i><span>Tue 27 Apr, 1:30 pm · 3 hours</span></li>
+                <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
+              </ul>
+              <dl class="people">
+                <div><dt>Companion:</dt><dd id="apr27-companion">Aisyah Rahman</dd></div>
+                <div><dt>Backup:</dt><dd id="apr27-backup">None yet</dd></div>
+              </dl>
+              <div class="stack">
+                <button class="btn btn-block" type="button" data-assign="companion" data-trip="apr27" hidden>Assign companion<span class="visually-hidden"> for Mrs Lee Siew Hoon on 27 Apr</span></button>
+                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="apr27"><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mrs Lee Siew Hoon on 27 Apr</span></button>
+              </div>
+            </article>
+          </div>
+          <p class="muted" id="assigned-none" hidden>No trips.</p>
+        </section>
+
+        <section class="column" aria-labelledby="progress-title">
+          <h2 id="progress-title">In progress <span id="progress-count"></span></h2>
+          <div class="column-list" id="progress-list">
+            <article class="card trip" id="trip-apr13" aria-labelledby="apr13-name">
+              <p class="trip-status"><span class="chip" id="apr13-status">Picked up</span><span class="chip chip-danger" id="apr13-sos" hidden><i data-icon="alert"></i> SOS</span></p>
+              <h3 id="apr13-name"><a class="tap-link" href="a4-trip-detail.html?trip=apr13">Mrs Lee Siew Hoon</a></h3>
+              <ul class="icon-list">
+                <li><i data-icon="clock"></i><span>Today, 9:00 am · 4 hours</span></li>
+                <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
+              </ul>
+              <dl class="people">
+                <div><dt>Companion:</dt><dd id="apr13-companion">Aisyah Rahman</dd></div>
+                <div><dt>Backup:</dt><dd id="apr13-backup">None yet</dd></div>
+              </dl>
+              <div class="stack">
+                <button class="btn btn-block" type="button" data-assign="companion" data-trip="apr13" hidden>Assign companion<span class="visually-hidden"> for Mrs Lee Siew Hoon today</span></button>
+                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="apr13" hidden><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mrs Lee Siew Hoon today</span></button>
+              </div>
+            </article>
+          </div>
+          <p class="muted" id="progress-none" hidden>No trips.</p>
+        </section>
+
+        <section class="column" aria-labelledby="home-title">
+          <h2 id="home-title">Home <span id="home-count"></span></h2>
+          <div class="column-list" id="home-list">
+            <article class="card trip" id="trip-khoo" aria-labelledby="khoo-name">
+              <p class="trip-status"><span class="chip chip-success" id="khoo-status"><i data-icon="check"></i> Home, report sent</span></p>
+              <h3 id="khoo-name"><a class="tap-link" href="a4-trip-detail.html?trip=khoo">Mdm Khoo Bee Lin</a></h3>
+              <ul class="icon-list">
+                <li><i data-icon="clock"></i><span>Today, 8:00 am · 2 hours</span></li>
+                <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
+              </ul>
+              <dl class="people">
+                <div><dt>Companion:</dt><dd id="khoo-companion">Wong Jia Hui</dd></div>
+                <div><dt>Backup:</dt><dd id="khoo-backup">Nurul Aina</dd></div>
+              </dl>
+              <div class="stack">
+                <button class="btn btn-block" type="button" data-assign="companion" data-trip="khoo" hidden>Assign companion<span class="visually-hidden"> for Mdm Khoo Bee Lin</span></button>
+                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="khoo" hidden><span class="assign-label">Change backup</span><span class="visually-hidden"> for Mdm Khoo Bee Lin</span></button>
+              </div>
+            </article>
+          </div>
+          <p class="muted" id="home-none" hidden>No trips.</p>
+        </section>
+      </div>
+
+      <section class="column" id="cancelled" aria-labelledby="cancelled-title" hidden>
+        <h2 id="cancelled-title">Cancelled <span id="cancelled-count"></span></h2>
+        <p>Cancelled by the family. <a class="tap-link" href="a7-refunds.html">See the refunds<i data-icon="chevron"></i></a></p>
+        <div class="column-list" id="cancelled-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="assign-dialog" aria-labelledby="assign-title">
+    <form id="assign-form" novalidate>
+      <h2 id="assign-title">Assign a companion</h2>
+      <p id="assign-trip"></p>
+      <fieldset class="field" id="assign-who">
+        <legend id="assign-legend">Choose a companion</legend>
+        <p class="error" id="assign-who-error" hidden></p>
+        <div id="assign-options"></div>
+      </fieldset>
+      <p class="small muted" id="assign-note"></p>
+      <div class="stack">
+        <button class="btn btn-block" type="submit" id="assign-submit">Assign</button>
+        <button class="btn btn-block btn-secondary" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Trips board: today's trips and the next ones booked, grouped by status. The admin assigns a companion to a trip
+       without one, and a backup to a trip that hasn't started. Mrs Lee's trip today follows the shared demo (its step,
+       SOS, report and the family's answer); a trip the family cancels on Cancel booking moves to Cancelled.
+       Assignments stay in this browser and add a row to the audit log. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+
+      var TRIPS = {
+        khoo: { senior: 'Mdm Khoo Bee Lin', date: 'Tue 13 Apr 2027', time: '8:00 am', hours: 2, companion: 'Wong Jia Hui', backup: 'Nurul Aina', column: 'home' },
+        apr13: { senior: 'Mrs Lee Siew Hoon', date: 'Tue 13 Apr 2027', time: '9:00 am', hours: 4, companion: 'Aisyah Rahman', backup: '', live: true },
+        gopal: { senior: 'Mr Gopal Nair', date: 'Tue 13 Apr 2027', time: '9:30 am', hours: 3, companion: 'Farid Hassan', backup: '', late: true },
+        ismail: { senior: 'Mr Ismail Yusof', date: 'Tue 13 Apr 2027', time: '2:00 pm', hours: 4, companion: '', backup: '' },
+        devi: { senior: 'Mrs Devi Raman', date: 'Tue 13 Apr 2027', time: '3:30 pm', hours: 2, companion: 'Nurul Aina', backup: 'Aisyah Rahman' },
+        tan: { senior: 'Mr Tan Boon Huat', date: 'Wed 14 Apr 2027', time: '10:00 am', hours: 3, companion: '', backup: '' },
+        siti: { senior: 'Mdm Siti Aminah', date: 'Thu 15 Apr 2027', time: '8:30 am', hours: 2, companion: 'Wong Jia Hui', backup: '' },
+        apr27: { senior: 'Mrs Lee Siew Hoon', date: 'Tue 27 Apr 2027', time: '1:30 pm', hours: 3, companion: 'Aisyah Rahman', backup: '' }
+      };
+      var ORDER = ['khoo', 'apr13', 'gopal', 'ismail', 'devi', 'tan', 'siti', 'apr27'];
+      var COMPANIONS = ['Aisyah Rahman', 'Farid Hassan', 'Nurul Aina', 'Wong Jia Hui'];
+
+      /* A trip with the admin's assignments from this browser. */
+      function trip(id) {
+        var base = TRIPS[id];
+        var mine = (Proto.admin().assign || {})[id] || {};
+        return {
+          id: id, senior: base.senior, date: base.date, time: base.time, hours: base.hours,
+          companion: mine.companion || base.companion,
+          backup: mine.backup !== undefined ? mine.backup : base.backup,
+          base: base
+        };
+      }
+      function label(t) {
+        return t.senior + "'s trip, " + t.date + ', ' + t.time;
+      }
+
+      /* Where a trip goes on the board, and its status chip. */
+      function place(t) {
+        var cancelled = Proto.draft().cancelled || {};
+        if ((t.id === 'apr13' || t.id === 'apr27') && cancelled[t.id]) {
+          return { column: 'cancelled', chip: ['danger', 'x', 'Cancelled by the family'] };
+        }
+        if (t.base.live) {
+          var live = Proto.liveTrip();
+          var column = live.step === 0 ? 'assigned' : (live.step < 6 ? 'progress' : 'home');
+          return { column: column, chip: Proto.liveStatus(live), sos: live.sos };
+        }
+        if (t.base.column === 'home') { return { column: 'home', chip: ['success', 'check', 'Home, report sent'] }; }
+        if (!t.companion) { return { column: 'unassigned', chip: ['warning', '', 'Unassigned'] }; }
+        if (t.base.late) { return { column: 'assigned', chip: ['warning', 'alert', 'Late check-in'] }; }
+        return { column: 'assigned', chip: ['', '', 'Companion assigned'] };
+      }
+
+      function render() {
+        var counts = { unassigned: 0, assigned: 0, progress: 0, home: 0, cancelled: 0 };
+        ORDER.forEach(function (id) {
+          var t = trip(id);
+          var where = place(t);
+          var card = byId('trip-' + id);
+          Proto.chip(byId(id + '-status'), where.chip[0], where.chip[1], where.chip[2]);
+          if (byId(id + '-sos')) { byId(id + '-sos').hidden = !where.sos; }
+          byId(id + '-companion').textContent = t.companion || 'None yet';
+          byId(id + '-backup').textContent = t.backup || 'None yet';
+          /* A companion can be assigned to a trip without one. A backup can be set once there is a companion,
+             until the trip starts. */
+          var assign = card.querySelector('[data-assign="companion"]');
+          var backup = card.querySelector('[data-assign="backup"]');
+          assign.hidden = where.column !== 'unassigned';
+          backup.hidden = where.column !== 'assigned';
+          backup.querySelector('.assign-label').textContent = t.backup ? 'Change backup' : 'Assign backup';
+          byId(where.column + '-list').appendChild(card);
+          counts[where.column] += 1;
+        });
+        Object.keys(counts).forEach(function (column) {
+          byId(column + '-count').textContent = '(' + counts[column] + ')';
+          if (byId(column + '-none')) { byId(column + '-none').hidden = counts[column] > 0; }
+        });
+        byId('cancelled').hidden = counts.cancelled === 0;
+      }
+
+      /* Assigning: one dialog for a companion or a backup. */
+      var dialogEl = byId('assign-dialog');
+      var form = byId('assign-form');
+      var current = null;
+      var dialog = null;
+
+      /* The companion's other trips on the same day, so the admin can see who is free. */
+      function sameDay(name, t) {
+        var others = ORDER.map(trip).filter(function (o) {
+          if (o.id === t.id || o.date !== t.date) { return false; }
+          if (place(o).column === 'cancelled') { return false; }
+          return o.companion === name || o.backup === name;
+        }).map(function (o) {
+          return (o.backup === name ? 'backup for ' : '') + o.senior + ', ' + o.time + ', ' + o.hours + ' hours';
+        });
+        return others.length ? 'Also on this day: ' + others.join('; ') : 'No other trips on this day';
+      }
+
+      function radio(name, t, checked) {
+        var labelEl = document.createElement('label');
+        labelEl.className = 'check';
+        var input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'who';
+        input.value = name;
+        input.checked = checked;
+        var text = document.createElement('span');
+        var strong = document.createElement('strong');
+        strong.textContent = name;
+        var note = document.createElement('span');
+        note.className = 'option-note';
+        note.textContent = sameDay(name, t);
+        text.appendChild(strong);
+        text.appendChild(note);
+        labelEl.appendChild(input);
+        labelEl.appendChild(document.createTextNode(' '));
+        labelEl.appendChild(text);
+        return labelEl;
+      }
+
+      var checks = Proto.form(form, {
+        checks: {
+          'assign-who': function () {
+            if (form.querySelector('input[name="who"]:checked')) { return ''; }
+            return current.kind === 'companion' ? 'Choose a companion.' : 'Choose a backup companion.';
+          }
+        },
+        onValid: function () {
+          var name = form.querySelector('input[name="who"]:checked').value;
+          var t = trip(current.id);
+          var old = current.kind === 'companion' ? t.companion : t.backup;
+          var button = current.button;
+          if (name === old) { dialog.close(button); return; }
+          var all = Proto.admin().assign || {};
+          var mine = all[current.id] || {};
+          mine[current.kind] = name;
+          all[current.id] = mine;
+          Proto.admin({ assign: all });
+          Proto.audit({
+            type: 'trips', trip: current.id, record: label(t),
+            action: current.kind === 'companion' ? 'Companion assigned' : (old ? 'Backup changed' : 'Backup assigned'),
+            from: old || 'None', to: name
+          });
+          render();
+          /* After a companion is assigned, the next thing to do on the card is the backup. */
+          var card = byId('trip-' + current.id);
+          var next = card.querySelector('[data-assign]:not([hidden])') || card.querySelector('h3 a');
+          dialog.close(next);
+          Proto.toast(current.kind === 'companion' ?
+            name + ' is now the companion for ' + t.senior + "'s trip. They see it as a job offer in the companion app." :
+            name + ' is now the backup for ' + t.senior + "'s trip.");
+        }
+      });
+
+      document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-assign]');
+        if (!button) { return; }
+        var t = trip(button.dataset.trip);
+        var kind = button.dataset.assign;
+        current = { id: t.id, kind: kind, button: button };
+        checks.reset();
+        byId('assign-title').textContent = kind === 'companion' ? 'Assign a companion' : (t.backup ? 'Change the backup' : 'Assign a backup');
+        byId('assign-trip').textContent = t.senior + ' · ' + t.date + ', ' + t.time + ' · ' + t.hours + ' hours';
+        byId('assign-legend').textContent = kind === 'companion' ? 'Choose a companion' : 'Choose a backup companion';
+        byId('assign-submit').textContent = kind === 'companion' ? 'Assign companion' : 'Assign backup';
+        byId('assign-note').textContent = kind === 'companion' ?
+          'Only verified companions are listed. The companion sees the trip as a job offer in their app.' :
+          'The backup steps in if the companion can\'t come. When and how the backup is told: to be confirmed.';
+        var options = byId('assign-options');
+        options.textContent = '';
+        COMPANIONS.forEach(function (name) {
+          /* The trip's own companion can't be its backup, and the other way round. */
+          if (kind === 'backup' && name === t.companion) { return; }
+          if (kind === 'companion' && name === t.backup) { return; }
+          options.appendChild(radio(name, t, name === (kind === 'companion' ? t.companion : t.backup)));
+        });
+        dialog = Proto.dialog(dialogEl, button);
+      });
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

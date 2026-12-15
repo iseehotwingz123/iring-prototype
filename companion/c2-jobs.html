@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Jobs · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .page > section { margin-top: var(--space-6); }
+    .page > section:first-of-type { margin-top: var(--space-4); }
+    .job .icon-list { margin-bottom: var(--space-3); }
+    .job .price { margin-bottom: var(--space-4); }
+    .job .price strong { font-size: var(--text-xl); }
+    .job .stack { margin-bottom: 0; }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="c2-jobs.html" aria-current="page">Iring<span class="visually-hidden">, Jobs</span></a>
+      <span class="chip">Companion</span>
+    </header>
+
+    <main class="page">
+      <h1>Jobs</h1>
+
+      <section id="today" aria-labelledby="today-title" hidden>
+        <h2 id="today-title">Today</h2>
+        <div id="today-list"></div>
+      </section>
+
+      <section aria-labelledby="offers-title">
+        <h2 id="offers-title">New offers</h2>
+        <p id="no-offers" hidden>No new offers right now.</p>
+        <div id="offers-list">
+          <article class="card job" id="job-apr13" aria-labelledby="apr13-title">
+            <div class="trip-head">
+              <h3 id="apr13-title">Tue 13 Apr 2027</h3>
+              <span class="chip" id="apr13-status">New offer</span>
+            </div>
+            <ul class="icon-list">
+              <li><i data-icon="clock"></i><span>Pickup 9:00 am · 4 hours</span></li>
+              <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
+              <li><i data-icon="user"></i><span>Mrs Lee Siew Hoon, 74</span></li>
+              <li><i data-icon="pin"></i><span>Pickup in George Town</span></li>
+            </ul>
+            <p class="price"><strong id="apr13-pay">RM118.50</strong> take-home, after <span id="apr13-perkeso">RM1.50</span> PERKESO (1.25%)</p>
+            <div class="stack">
+              <a class="btn btn-block" id="apr13-action" href="c4-start-job.html" hidden></a>
+              <a class="btn btn-block" id="apr13-see" href="c3-job-detail.html">See the job<span class="visually-hidden"> on Tue 13 Apr 2027</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="upcoming-title">
+        <h2 id="upcoming-title">Upcoming</h2>
+        <div id="upcoming-list">
+          <article class="card job" id="job-apr27" aria-labelledby="apr27-title">
+            <div class="trip-head">
+              <h3 id="apr27-title">Tue 27 Apr 2027</h3>
+              <span class="chip chip-success"><i data-icon="check"></i> Accepted</span>
+            </div>
+            <ul class="icon-list">
+              <li><i data-icon="clock"></i><span>Pickup 1:30 pm · 3 hours</span></li>
+              <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
+              <li><i data-icon="user"></i><span>Mrs Lee Siew Hoon, 74</span></li>
+              <li><i data-icon="pin"></i><span>Pickup in George Town</span></li>
+            </ul>
+            <p class="price"><strong id="apr27-pay">RM88.87</strong> take-home, after <span id="apr27-perkeso">RM1.13</span> PERKESO (1.25%)</p>
+            <div class="stack">
+              <a class="btn btn-block btn-secondary" href="c3-job-detail.html?job=apr27">See the job<span class="visually-hidden"> on Tue 27 Apr 2027</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="earnings-title">
+        <h2 id="earnings-title">Earnings</h2>
+        <p>Your pay for each job: waiting, approved and paid.</p>
+        <a class="btn btn-block btn-secondary" href="c7-earnings.html"><i data-icon="money"></i> See my earnings</a>
+      </section>
+
+      <div class="app-foot">
+        <div class="note"><i data-icon="info"></i><span>You're a companion, not a nurse. Don't give medical advice.</span></div>
+        <p>Questions or problems?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Jobs: offers, today and upcoming, each with the take-home pay after PERKESO. Mrs Lee's job on 13 Apr follows the
+       shared demo: a new offer at "Companion assigned" until it's accepted or declined on Job details, under Today while
+       it runs, and done once the visit report is sent. The 27 Apr job is already accepted. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+
+      /* Take-home pay, from the price, as JobPayout splits it. */
+      var hours = { apr13: 4, apr27: 3 };
+      Object.keys(hours).forEach(function (id) {
+        var pay = Proto.payout(hours[id] * Proto.price.hourSen);
+        byId(id + '-pay').textContent = Proto.money(pay.takeHome);
+        byId(id + '-perkeso').textContent = Proto.money(pay.perkeso);
+      });
+
+      function setChip(el, kind, icon, text) {
+        el.className = 'chip' + (kind ? ' chip-' + kind : '');
+        el.textContent = '';
+        if (icon) {
+          var i = document.createElement('i');
+          i.setAttribute('data-icon', icon);
+          el.appendChild(i);
+          el.appendChild(document.createTextNode(' '));
+        }
+        el.appendChild(document.createTextNode(text));
+        Proto.drawIcons(el);
+      }
+
+      /* Mrs Lee's job on 13 Apr, as the companion sees it. The family can only answer a report that was sent,
+         so their answer on Visit report counts as sent too. */
+      function jobState() {
+        var step = Proto.load().step;
+        var me = Proto.companion();
+        if (step === 0) { return me.job === 'declined' ? 'declined' : (me.job === 'accepted' ? 'accepted' : 'offer'); }
+        if (step === 1) { return 'onway'; }
+        if (step < 6) { return 'during'; }
+        return me.report || Proto.draft().report ? 'reported' : 'home';
+      }
+
+      function render() {
+        var step = Proto.load().step;
+        var state = jobState();
+        var card = byId('job-apr13');
+        var action = byId('apr13-action');
+        var see = byId('apr13-see');
+        var views = {
+          offer: { chip: ['', 'bell', 'New offer'], list: 'offers' },
+          accepted: { chip: ['success', 'check', 'Accepted'], list: 'upcoming', action: ['Start job', 'c4-start-job.html'] },
+          onway: { chip: ['warning', '', 'Now: On the way'], list: 'today', action: ['Check in at pickup', 'c4-start-job.html'] },
+          during: { chip: ['warning', '', 'Now: ' + Proto.steps[step]], list: 'today', action: ['Continue the job', 'c5-job-active.html'] },
+          home: { chip: ['warning', 'file', 'Report needed'], list: 'today', action: ['Check out and write report', 'c6-check-out.html'] },
+          reported: { chip: ['success', 'check', 'Report sent'], list: 'today', action: ['See my earnings', 'c7-earnings.html'] }
+        };
+        var view = views[state];
+
+        card.hidden = !view;
+        if (view) {
+          setChip(byId('apr13-status'), view.chip[0], view.chip[1], view.chip[2]);
+          action.hidden = !view.action;
+          if (view.action) {
+            action.textContent = view.action[0];
+            action.href = view.action[1];
+          }
+          /* "See the job" is the main button only when there's nothing else to do. */
+          see.className = 'btn btn-block' + (view.action ? ' btn-secondary' : '');
+          var list = byId(view.list + '-list');
+          if (view.list === 'upcoming') { list.insertBefore(card, list.firstChild); } else { list.appendChild(card); }
+        }
+
+        byId('today').hidden = !view || view.list !== 'today';
+        byId('no-offers').hidden = byId('offers-list').querySelector('.job:not([hidden])') !== null;
+      }
+
+      render();
+      Proto.onChange(render);
+    })();
+  </script>
+</body>
+</html>

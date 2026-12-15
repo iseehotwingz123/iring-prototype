@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Log in · Iring admin</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .sign-in { display: grid; justify-items: center; min-height: 100vh; }
+    .sign-in-box { width: 100%; max-width: 30rem; }
+    .sign-in-box > header { margin-bottom: var(--space-5); }
+    .sign-in-box .card { padding: var(--space-5); }
+    .sign-in-box .stack { margin: var(--space-5) 0 0; }
+    .form-note { margin-top: var(--space-3); }
+  </style>
+</head>
+<body class="admin">
+  <main class="sign-in">
+    <div class="sign-in-box">
+      <header>
+        <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
+      </header>
+
+      <h1 id="title">Log in</h1>
+      <p>For the Iring team. You need your password, then a code from the authenticator app on your phone.</p>
+
+      <div class="card">
+        <form id="password-form" novalidate>
+          <div class="note note-info"><i data-icon="info"></i><span>Prototype: any email and password work, and you log in as Nadia Tan, a superadmin. Nothing is sent or checked.</span></div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" type="email" id="email" name="email" autocomplete="username">
+            <p class="error" id="email-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" type="password" id="password" name="password" autocomplete="current-password">
+            <p class="error" id="password-error" hidden></p>
+          </div>
+          <div class="stack">
+            <button class="btn btn-block" type="submit">Continue</button>
+          </div>
+        </form>
+
+        <form id="code-form" novalidate hidden>
+          <h2 id="code-title" tabindex="-1">Enter your 6-digit code</h2>
+          <p>Open the authenticator app on your phone and type the code it shows for Iring.</p>
+          <div class="note note-info"><i data-icon="info"></i><span>Prototype: the code is 739 251.</span></div>
+          <div class="field">
+            <label for="code">6-digit code</label>
+            <input class="input input-short" type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code">
+            <p class="error" id="code-error" hidden></p>
+          </div>
+          <div class="stack">
+            <button class="btn btn-block" type="submit"><i data-icon="lock"></i> Log in</button>
+            <button class="btn btn-block btn-secondary" type="button" id="back">Back</button>
+          </div>
+        </form>
+      </div>
+      <p class="small muted form-note">Admins always log in with a password and a code: two-factor login.</p>
+    </div>
+  </main>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Log in: email and password, then the 6-digit code from an authenticator app (TOTP). Prototype: any email and
+       password pass, the code is always 739 251, and nothing is sent. Logging in adds an audit row and opens the
+       dashboard. */
+    (function () {
+      'use strict';
+      function byId(id) { return document.getElementById(id); }
+      var CODE = '739251';
+      var passwordForm = byId('password-form');
+      var codeForm = byId('code-form');
+
+      Proto.form(passwordForm, {
+        checks: {
+          'email': function (el) {
+            var value = el.value.trim();
+            if (!value) { return 'Enter your email.'; }
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? '' : 'Enter an email like name@example.com.';
+          },
+          'password': function (el) { return el.value ? '' : 'Enter your password.'; }
+        },
+        onValid: function () {
+          passwordForm.hidden = true;
+          codeForm.hidden = false;
+          byId('code-title').focus();
+        }
+      });
+
+      var codeChecks = Proto.form(codeForm, {
+        checks: {
+          'code': function (el) {
+            var value = el.value.replace(/\s/g, '');
+            if (!value) { return 'Enter the 6-digit code.'; }
+            if (!/^\d{6}$/.test(value)) { return 'The code has 6 numbers.'; }
+            return value === CODE ? '' : "That code doesn't match. Check the app on your phone and try the newest code.";
+          }
+        },
+        onValid: function () {
+          Proto.audit({ type: 'signin', action: 'Logged in', record: 'Admin console, with password and 2FA code', from: '', to: '' });
+          location.href = 'a2-dashboard.html';
+        }
+      });
+
+      byId('back').addEventListener('click', function () {
+        codeChecks.reset();
+        byId('code').value = '';
+        codeForm.hidden = true;
+        passwordForm.hidden = false;
+        byId('password').value = '';
+        byId('email').focus();
+      });
+    })();
+  </script>
+</body>
+</html>

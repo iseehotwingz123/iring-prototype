@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Book a trip · Iring</title>
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <style>
+    .who p { margin-bottom: var(--space-2); }
+    .price-card { margin-top: var(--space-2); }
+  </style>
+</head>
+<body class="mobile-screen">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="f8-my-bookings.html">Iring<span class="visually-hidden">, My bookings</span></a>
+      <a class="btn btn-secondary" href="tel:+6040000000"><i data-icon="phone"></i> Help</a>
+    </header>
+
+    <main class="page">
+      <h1>Book a trip</h1>
+
+      <div class="card who">
+        <p class="muted">Trip for</p>
+        <p><strong id="who-name">Mrs Lee Siew Hoon</strong><br><span id="who-needs">Walks with a stick or frame. Speaks Hokkien and English.</span></p>
+        <a class="tap-link" href="f2-senior-profile.html"><i data-icon="edit"></i> Change their details</a>
+      </div>
+
+      <form id="trip-form" novalidate>
+        <div class="field">
+          <label for="hospital-search">Find the hospital</label>
+          <p class="hint" id="hospital-search-hint">Type part of its name. Penang only for now.</p>
+          <input class="input" type="search" id="hospital-search" autocomplete="off" aria-describedby="hospital-search-hint hospital-count">
+          <p class="hint" id="hospital-count" role="status"></p>
+        </div>
+
+        <fieldset class="field" id="trip-hospital">
+          <legend>Hospital</legend>
+          <p class="error" id="trip-hospital-error" hidden></p>
+          <label class="check" data-hospital><input type="radio" name="hospital" value="Seri Bayu Specialist Centre"> <span>Seri Bayu Specialist Centre</span></label>
+          <label class="check" data-hospital><input type="radio" name="hospital" value="Teluk Permai Medical Centre"> <span>Teluk Permai Medical Centre</span></label>
+          <label class="check" data-hospital><input type="radio" name="hospital" value="Bukit Cahaya Hospital"> <span>Bukit Cahaya Hospital</span></label>
+          <div id="no-match" hidden>
+            <p>No hospital matches. Check the spelling, or call us to ask.</p>
+            <a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="trip-date">Date of the appointment</label>
+          <input class="input input-short" type="date" id="trip-date" name="date">
+          <p class="error" id="trip-date-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="trip-appointment">Appointment time</label>
+          <input class="input input-short" type="time" id="trip-appointment" name="appointment">
+          <p class="error" id="trip-appointment-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="trip-pickup">Pickup time</label>
+          <p class="hint" id="trip-pickup-hint">When the companion picks your parent up. Leave time to get to the hospital.</p>
+          <input class="input input-short" type="time" id="trip-pickup" name="pickup" aria-describedby="trip-pickup-hint">
+          <p class="error" id="trip-pickup-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="trip-address">Pickup address</label>
+          <p class="hint" id="trip-address-hint">In Penang.</p>
+          <textarea class="textarea" id="trip-address" name="address" rows="3" autocomplete="off" aria-describedby="trip-address-hint"></textarea>
+          <p class="error" id="trip-address-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="trip-notes">Anything else for this trip? (optional)</label>
+          <p class="hint" id="trip-notes-hint">For example, the clinic or floor to go to. Please don't write diagnoses or medicines.</p>
+          <textarea class="textarea" id="trip-notes" name="notes" rows="3" aria-describedby="trip-notes-hint"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="trip-hours">How many hours to book?</label>
+          <p class="hint" id="trip-hours-hint">At least 2 hours. A standard companion is RM40 an hour.</p>
+          <select class="select" id="trip-hours" name="hours" aria-describedby="trip-hours-hint">
+            <option value="">Choose</option>
+            <option value="2">2 hours, RM80</option>
+            <option value="3">3 hours, RM120</option>
+            <option value="4">4 hours, RM160</option>
+            <option value="5">5 hours, RM200</option>
+            <option value="6">6 hours, RM240</option>
+            <option value="7">7 hours, RM280</option>
+            <option value="8">8 hours, RM320</option>
+          </select>
+          <p class="error" id="trip-hours-error" hidden></p>
+        </div>
+
+        <div class="card price-card">
+          <p class="price" id="trip-price" aria-live="polite">Choose the hours to see the price.</p>
+          <p>Transport is charged at cost after the trip. It's not part of this price.</p>
+        </div>
+
+        <button class="btn btn-lg btn-block" type="submit">Continue</button>
+      </form>
+
+      <div class="app-foot">
+        <ul class="icon-list">
+          <li><i data-icon="shield"></i><span>Every companion is checked by our team: MyKad, selfie, police clearance and first-aid certificate.</span></li>
+        </ul>
+        <div class="note"><i data-icon="info"></i><span>Companions don't give medical advice. Please ask the hospital team about health questions.</span></div>
+        <p>Need a person?<br><a class="tap-link" href="tel:+6040000000"><i data-icon="phone"></i> Call Iring on 04-000&nbsp;0000</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/proto.js"></script>
+  <script>
+    /* Book a trip: hospital search, date and times, address, needs and hours. Keeps the answers in this browser
+       for Review and pay. */
+    (function () {
+      'use strict';
+      var form = document.getElementById('trip-form');
+      function byId(id) { return document.getElementById(id); }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      var now = new Date();
+      var today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+      byId('trip-date').min = today;
+
+      /* Who the trip is for, from About your parent. */
+      function list(words) {
+        return words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
+      }
+      var senior = Proto.draft().senior;
+      if (senior) {
+        var languages = senior.languages.slice();
+        if (senior.otherLanguages) { languages.push(senior.otherLanguages); }
+        byId('who-name').textContent = senior.name;
+        byId('who-needs').textContent = senior.mobility + '. Speaks ' + list(languages) + '.' + (senior.needs ? ' ' + senior.needs : '');
+      }
+
+      /* Hospital search: hides the hospitals that don't match, but never the one already chosen. */
+      var search = byId('hospital-search');
+      var hospitals = Array.prototype.slice.call(form.querySelectorAll('[data-hospital]'));
+      function filter() {
+        var words = search.value.trim().toLowerCase();
+        var shown = 0;
+        hospitals.forEach(function (label) {
+          var match = !words || label.textContent.toLowerCase().indexOf(words) !== -1 || label.querySelector('input').checked;
+          label.hidden = !match;
+          if (match) { shown += 1; }
+        });
+        byId('no-match').hidden = shown > 0;
+        byId('hospital-count').textContent = !words ? '' :
+          (shown ? shown + ' of ' + hospitals.length + (shown === 1 ? ' hospital matches.' : ' hospitals match.') : 'No hospital matches.');
+      }
+      search.addEventListener('input', filter);
+      /* Enter in the search box searches; it doesn't send the form. */
+      search.addEventListener('keydown', function (event) { if (event.key === 'Enter') { event.preventDefault(); } });
+
+      /* The price for the hours chosen. */
+      var hours = byId('trip-hours');
+      function showPrice() {
+        var price = byId('trip-price');
+        if (!hours.value) { price.textContent = 'Choose the hours to see the price.'; return; }
+        price.innerHTML = '<strong>RM' + (+hours.value * Proto.price.hourSen / 100) + '</strong> for ' + hours.value + ' hours';
+      }
+      hours.addEventListener('change', showPrice);
+
+      /* Coming back to change something, or booking the next appointment from a visit report: fill in what's known. */
+      var saved = Proto.draft().trip;
+      if (saved) {
+        hospitals.forEach(function (label) {
+          var input = label.querySelector('input');
+          input.checked = input.value === saved.hospital;
+        });
+        ['date', 'appointment', 'pickup', 'address', 'notes'].forEach(function (key) {
+          if (saved[key]) { byId('trip-' + key).value = saved[key]; }
+        });
+        if (saved.hours) { hours.value = String(saved.hours); showPrice(); }
+      }
+
+      Proto.form(form, {
+        checks: {
+          'trip-hospital': function () {
+            if (form.querySelector('input[name="hospital"]:checked')) { return ''; }
+            search.value = '';
+            filter();
+            return 'Choose the hospital.';
+          },
+          'trip-date': function (el) {
+            if (!el.value) { return 'Enter the date of the appointment.'; }
+            return el.value < today ? 'Choose today or a later date.' : '';
+          },
+          'trip-appointment': function (el) { return el.value ? '' : 'Enter the appointment time.'; },
+          'trip-pickup': function (el) {
+            if (!el.value) { return 'Enter the pickup time.'; }
+            var appointment = byId('trip-appointment').value;
+            return appointment && el.value >= appointment ? 'Pickup must be before the appointment time.' : '';
+          },
+          'trip-address': function (el) { return el.value.trim() ? '' : 'Enter the pickup address.'; },
+          'trip-hours': function (el) { return el.value ? '' : 'Choose how many hours to book.'; }
+        },
+        onValid: function () {
+          Proto.draft({
+            trip: {
+              hospital: form.querySelector('input[name="hospital"]:checked').value,
+              date: byId('trip-date').value,
+              appointment: byId('trip-appointment').value,
+              pickup: byId('trip-pickup').value,
+              address: byId('trip-address').value.trim(),
+              notes: byId('trip-notes').value.trim(),
+              hours: +hours.value
+            }
+          });
+          location.href = 'f4-review-pay.html';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
