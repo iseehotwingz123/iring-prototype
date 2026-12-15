@@ -7,99 +7,156 @@
   <title>Audit log · Iring admin</title>
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/admin.css">
   <style>
+    /* AUDIT LOG (A9): nothing here waits for the admin, so the filters come first, then the rows. Each row's area
+       has the dashboard's colour: green money, magenta refunds, purple companion review, grey log-ins and settings. */
     .filter-fields { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-    .log-table { min-width: 1040px; }
+    #filters { margin-bottom: var(--space-6); }
+    #count { margin: 0 0 0 auto; color: var(--color-text-muted); font-weight: 600; }
+    .table-box .log-table { min-width: 1040px; }
+    .log-table td { vertical-align: top; }
     .log-table td:nth-child(1) { white-space: nowrap; }
     .log-table td:nth-child(4), .log-table td:nth-child(5), .log-table td:nth-child(6) { max-width: 18rem; }
     .log-table .sub { display: block; }
+    .log-table .sub .chip { margin-top: var(--space-1); }
     .log-table .none { color: var(--color-text-muted); }
-    .rows-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-    .rows-top h2 { margin-bottom: var(--space-2); }
-    .rows-top p { margin: 0 0 var(--space-2); }
+    #log-box + .block-note, #none + .block-note { margin-top: var(--space-3); }
   </style>
 </head>
-<body class="admin">
-  <div class="shell">
-    <aside class="side">
-      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
-      <nav aria-label="Admin">
-        <a href="a2-dashboard.html">Dashboard</a>
-        <a href="a3-trips.html">Trips</a>
-        <a href="a5-companion-review.html">Companion review</a>
-        <a href="a6-payouts.html">Payouts</a>
-        <a href="a7-refunds.html">Refunds</a>
-        <a href="a8-website-pages.html">Website pages</a>
-        <a href="a9-audit-log.html" aria-current="page">Audit log</a>
-        <a href="a10-settings.html">Settings</a>
-        <a href="a1-sign-in.html">Log out</a>
+<body class="console">
+  <a class="skip-link" href="#main">Skip to the audit log</a>
+  <div class="console-shell" id="shell">
+
+    <header class="console-top">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="console-side">
+        <i data-icon="menu"></i> Menu
+      </button>
+    </header>
+
+    <div class="console-side" id="console-side">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <nav class="console-nav" aria-label="Admin">
+        <ul class="nav-list">
+          <li><a href="a2-dashboard.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h6v7H4V4M14 4h6v4h-6V4M14 12h6v8h-6v-8M4 15h6v5H4v-5"/></svg>
+            Dashboard</a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-trips">Trips and companions</p>
+        <ul class="nav-list" aria-labelledby="nav-trips">
+          <li><a href="a3-trips.html"><i data-icon="car"></i> Trips
+            <span class="nav-badge nav-badge-sos" id="nav-sos" hidden><i data-icon="alert"></i> SOS<span class="visually-hidden"> open</span></span></a></li>
+          <li><a href="a5-companion-review.html"><i data-icon="shield"></i> Companion review
+            <span class="nav-badge" id="nav-review" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-money">Money</p>
+        <ul class="nav-list" aria-labelledby="nav-money">
+          <li><a href="a6-payouts.html"><i data-icon="money"></i> Payouts
+            <span class="nav-badge" id="nav-payouts" hidden></span></a></li>
+          <li><a href="a7-refunds.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            Refunds <span class="nav-badge" id="nav-refunds" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-system">Website and system</p>
+        <ul class="nav-list" aria-labelledby="nav-system">
+          <li><a href="a8-website-pages.html"><i data-icon="globe"></i> Website pages</a></li>
+          <li><a href="a9-audit-log.html" aria-current="page"><i data-icon="file"></i> Audit log</a></li>
+          <li><a href="a10-settings.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4"/></svg>
+            Settings</a></li>
+        </ul>
+
+        <div class="nav-foot">
+          <p class="who"><span class="who-avatar" aria-hidden="true">NT</span><span><strong>Nadia Tan</strong> <small>Superadmin</small></span></p>
+          <ul class="nav-list">
+            <li><a href="a1-sign-in.html"><i data-icon="logout"></i> Log out</a></li>
+          </ul>
+        </div>
       </nav>
-    </aside>
+    </div>
 
-    <main>
-      <h1>Audit log</h1>
-      <p>Who did what and when, with the old and the new value. Every money movement and every admin action adds a row.</p>
-      <div class="note note-info"><i data-icon="lock"></i><span>Rows are only ever added. Nobody can change or delete a row, not even a superadmin. A mistake in a money record is fixed with a new reversing entry, and that adds its own row.</span></div>
-
-      <form class="card" id="filters" aria-labelledby="filters-title">
-        <h2 id="filters-title">Filter the rows</h2>
-        <div class="filter-fields">
-          <div class="field">
-            <label for="who">Who</label>
-            <select class="select" id="who" name="who">
-              <option value="">Everyone</option>
-              <option value="Nadia Tan">Nadia Tan, superadmin</option>
-              <option value="Ravi Kumar">Ravi Kumar, admin</option>
-              <option value="family">Families</option>
-              <option value="system">System</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="what">What</label>
-            <select class="select" id="what" name="what">
-              <option value="">Everything</option>
-              <option value="money">Money: payments, payouts and refunds</option>
-              <option value="trips">Trips</option>
-              <option value="companions">Companion review</option>
-              <option value="website">Website pages</option>
-              <option value="settings">Settings</option>
-              <option value="signin">Log-ins</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="when">When</label>
-            <select class="select" id="when" name="when">
-              <option value="">Any day</option>
-              <option value="13">Tue 13 Apr 2027 (today)</option>
-              <option value="12">Mon 12 Apr 2027</option>
-              <option value="11">Sun 11 Apr 2027</option>
-              <option value="10">Sat 10 Apr 2027</option>
-              <option value="9">Fri 9 Apr 2027</option>
-              <option value="8">Thu 8 Apr 2027</option>
-            </select>
+    <main class="console-main" id="main" tabindex="-1">
+      <div class="console-page">
+        <div class="console-head">
+          <div>
+            <p class="eyebrow">Website and system</p>
+            <h1>Audit log</h1>
+            <p class="console-intro">Who did what and when, with the old and the new value. Every money movement and every admin action adds a row.</p>
           </div>
         </div>
-        <button class="btn btn-secondary" type="reset" id="clear"><i data-icon="x"></i> Clear filters</button>
-      </form>
+        <div class="note note-info"><i data-icon="lock"></i><span>Rows are only ever added. Nobody can change or delete a row, not even a superadmin. A mistake in a money record is fixed with a new reversing entry, and that adds its own row.</span></div>
 
-      <section class="card" aria-labelledby="rows-title">
-        <div class="rows-top">
-          <h2 id="rows-title">Rows, newest first</h2>
-          <p id="count" role="status"></p>
-        </div>
-        <div class="scroll" id="log-box" tabindex="0" role="region" aria-labelledby="rows-title">
-          <table class="log-table">
-            <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Record</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
-            <tbody id="log"></tbody>
-          </table>
-        </div>
-        <p id="none" hidden>No rows match these filters.</p>
-        <p class="small muted">Times are Malaysia time. IC numbers, bank account numbers, health notes, codes and passwords are never written in the log. How long rows are kept, and which admins may see the log: to be confirmed.</p>
-      </section>
+        <form class="panel" id="filters" aria-labelledby="filters-title">
+          <div class="panel-head"><h2 id="filters-title"><i data-icon="search"></i> Filter the rows</h2></div>
+          <div class="filter-fields">
+            <div class="field">
+              <label for="who">Who</label>
+              <select class="select" id="who" name="who">
+                <option value="">Everyone</option>
+                <option value="Nadia Tan">Nadia Tan, superadmin</option>
+                <option value="Ravi Kumar">Ravi Kumar, admin</option>
+                <option value="family">Families</option>
+                <option value="system">System</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="what">What</label>
+              <select class="select" id="what" name="what">
+                <option value="">Everything</option>
+                <option value="money">Money: payments, payouts and refunds</option>
+                <option value="trips">Trips</option>
+                <option value="companions">Companion review</option>
+                <option value="website">Website pages</option>
+                <option value="settings">Settings</option>
+                <option value="signin">Log-ins</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="when">When</label>
+              <select class="select" id="when" name="when">
+                <option value="">Any day</option>
+                <option value="13">Tue 13 Apr 2027 (today)</option>
+                <option value="12">Mon 12 Apr 2027</option>
+                <option value="11">Sun 11 Apr 2027</option>
+                <option value="10">Sat 10 Apr 2027</option>
+                <option value="9">Fri 9 Apr 2027</option>
+                <option value="8">Thu 8 Apr 2027</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-secondary" type="reset" id="clear"><i data-icon="x"></i> Clear filters</button>
+        </form>
+
+        <section class="block" aria-labelledby="rows-title">
+          <div class="block-head">
+            <h2 id="rows-title"><i data-icon="file"></i> Rows, newest first</h2>
+            <p id="count" role="status"></p>
+          </div>
+          <div class="table-box is-wide" id="log-box" tabindex="0" role="region" aria-labelledby="rows-title">
+            <table class="log-table">
+              <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Record</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
+              <tbody id="log"></tbody>
+            </table>
+          </div>
+          <p class="block-note" id="none" hidden>No rows match these filters.</p>
+          <p class="block-note">Times are Malaysia time. IC numbers, bank account numbers, health notes, codes and passwords are never written in the log. How long rows are kept, and which admins may see the log: to be confirmed.</p>
+        </section>
+      </div>
     </main>
   </div>
 
   <script src="../assets/proto.js"></script>
+  <script src="../assets/admin.js"></script>
   <script>
     /* Audit log: example rows from Thu 8 to Tue 13 Apr 2027, which match the trips, applicants, payouts and refunds on
        A3 to A7, plus the rows this browser added in the demo: the admin's own actions, and the family's cancellations
@@ -109,6 +166,12 @@
       function byId(id) { return document.getElementById(id); }
 
       var WHAT = { money: 'Money', trips: 'Trips', companions: 'Companion review', website: 'Website pages', settings: 'Settings', signin: 'Log-ins' };
+      /* Each area's chip, in the dashboard's colours: refunds magenta, other money green, companion review purple,
+         log-ins and settings grey, trips and the website teal. */
+      function area(row) {
+        var kind = { money: /^Refund/.test(row.action) ? 'refund' : 'success', companions: 'people', settings: 'off', signin: 'off' }[row.type] || '';
+        return '<span class="chip' + (kind ? ' chip-' + kind : '') + '">' + WHAT[row.type] + '</span>';
+      }
       var DAYS = { 8: 'Thu 8 Apr 2027', 9: 'Fri 9 Apr 2027', 10: 'Sat 10 Apr 2027', 11: 'Sun 11 Apr 2027', 12: 'Mon 12 Apr 2027', 13: 'Tue 13 Apr 2027' };
       var PEOPLE = {
         nadia: ['Nadia Tan', 'Superadmin'], ravi: ['Ravi Kumar', 'Admin'], system: ['System', 'Automatic'],
@@ -211,7 +274,7 @@
         byId('log').innerHTML = shown.map(function (row) {
           return '<tr><td>' + when(row) + '</td>' +
             '<td><strong>' + text(row.who) + '</strong><span class="sub muted">' + text(row.role) + '</span></td>' +
-            '<td>' + text(row.action) + '<span class="sub muted">' + WHAT[row.type] + '</span></td>' +
+            '<td>' + text(row.action) + '<span class="sub">' + area(row) + '</span></td>' +
             '<td>' + text(row.record) + '</td>' + cell(row.from) + cell(row.to) + '</tr>';
         }).join('');
         byId('none').hidden = shown.length > 0;

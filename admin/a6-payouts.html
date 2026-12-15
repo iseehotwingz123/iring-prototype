@@ -7,91 +7,168 @@
   <title>Payouts · Iring admin</title>
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/admin.css">
   <style>
-    main > section { margin-top: var(--space-5); }
-    main > section > h2 { margin-bottom: var(--space-2); }
-    .payout-table { min-width: 900px; }
-    .payout-table td.money { white-space: nowrap; }
-    .payout-table th.money { min-width: 5.5rem; }
-    .payout-table td:first-child { min-width: 9rem; }
+    /* PAYOUTS (A6): the key numbers, then the payouts ready to approve (what needs you), then the jobs waiting for
+       their checks, the approved payouts to pay and the paid ones. Green is money, as on the dashboard. */
+    /* Up to eight columns (.is-wide): the whole table fits at 1440 wide. Narrower, it scrolls inside its own box. */
+    .table-box .payout-table { min-width: 900px; }
+    .payout-table td { vertical-align: top; }
+    .payout-table th.money { min-width: 5rem; }
+    .payout-table td:first-child { min-width: 10rem; }
     .payout-table .checks { min-width: 13rem; }
     .payout-table .btn { white-space: nowrap; }
     .job strong, .job .sub { display: block; }
-    .section-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
-    .section-top p { margin: 0; flex: 1 1 24rem; }
-    tfoot td { font-weight: 700; border-bottom: 0; }
+    #export { margin-left: auto; }
     .sum { margin-bottom: var(--space-3); }
   </style>
 </head>
-<body class="admin">
-  <div class="shell">
-    <aside class="side">
-      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
-      <nav aria-label="Admin">
-        <a href="a2-dashboard.html">Dashboard</a>
-        <a href="a3-trips.html">Trips</a>
-        <a href="a5-companion-review.html">Companion review</a>
-        <a href="a6-payouts.html" aria-current="page">Payouts</a>
-        <a href="a7-refunds.html">Refunds</a>
-        <a href="a8-website-pages.html">Website pages</a>
-        <a href="a9-audit-log.html">Audit log</a>
-        <a href="a10-settings.html">Settings</a>
-        <a href="a1-sign-in.html">Log out</a>
-      </nav>
-    </aside>
+<body class="console">
+  <a class="skip-link" href="#main">Skip to the payouts</a>
+  <div class="console-shell" id="shell">
 
-    <main>
-      <h1>Payouts</h1>
-      <p>A payout can be approved once the job has a check-in, a check-out and a visit report, and then the family confirms the report or 24 hours pass after it. You approve each payout yourself.</p>
-      <p>Each job's price is split the same way: 25% commission to Iring, and 75% to the companion. PERKESO takes 1.25% of the companion's share.</p>
-      <div class="note"><i data-icon="info"></i><span>How a problem reported by the family pauses the 24-hour release: to be confirmed.</span></div>
+    <header class="console-top">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="console-side">
+        <i data-icon="menu"></i> Menu
+      </button>
+    </header>
 
-      <div class="stats">
-        <div class="card">Ready to approve<b id="stat-ready"></b></div>
-        <div class="card">Waiting for checks<b id="stat-waiting"></b></div>
-        <div class="card">Approved, to pay<b id="stat-approved"></b></div>
-      </div>
+    <div class="console-side" id="console-side">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <nav class="console-nav" aria-label="Admin">
+        <ul class="nav-list">
+          <li><a href="a2-dashboard.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h6v7H4V4M14 4h6v4h-6V4M14 12h6v8h-6v-8M4 15h6v5H4v-5"/></svg>
+            Dashboard</a></li>
+        </ul>
 
-      <section class="card scroll" tabindex="0" aria-labelledby="ready-title">
-        <h2 id="ready-title" tabindex="-1">Ready to approve</h2>
-        <p class="small muted" id="ready-none" hidden>No payouts are ready right now.</p>
-        <table class="payout-table" id="ready-table">
-          <thead><tr><th scope="col">Job</th><th scope="col">Release checks</th><th scope="col" class="money">Price</th><th scope="col" class="money">Commission (25%)</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th><th scope="col">Admin approval</th></tr></thead>
-          <tbody id="ready"></tbody>
-        </table>
-      </section>
+        <p class="nav-group" id="nav-trips">Trips and companions</p>
+        <ul class="nav-list" aria-labelledby="nav-trips">
+          <li><a href="a3-trips.html"><i data-icon="car"></i> Trips
+            <span class="nav-badge nav-badge-sos" id="nav-sos" hidden><i data-icon="alert"></i> SOS<span class="visually-hidden"> open</span></span></a></li>
+          <li><a href="a5-companion-review.html"><i data-icon="shield"></i> Companion review
+            <span class="nav-badge" id="nav-review" hidden></span></a></li>
+        </ul>
 
-      <section class="card scroll" tabindex="0" aria-labelledby="waiting-title">
-        <h2 id="waiting-title">Waiting for checks</h2>
-        <p class="small muted">Jobs that have started. They're ready once every check is done.</p>
-        <p class="small muted" id="waiting-none" hidden>No jobs are waiting.</p>
-        <table class="payout-table" id="waiting-table">
-          <thead><tr><th scope="col">Job</th><th scope="col">Release checks</th><th scope="col" class="money">Price</th><th scope="col" class="money">Commission (25%)</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th><th scope="col">Admin approval</th></tr></thead>
-          <tbody id="waiting"></tbody>
-        </table>
-      </section>
+        <p class="nav-group" id="nav-money">Money</p>
+        <ul class="nav-list" aria-labelledby="nav-money">
+          <li><a href="a6-payouts.html" aria-current="page"><i data-icon="money"></i> Payouts
+            <span class="nav-badge" id="nav-payouts" hidden></span></a></li>
+          <li><a href="a7-refunds.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            Refunds <span class="nav-badge" id="nav-refunds" hidden></span></a></li>
+        </ul>
 
-      <section class="card scroll" tabindex="0" aria-labelledby="approved-title">
-        <div class="section-top">
-          <h2 id="approved-title" tabindex="-1">Approved, to pay</h2>
-          <button class="btn btn-secondary" type="button" id="export"><i data-icon="download"></i> Export bank file</button>
+        <p class="nav-group" id="nav-system">Website and system</p>
+        <ul class="nav-list" aria-labelledby="nav-system">
+          <li><a href="a8-website-pages.html"><i data-icon="globe"></i> Website pages</a></li>
+          <li><a href="a9-audit-log.html"><i data-icon="file"></i> Audit log</a></li>
+          <li><a href="a10-settings.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4"/></svg>
+            Settings</a></li>
+        </ul>
+
+        <div class="nav-foot">
+          <p class="who"><span class="who-avatar" aria-hidden="true">NT</span><span><strong>Nadia Tan</strong> <small>Superadmin</small></span></p>
+          <ul class="nav-list">
+            <li><a href="a1-sign-in.html"><i data-icon="logout"></i> Log out</a></li>
+          </ul>
         </div>
-        <p class="small muted">The bank file lists these payouts for the bank transfer. Prototype: no file is made. Its format, and how a transfer is then recorded as paid: to be confirmed.</p>
-        <table class="payout-table">
-          <thead><tr><th scope="col">Job</th><th scope="col">Bank account</th><th scope="col">Approved</th><th scope="col" class="money">Price</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th></tr></thead>
-          <tbody id="approved"></tbody>
-          <tfoot><tr><td colspan="4">Total</td><td class="money" id="approved-share"></td><td class="money" id="approved-perkeso"></td><td class="money" id="approved-take-home"></td></tr></tfoot>
-        </table>
-      </section>
+      </nav>
+    </div>
 
-      <section class="card scroll" tabindex="0" aria-labelledby="paid-title">
-        <h2 id="paid-title">Paid</h2>
-        <p class="small muted">Paid by bank transfer. Money records are never changed or deleted: a mistake is fixed with a new reversing entry.</p>
-        <table class="payout-table">
-          <thead><tr><th scope="col">Job</th><th scope="col">Bank account</th><th scope="col">Paid</th><th scope="col" class="money">Price</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th></tr></thead>
-          <tbody id="paid"></tbody>
-        </table>
-      </section>
+    <main class="console-main" id="main" tabindex="-1">
+      <div class="console-page">
+        <div class="console-head">
+          <div>
+            <p class="eyebrow">Money</p>
+            <h1>Payouts</h1>
+            <p class="console-intro">A payout can be approved once the job has a check-in, a check-out and a visit report, and then the family confirms the report or 24 hours pass after it. You approve each payout yourself.</p>
+            <p class="console-intro">Each job's price is split the same way: 25% commission to Iring, and 75% to the companion. PERKESO takes 1.25% of the companion's share.</p>
+          </div>
+        </div>
+        <div class="note note-tbc"><i data-icon="info"></i><span>How a problem reported by the family pauses the 24-hour release: to be confirmed.</span></div>
+
+        <ul class="tiles tiles-3" aria-label="Key numbers">
+          <li class="tile t-attn" id="tile-ready">
+            <p class="tile-head"><span class="tile-icon" aria-hidden="true"><i data-icon="bell"></i></span> Ready to approve</p>
+            <p class="tile-num" id="stat-ready"></p>
+            <p class="tile-note">You approve each one yourself</p>
+          </li>
+          <li class="tile t-teal">
+            <p class="tile-head"><span class="tile-icon" aria-hidden="true"><i data-icon="clock"></i></span> Waiting for checks</p>
+            <p class="tile-num" id="stat-waiting"></p>
+            <p class="tile-note">Jobs that have started</p>
+          </li>
+          <li class="tile t-money">
+            <p class="tile-head"><span class="tile-icon" aria-hidden="true"><i data-icon="money"></i></span> Approved, to pay</p>
+            <p class="tile-num" id="stat-approved"></p>
+            <p class="tile-note">Take-home, for the bank file</p>
+          </li>
+        </ul>
+
+        <section class="block" aria-labelledby="ready-title">
+          <div class="block-head">
+            <h2 id="ready-title" tabindex="-1"><i data-icon="bell"></i> Ready to approve <span class="count" id="ready-count"></span></h2>
+          </div>
+          <p class="needs-none" id="ready-none" hidden><i data-icon="check"></i> No payouts are ready right now.</p>
+          <div class="table-box is-wide" id="ready-table" tabindex="0" role="region" aria-labelledby="ready-title">
+            <table class="payout-table">
+              <thead><tr><th scope="col">Job</th><th scope="col">Release checks</th><th scope="col" class="money">Price</th><th scope="col" class="money">Commission (25%)</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th><th scope="col">Admin approval</th></tr></thead>
+              <tbody id="ready"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="waiting-title">
+          <div class="block-head">
+            <h2 id="waiting-title"><i data-icon="clock"></i> Waiting for checks</h2>
+          </div>
+          <p class="block-note">Jobs that have started. They're ready once every check is done.</p>
+          <p class="block-note" id="waiting-none" hidden>No jobs are waiting.</p>
+          <div class="table-box is-wide" id="waiting-table" tabindex="0" role="region" aria-labelledby="waiting-title">
+            <table class="payout-table">
+              <thead><tr><th scope="col">Job</th><th scope="col">Release checks</th><th scope="col" class="money">Price</th><th scope="col" class="money">Commission (25%)</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th><th scope="col">Admin approval</th></tr></thead>
+              <tbody id="waiting"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="approved-title">
+          <div class="block-head">
+            <h2 id="approved-title" tabindex="-1"><i data-icon="money"></i> Approved, to pay</h2>
+            <button class="btn btn-secondary" type="button" id="export"><i data-icon="download"></i> Export bank file</button>
+          </div>
+          <p class="block-note">The bank file lists these payouts for the bank transfer. Prototype: no file is made. Its format, and how a transfer is then recorded as paid: to be confirmed.</p>
+          <div class="table-box is-wide" tabindex="0" role="region" aria-labelledby="approved-title">
+            <table class="payout-table">
+              <thead><tr><th scope="col">Job</th><th scope="col">Bank account</th><th scope="col">Approved</th><th scope="col" class="money">Price</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th></tr></thead>
+              <tbody id="approved"></tbody>
+              <tfoot><tr><td colspan="4">Total</td><td class="money" id="approved-share"></td><td class="money" id="approved-perkeso"></td><td class="money" id="approved-take-home"></td></tr></tfoot>
+            </table>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="paid-title">
+          <div class="block-head">
+            <h2 id="paid-title"><i data-icon="check"></i> Paid</h2>
+          </div>
+          <p class="block-note">Paid by bank transfer. Money records are never changed or deleted: a mistake is fixed with a new reversing entry.</p>
+          <div class="table-box is-wide" tabindex="0" role="region" aria-labelledby="paid-title">
+            <table class="payout-table">
+              <thead><tr><th scope="col">Job</th><th scope="col">Bank account</th><th scope="col">Paid</th><th scope="col" class="money">Price</th><th scope="col" class="money">Companion's share (75%)</th><th scope="col" class="money">PERKESO (1.25% of the share)</th><th scope="col" class="money">Take-home</th></tr></thead>
+              <tbody id="paid"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -108,6 +185,7 @@
   </dialog>
 
   <script src="../assets/proto.js"></script>
+  <script src="../assets/admin.js"></script>
   <script>
     /* Payouts: each job's release checks, as src/Domain/PayoutRelease.php (Proto.releasable), and its split, as
        src/Domain/JobPayout.php (Proto.payout). A ready payout still needs an admin to approve it. Mrs Lee's job today
@@ -210,13 +288,13 @@
             var action = where === 'ready' ?
               '<button class="btn" type="button" data-approve="' + job.id + '"><i data-icon="check"></i> Approve<span class="visually-hidden"> payout for ' + job.companion + ', ' + job.date + '</span></button>' :
               '<span class="muted">Not yet</span>';
-            rows[where] += '<tr>' + jobHtml(job) + '<td>' + checksHtml(job) + '</td>' + moneyCells(pay, true) + '<td>' + action + '</td></tr>';
+            rows[where] += '<tr data-tone="' + (where === 'ready' ? 'attn' : 'base') + '">' + jobHtml(job) + '<td>' + checksHtml(job) + '</td>' + moneyCells(pay, true) + '<td>' + action + '</td></tr>';
           } else if (where === 'approved') {
             var when = job.approved || Proto.demoTime(approvedAt(job)) + ' by ' + Proto.adminUser.name;
-            rows.approved += '<tr>' + jobHtml(job) + bank + '<td>' + when + '</td>' + moneyCells(pay, false) + '</tr>';
+            rows.approved += '<tr data-tone="done">' + jobHtml(job) + bank + '<td>' + when + '</td>' + moneyCells(pay, false) + '</tr>';
             totals.share += pay.share; totals.perkeso += pay.perkeso; totals.takeHome += pay.takeHome; totals.count += 1;
           } else {
-            rows.paid += '<tr>' + jobHtml(job) + bank + '<td>' + job.paid + '</td>' + moneyCells(pay, false) + '</tr>';
+            rows.paid += '<tr data-tone="done">' + jobHtml(job) + bank + '<td>' + job.paid + '</td>' + moneyCells(pay, false) + '</tr>';
           }
         });
         Object.keys(rows).forEach(function (key) { byId(key).innerHTML = rows[key]; Proto.drawIcons(byId(key)); });
@@ -225,6 +303,9 @@
         byId('waiting-none').hidden = counts.waiting > 0;
         byId('waiting-table').hidden = counts.waiting === 0;
         byId('stat-ready').textContent = counts.ready;
+        byId('tile-ready').className = 'tile ' + (counts.ready ? 't-attn' : 't-teal');
+        byId('ready-count').textContent = counts.ready;
+        byId('ready-count').classList.toggle('is-zero', !counts.ready);
         byId('stat-waiting').textContent = counts.waiting;
         byId('stat-approved').textContent = Proto.money(totals.takeHome);
         byId('approved-share').textContent = Proto.money(totals.share);
@@ -232,6 +313,7 @@
         byId('approved-take-home').textContent = Proto.money(totals.takeHome);
         exportCount = totals.count;
         exportTotal = totals.takeHome;
+        Admin.refresh();
       }
       var exportCount = 0;
       var exportTotal = 0;

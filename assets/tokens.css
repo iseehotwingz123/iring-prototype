@@ -21,6 +21,34 @@
   --color-danger-soft: #fce8e6;
   --color-focus: #1d5a8c;
 
+  /* Admin console ("Control room"): the sidebar, the page behind the cards, and the colours that sort the work.
+     Red is for SOS only, amber means "needs you", blue means a trip is under way, teal is booked and normal, and
+     green is done or money. Purple is companion review and magenta is refunds. */
+  --color-console-side: #0c403c;      /* deep teal sidebar */
+  --color-console-side-end: #072c2a;  /* the bottom of the sidebar */
+  --color-console-glow: rgba(242, 169, 59, 0.1);
+  --color-console-ink: #eef8f6;
+  --color-console-muted: #a6d4cc;     /* 7.1:1 on the sidebar */
+  --color-console-hover: rgba(255, 255, 255, 0.09);
+  --color-console-line: rgba(255, 255, 255, 0.14);
+  --color-console-bg: #f4f2ed;
+  --color-table-head: #f6f4ef;
+  --color-danger-row: #fdf0ee;        /* a trip row while its SOS is open */
+  --color-danger-line: #f2c5c0;       /* the border of an SOS alert row */
+  --color-danger-hover: #8f1c13;      /* a red button, hovered */
+  --color-warning-bg: #fef6e6;        /* an alert card */
+  --color-warning-line: #f0d9ae;
+  --color-live: #2a64ad;              /* a trip under way */
+  --color-live-ink: #1c4f8f;
+  --color-live-soft: #e6eef9;
+  --color-people: #6a49b8;            /* companion review */
+  --color-people-ink: #5638a0;
+  --color-people-soft: #efeafb;
+  --color-refund: #a13d7e;            /* refunds */
+  --color-refund-ink: #8a2f6a;
+  --color-refund-soft: #f9e8f2;
+  --color-off-soft: #ebe7df;          /* cancelled */
+
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans SC", Arial, sans-serif;
   --text-sm: 1rem;       /* 16px: smallest size on family and companion screens */
   --text-body: 1.125rem; /* 18px */

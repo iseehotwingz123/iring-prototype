@@ -1,0 +1,388 @@
+/* =====================================================================================================
+   Admin console ("Control room"). Load it after tokens.css and components.css on every admin screen.
+   Colours come from tokens.css; .console gives them short names for the console.
+   ===================================================================================================== */
+
+/* =====================================================================================================
+   SHELL: the admin console's frame. The same on every admin screen.
+   Put class="console" on <body>. Markup: a skip link, then
+   .console-shell > header.console-top + div.console-side (brand, nav, user) + main.console-main.
+   - Sidebar (900px and wider): deep teal, links in groups with icons, the page you're on in amber,
+     amber badges where work waits, and a red SOS badge on Trips while an SOS is open.
+   - Top bar (under 900px): the brand and a Menu button, which opens the same links as a panel.
+   Colour meaning, the same on every screen: red is for SOS only, amber means "needs you", blue means a trip is
+   under way, teal is booked and normal, green is done or money. Words or an icon always go with a colour.
+   Class names start with console-, nav- or who, so they don't clash with components.css.
+   ===================================================================================================== */
+.console {
+  --side-w: 264px;
+  --side: var(--color-console-side);
+  --side-2: var(--color-console-side-end);
+  --side-ink: var(--color-console-ink);
+  --side-muted: var(--color-console-muted);
+  --side-hover: var(--color-console-hover);
+  --side-line: var(--color-console-line);
+  --canvas: var(--color-console-bg);
+  --gutter: var(--space-6);
+  /* Signal colours */
+  --sos: var(--color-danger);
+  --sos-soft: var(--color-danger-soft);
+  --sos-row: var(--color-danger-row);
+  --attn: var(--color-accent);             /* a fill, always with --color-on-accent */
+  --attn-ink: var(--color-warning);
+  --attn-soft: var(--color-warning-soft);
+  --attn-bg: var(--color-warning-bg);
+  --attn-line: var(--color-warning-line);
+  --live: var(--color-live);
+  --live-ink: var(--color-live-ink);
+  --live-soft: var(--color-live-soft);
+  --done: var(--color-success);
+  --done-soft: var(--color-success-soft);
+  /* Category colours: companion review and refunds (payouts are money, so green) */
+  --people: var(--color-people);
+  --people-ink: var(--color-people-ink);
+  --people-soft: var(--color-people-soft);
+  --refund: var(--color-refund);
+  --refund-ink: var(--color-refund-ink);
+  --refund-soft: var(--color-refund-soft);
+  --off-soft: var(--color-off-soft);
+  --head-bg: var(--color-table-head);
+  font-size: 1rem;                         /* admin body text: 16px */
+  background: var(--canvas);
+}
+.console-shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); grid-template-areas: "side main"; min-height: 100vh; }
+
+/* Brand: a route mark (from home to hospital) and the name */
+.console-brand {
+  display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--tap);
+  color: #fff; font-size: 1.375rem; font-weight: 800; letter-spacing: -0.01em; text-decoration: none;
+}
+.console-brand .mark { flex: none; width: 36px; height: 36px; }
+.console-brand small {
+  padding: 0 8px; border: 2px solid var(--attn); border-radius: var(--radius-pill);
+  color: var(--attn); font-size: 0.875rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* Sidebar */
+.console-side {
+  grid-area: side; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; padding: var(--space-5) var(--space-3) var(--space-4);
+  background: radial-gradient(130% 50% at 0% 0%, var(--color-console-glow), transparent 60%),
+    linear-gradient(180deg, var(--side) 0%, var(--side-2) 100%);
+  color: var(--side-ink);
+}
+.console-side > .console-brand { margin: 0 var(--space-3) var(--space-5); }
+.console-side :focus-visible { outline-color: #fff; }
+.console-nav { display: flex; flex: 1; flex-direction: column; }
+.nav-group {
+  margin: var(--space-5) var(--space-3) var(--space-2); color: var(--side-muted);
+  font-size: 0.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.nav-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.nav-list a {
+  display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md); color: var(--side-ink); font-weight: 600; line-height: 1.25; text-decoration: none;
+  white-space: nowrap; /* The current link is bolder: "Companion review" stays on one line, so the menu never jumps. */
+}
+.nav-list a .icon { width: 22px; height: 22px; color: var(--side-muted); }
+.nav-list a:hover { background: var(--side-hover); color: #fff; }
+.nav-list a:hover .icon { color: #fff; }
+.nav-list a[aria-current] { background: var(--attn); color: var(--color-on-accent); font-weight: 800; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); }
+.nav-list a[aria-current] .icon { color: var(--color-on-accent); }
+.nav-badge {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-left: auto; min-width: 28px; padding: 0 8px;
+  border-radius: var(--radius-pill); background: var(--attn); color: var(--color-on-accent);
+  font-size: 0.875rem; font-weight: 800; line-height: 26px; font-variant-numeric: tabular-nums;
+}
+.nav-list a[aria-current] .nav-badge { background: var(--side); color: #fff; }
+.nav-list .nav-badge-sos { background: var(--sos); color: #fff; box-shadow: 0 0 0 2px #fff; }
+.nav-list .nav-badge-sos .icon { width: 16px; height: 16px; color: #fff; }
+.nav-foot { margin-top: auto; padding-top: var(--space-5); }
+.nav-foot .nav-list { padding-top: var(--space-2); border-top: 1px solid var(--side-line); }
+.who { display: flex; align-items: center; gap: var(--space-3); margin: 0 var(--space-3) var(--space-3); line-height: 1.3; }
+.who-avatar {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--color-primary-soft); color: var(--color-primary-hover); font-weight: 800;
+}
+.who strong { display: block; color: #fff; }
+.who small { color: var(--side-muted); font-size: 0.875rem; }
+
+/* Top bar: only under 900px */
+.console-top { display: none; }
+.menu-button {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); min-width: var(--tap);
+  padding: 0 var(--space-4); border: 2px solid rgba(255, 255, 255, 0.7); border-radius: var(--radius-md);
+  background: transparent; color: #fff; font: 700 1rem/1 var(--font-sans); cursor: pointer;
+}
+.menu-button:hover { background: var(--side-hover); border-color: #fff; }
+.console-top :focus-visible { outline-color: #fff; }
+
+/* Page frame */
+.console-main { grid-area: main; min-width: 0; padding: var(--space-6) var(--gutter) var(--space-7); }
+.console-main:focus { outline: none; }
+.console-page { max-width: 1320px; }
+.console-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: var(--space-3) var(--space-5); margin-bottom: var(--space-5);
+}
+.console-head h1 { margin: 0; font-size: clamp(1.75rem, 2.2vw, 2.125rem); letter-spacing: -0.02em; }
+.eyebrow { margin: 0 0 var(--space-1); color: var(--color-primary); font-size: 0.875rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+
+@media (max-width: 1199px) {
+  .console { --side-w: 248px; --gutter: var(--space-5); }
+  .console-side { padding-inline: var(--space-2); }
+  .nav-list a { gap: 10px; padding-inline: 10px; }
+}
+@media (min-width: 900px) and (max-height: 820px) {
+  .console-side { padding-top: var(--space-4); }
+  .console-side > .console-brand { margin-bottom: var(--space-4); }
+  .nav-group { margin-top: var(--space-4); }
+  .nav-foot { padding-top: var(--space-3); }
+}
+@media (max-width: 899px) {
+  /* Keyboard focus never hides under the sticky top bar. */
+  html { scroll-padding-top: 80px; }
+  .console { --gutter: var(--space-4); }
+  /* The top bar keeps its height; any spare height goes to the page. */
+  .console-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "top" "main"; }
+  .console-top {
+    grid-area: top; position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
+    justify-content: space-between; gap: var(--space-3); min-height: 64px; padding: var(--space-2) var(--space-4);
+    background: var(--side); color: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  }
+  .console-side {
+    display: none; position: fixed; top: 64px; left: 0; right: 0; z-index: 9; height: auto;
+    max-height: calc(100vh - 64px); padding: var(--space-2) var(--space-4) var(--space-4); box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+  }
+  .console-side > .console-brand { display: none; }
+  .menu-open .console-side { display: flex; }
+  .console-main { padding-top: var(--space-5); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-list a, .menu-button { transition: background-color 0.15s, border-color 0.15s; }
+}
+
+/* =====================================================================================================
+   COMPONENTS: what every admin screen builds its page from. Each screen's own <style> adds only its layout.
+   A screen reads from the top: a clear title (.console-head), then what needs you (.block with .sos and .need
+   rows, or a "Needs you now" table), then the detail.
+   - .block: a section on the page, with a .block-head: an h2 with an icon, a .count pill, a link on the right.
+   - .sos (red, SOS only) and .need rows (amber; .is-sos red and .is-off grey): one row per thing to do.
+   - .tiles of .tile: key numbers, with a tone class (.t-teal, .t-live, .t-attn, .t-money, .t-people, .t-refund).
+   - .table-box: a white box around a table, which scrolls sideways by itself. A row's data-tone colours its edge.
+   - .panel: a white card with a .panel-head. .facts: labels and values.
+   - Status chips: .chip (teal, booked), .chip-live (blue, under way), .chip-warning (amber, needs you),
+     .chip-success (green, done or money), .chip-off (grey, cancelled or closed), .chip-sos (red, SOS only),
+     .chip-people (companion review) and .chip-refund (refunds).
+   - Notes: .note-info (teal, about the prototype) and .note-tbc (dashed: to be confirmed).
+   ===================================================================================================== */
+.console .btn { font-size: 1rem; }
+.console .dialog { max-width: 32rem; }
+.nowrap { white-space: nowrap; }
+
+/* The page top: a back link above the eyebrow, and a short intro under the title */
+.back-link { margin: 0 0 var(--space-1); }
+.back-link .icon { transform: scaleX(-1); }
+.console-intro { max-width: 76ch; margin: var(--space-2) 0 0; }
+.live-note {
+  display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; padding: 4px 14px;
+  border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: #fff; font-weight: 600;
+}
+.live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--done); }
+
+/* Blocks: the sections of a page */
+.block + .block { margin-top: var(--space-6); }
+.block-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
+.block-head h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: 1.375rem; letter-spacing: -0.01em; }
+.block-head h2 .icon { width: 26px; height: 26px; color: var(--color-primary); }
+.block-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); margin-left: auto; font-weight: 700; }
+.block-note { max-width: 76ch; margin: 0 0 var(--space-3); color: var(--color-text-muted); }
+.count {
+  display: inline-block; min-width: 30px; margin-left: var(--space-1); padding: 0 12px; border-radius: var(--radius-pill);
+  background: var(--attn); color: var(--color-on-accent); font-size: 1rem; font-weight: 800; line-height: 28px; text-align: center; white-space: nowrap;
+}
+.count-sos { background: var(--sos); color: #fff; }
+.count.is-zero { background: var(--off-soft); color: var(--color-text-muted); }
+.needs-title {
+  margin: var(--space-2) 0 var(--space-3); color: var(--color-text-muted);
+  font-size: 0.875rem; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* The SOS: red, full width, first. One big action, to call the companion. */
+.sos {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-2); padding: var(--space-5) var(--space-6) var(--space-5) var(--space-5);
+  border-radius: var(--radius-lg); background: var(--sos); color: #fff;
+  box-shadow: 0 0 0 4px var(--sos-soft), 0 16px 40px rgba(180, 35, 24, 0.35);
+}
+.sos p { margin: 0; }
+.sos-beacon { position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #fff; color: var(--sos); }
+.sos-beacon .icon { width: 38px; height: 38px; }
+.sos-beacon::after { content: ""; position: absolute; inset: -8px; border: 3px solid rgba(255, 255, 255, 0.8); border-radius: 50%; }
+.sos-tag { font-size: 0.875rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.sos h2, .sos h3 { margin: 2px 0 var(--space-1); font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; }
+.sos-detail { font-size: 1.0625rem; }
+.sos-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.sos .btn { min-height: 56px; font-size: 1.125rem; }
+.sos .sos-call { background: #fff; border-color: #fff; color: var(--sos); }
+.sos .sos-call:hover { background: var(--sos-soft); border-color: var(--sos-soft); }
+.sos .sos-handled { background: transparent; border-color: #fff; color: #fff; }
+.sos .sos-handled:hover { background: rgba(255, 255, 255, 0.14); border-color: #fff; }
+.sos :focus-visible { outline-color: #fff; outline-offset: 3px; }
+
+/* The alerts: one row each, the words on the left and one clear action on the right. Amber: it needs you. */
+.needs-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.need {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-4);
+  border: 1px solid var(--attn-line); border-left: 8px solid var(--attn); border-radius: var(--radius-lg); background: var(--attn-bg);
+}
+.need-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--attn); color: var(--color-on-accent); }
+.need-icon .icon { width: 26px; height: 26px; }
+.need-body { flex: 1 1 14rem; min-width: 0; }
+.need-body p { margin: 0; }
+.need-tag { color: var(--attn-ink); font-size: 0.875rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.need h2, .need h3, .need h4 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
+.need-detail { color: var(--color-text-muted); }
+.need .btn { flex: none; min-width: 13.5rem; font-size: 1rem; }
+.need-actions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.need-actions .btn { min-width: 0; }
+.need.is-sos { border-color: var(--color-danger-line); border-left-color: var(--sos); background: var(--sos-row); }
+.need.is-sos .need-icon { background: var(--sos); color: #fff; }
+.need.is-sos .need-tag { color: var(--sos); }
+.need.is-sos .btn { background: var(--sos); border-color: var(--sos); color: #fff; }
+.need.is-sos .btn:hover { background: var(--color-danger-hover); border-color: var(--color-danger-hover); }
+.need.is-off { border-color: var(--color-border); border-left-color: var(--color-border-input); background: #fff; }
+.need.is-off .need-icon { background: var(--off-soft); color: var(--color-text-muted); }
+.need.is-off .need-tag { color: var(--color-text-muted); }
+.needs-none { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-weight: 600; }
+.needs-none .icon { color: var(--done); }
+
+/* Key numbers: a tile each, with a coloured edge, an icon and a line of context */
+.tiles { display: grid; gap: var(--space-3); grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.tiles.tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tile {
+  position: relative; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5); overflow: hidden;
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow-card);
+}
+.tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--t); }
+.tile p { margin: 0; }
+.tile-head { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; }
+.tile-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--t-soft); color: var(--t-ink); }
+.tile-num { font-size: 2.25rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--t-ink); font-variant-numeric: tabular-nums; }
+.tile-note { color: var(--color-text-muted); }
+.t-teal { --t: var(--color-primary); --t-ink: var(--color-primary-hover); --t-soft: var(--color-primary-soft); }
+.t-live { --t: var(--live); --t-ink: var(--live-ink); --t-soft: var(--live-soft); }
+.t-attn { --t: var(--attn); --t-ink: var(--attn-ink); --t-soft: var(--attn-soft); }
+.t-money { --t: var(--done); --t-ink: var(--done); --t-soft: var(--done-soft); }
+.t-people { --t: var(--people); --t-ink: var(--people-ink); --t-soft: var(--people-soft); }
+.t-refund { --t: var(--refund); --t-ink: var(--refund-ink); --t-soft: var(--refund-soft); }
+.t-off { --t: var(--color-border-input); --t-ink: var(--color-text-muted); --t-soft: var(--off-soft); }
+
+/* Tables: a white box that scrolls sideways by itself, so the page never does. Give the box tabindex="0",
+   role="region" and aria-labelledby, so keyboards can scroll it. A row's data-tone colours its left edge. */
+.table-box { position: relative; overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow-card); }
+.table-box table { width: 100%; min-width: 700px; border-collapse: collapse; }
+.table-box th {
+  padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-border); background: var(--head-bg);
+  color: var(--color-text-muted); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.06em; text-align: left; text-transform: uppercase; white-space: nowrap;
+}
+.table-box td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+.table-box tbody tr:last-child td { border-bottom: 0; }
+.table-box tfoot td { border-top: 2px solid var(--color-border); font-weight: 800; }
+.table-box tr > :first-child { padding-left: var(--space-5); }
+.table-box tr > :last-child { padding-right: var(--space-5); }
+.table-box tbody td:first-child { box-shadow: inset 6px 0 0 var(--row, transparent); }
+.table-box .money { text-align: right; }
+.table-box td.money { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-box .chip { white-space: nowrap; }
+.table-box .sub { display: block; color: var(--color-text-muted); }
+/* A table with many columns (.table-box.is-wide): the headers wrap and the cells sit closer, so it fits at 1440. */
+.table-box.is-wide th { white-space: normal; letter-spacing: 0.03em; vertical-align: bottom; }
+.table-box.is-wide th, .table-box.is-wide td { padding-inline: var(--space-3); }
+.table-box.is-wide tr > :first-child { padding-left: var(--space-5); }
+.table-box.is-wide tr > :last-child { padding-right: var(--space-4); }
+/* A link in a row keeps a 48px target without making the row taller. */
+.table-box td .tap-link { margin: calc(-1 * var(--space-3)) 0; padding-block: var(--space-3); }
+.trip-link { display: grid; min-height: var(--tap); align-content: center; text-decoration: none; }
+.trip-link strong { text-decoration: underline; text-underline-offset: 3px; }
+.trip-link:hover strong { text-decoration-thickness: 2px; }
+.where { display: flex; align-items: center; gap: 6px; color: var(--color-text-muted); }
+
+/* Status chips. Words or an icon always go with the colour. */
+.chip-live { background: var(--live-soft); color: var(--live-ink); }
+.chip-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip-sos { background: var(--sos); color: #fff; }
+.chip-off { background: var(--off-soft); color: var(--color-text-muted); }
+.chip-people { background: var(--people-soft); color: var(--people-ink); }
+.chip-refund { background: var(--refund-soft); color: var(--refund-ink); }
+
+/* Tones: the colour of a row's or a card's left edge, from what it needs */
+[data-tone="sos"] { --row: var(--sos); --tone: var(--sos); background: var(--sos-row); }
+[data-tone="attn"] { --row: var(--attn); --tone: var(--attn); --tone-ring: var(--attn-ink); }
+[data-tone="live"] { --row: var(--live); --tone: var(--live); }
+[data-tone="base"] { --row: var(--color-primary); --tone: var(--color-primary); }
+[data-tone="done"] { --row: var(--done); --tone: var(--done); }
+[data-tone="off"] { --row: var(--color-border-input); }
+
+/* Panels: a white card with a heading and an icon */
+.panel { padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow-card); }
+.panel > :last-child { margin-bottom: 0; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-4); }
+.panel-head h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+.panel-head h2 .icon { width: 24px; height: 24px; color: var(--color-primary); }
+.panel h3 { margin: var(--space-5) 0 var(--space-2); font-size: 1.0625rem; }
+
+/* Facts: a label on the left and its value on the right; one under the other on narrow screens */
+.facts { margin: 0 0 var(--space-4); }
+.facts > div { display: grid; grid-template-columns: var(--facts-label, 9rem) minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+.facts dt { color: var(--color-text-muted); }
+.facts dd { margin: 0; }
+
+/* A list of checks with a tick or an open circle and words, such as a payout's release checks (A6). */
+.checks { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.checks li { display: flex; gap: var(--space-2); align-items: flex-start; }
+.checks .icon { margin-top: 0.2em; }
+.checks .is-done .icon { color: var(--color-success); }
+.checks .is-todo { color: var(--color-text-muted); }
+
+/* Notes */
+.note-tbc { border: 1px dashed var(--color-border-input); background: transparent; color: var(--color-text-muted); }
+.panel .note-tbc, .table-box + .note-tbc { background: #fff; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sos-beacon::after { animation: beacon 1.6s ease-out infinite; }
+  .live-dot { animation: live 2.4s ease-out infinite; }
+}
+@keyframes beacon { from { transform: scale(0.85); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+@keyframes live { from { box-shadow: 0 0 0 0 rgba(30, 107, 54, 0.5); } to { box-shadow: 0 0 0 8px rgba(30, 107, 54, 0); } }
+
+@media (max-width: 1199px) {
+  .sos { grid-template-columns: auto minmax(0, 1fr); padding: var(--space-4) var(--space-5); }
+  .sos-actions { grid-column: 1 / -1; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile-num { font-size: 2rem; }
+  .table-box td, .table-box th { padding-inline: var(--space-3); }
+  .table-box th { letter-spacing: 0.03em; }
+  .table-box tr > :first-child { padding-left: var(--space-4); }
+  .table-box tr > :last-child { padding-right: var(--space-4); }
+  .panel { padding: var(--space-4); }
+}
+@media (max-width: 899px) {
+  .sos-beacon { width: 56px; height: 56px; }
+  .sos-beacon .icon { width: 30px; height: 30px; }
+  .sos h2, .sos h3 { font-size: 1.5rem; }
+}
+@media (max-width: 699px) {
+  .tiles.tiles-3 { grid-template-columns: minmax(0, 1fr); }
+  .need .btn, .sos-actions .btn { flex: 1 1 100%; }
+  .need-actions { flex: 1 1 100%; }
+  .need-actions .btn { flex: 1 1 12rem; }
+}
+@media (max-width: 559px) {
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); }
+  .tile-num { grid-column: 2; grid-row: 1 / span 2; font-size: 1.75rem; }
+  .tile-note { grid-column: 1; grid-row: 2; }
+  .facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

@@ -7,71 +7,138 @@
   <title>Website pages · Iring admin</title>
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/admin.css">
   <style>
-    main > section { margin-top: var(--space-5); }
-    .pages-table a[aria-current] { font-weight: 700; }
+    /* WEBSITE PAGES (A8): the drafts not published yet (what needs you), then the public pages, then the editor for
+       the page picked. */
+    .pages-table a[aria-current] { font-weight: 800; }
+    .pages-table tr.is-picked { background: var(--color-primary-soft); }
     .pages-table td .sub { display: block; }
-    #editor { scroll-margin-top: var(--space-4); }
+    #editor { margin-top: var(--space-6); scroll-margin-top: var(--space-4); }
     .editor-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
     .editor-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
     .editor-actions .tap-link { margin-left: auto; }
+    #editor .field { max-width: 52rem; }
     .textarea { min-height: 112px; }
   </style>
 </head>
-<body class="admin">
-  <div class="shell">
-    <aside class="side">
-      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
-      <nav aria-label="Admin">
-        <a href="a2-dashboard.html">Dashboard</a>
-        <a href="a3-trips.html">Trips</a>
-        <a href="a5-companion-review.html">Companion review</a>
-        <a href="a6-payouts.html">Payouts</a>
-        <a href="a7-refunds.html">Refunds</a>
-        <a href="a8-website-pages.html" aria-current="page">Website pages</a>
-        <a href="a9-audit-log.html">Audit log</a>
-        <a href="a10-settings.html">Settings</a>
-        <a href="a1-sign-in.html">Log out</a>
+<body class="console">
+  <a class="skip-link" href="#main">Skip to the website pages</a>
+  <div class="console-shell" id="shell">
+
+    <header class="console-top">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="console-side">
+        <i data-icon="menu"></i> Menu
+      </button>
+    </header>
+
+    <div class="console-side" id="console-side">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <nav class="console-nav" aria-label="Admin">
+        <ul class="nav-list">
+          <li><a href="a2-dashboard.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h6v7H4V4M14 4h6v4h-6V4M14 12h6v8h-6v-8M4 15h6v5H4v-5"/></svg>
+            Dashboard</a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-trips">Trips and companions</p>
+        <ul class="nav-list" aria-labelledby="nav-trips">
+          <li><a href="a3-trips.html"><i data-icon="car"></i> Trips
+            <span class="nav-badge nav-badge-sos" id="nav-sos" hidden><i data-icon="alert"></i> SOS<span class="visually-hidden"> open</span></span></a></li>
+          <li><a href="a5-companion-review.html"><i data-icon="shield"></i> Companion review
+            <span class="nav-badge" id="nav-review" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-money">Money</p>
+        <ul class="nav-list" aria-labelledby="nav-money">
+          <li><a href="a6-payouts.html"><i data-icon="money"></i> Payouts
+            <span class="nav-badge" id="nav-payouts" hidden></span></a></li>
+          <li><a href="a7-refunds.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            Refunds <span class="nav-badge" id="nav-refunds" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-system">Website and system</p>
+        <ul class="nav-list" aria-labelledby="nav-system">
+          <li><a href="a8-website-pages.html" aria-current="page"><i data-icon="globe"></i> Website pages</a></li>
+          <li><a href="a9-audit-log.html"><i data-icon="file"></i> Audit log</a></li>
+          <li><a href="a10-settings.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4"/></svg>
+            Settings</a></li>
+        </ul>
+
+        <div class="nav-foot">
+          <p class="who"><span class="who-avatar" aria-hidden="true">NT</span><span><strong>Nadia Tan</strong> <small>Superadmin</small></span></p>
+          <ul class="nav-list">
+            <li><a href="a1-sign-in.html"><i data-icon="logout"></i> Log out</a></li>
+          </ul>
+        </div>
       </nav>
-    </aside>
+    </div>
 
-    <main>
-      <h1>Website pages</h1>
-      <p>Edit the public website's pages. Save a draft while you work: it goes on the website only when you publish it.</p>
-      <div class="note note-info"><i data-icon="info"></i><span>Prototype: the public pages never change. Saving and publishing only change this screen and add a row to the audit log.</span></div>
+    <main class="console-main" id="main" tabindex="-1">
+      <div class="console-page">
+        <div class="console-head">
+          <div>
+            <p class="eyebrow">Website and system</p>
+            <h1>Website pages</h1>
+            <p class="console-intro">Edit the public website's pages. Save a draft while you work: it goes on the website only when you publish it.</p>
+          </div>
+        </div>
+        <div class="note note-info"><i data-icon="info"></i><span>Prototype: the public pages never change. Saving and publishing only change this screen and add a row to the audit log.</span></div>
 
-      <section class="card scroll" aria-labelledby="pages-title">
-        <h2 id="pages-title">Pages</h2>
-        <table class="pages-table">
-          <thead><tr><th scope="col">Page</th><th scope="col">Status</th><th scope="col">Last published</th><th scope="col">Edit</th><th scope="col">Live page</th></tr></thead>
-          <tbody id="pages"></tbody>
-        </table>
-      </section>
+        <section class="block" aria-labelledby="drafts-title">
+          <div class="block-head">
+            <h2 id="drafts-title"><i data-icon="bell"></i> Drafts to publish <span class="count" id="drafts-count"></span></h2>
+          </div>
+          <ul class="needs-list" id="drafts"></ul>
+          <p class="needs-none" id="drafts-none" hidden><i data-icon="check"></i> No drafts waiting: every page on the website is published.</p>
+        </section>
 
-      <section class="card" id="editor" aria-labelledby="editor-title">
-        <h2 id="editor-title" tabindex="-1"></h2>
-        <p class="editor-status" aria-live="polite"><span class="chip" id="editor-status"></span> <span id="editor-when"></span></p>
-        <form id="editor-form" novalidate>
-          <div class="field">
-            <label for="heading">Heading</label>
-            <p class="hint" id="heading-hint">The page's main heading.</p>
-            <input class="input" type="text" id="heading" name="heading" aria-describedby="heading-hint">
-            <p class="error" id="heading-error" hidden></p>
+        <section class="block" aria-labelledby="pages-title">
+          <div class="block-head">
+            <h2 id="pages-title"><i data-icon="globe"></i> Pages</h2>
           </div>
-          <div class="field">
-            <label for="intro">Intro</label>
-            <p class="hint" id="intro-hint">The first lines under the heading. Keep them short and plain.</p>
-            <textarea class="textarea" id="intro" name="intro" rows="3" aria-describedby="intro-hint"></textarea>
-            <p class="error" id="intro-error" hidden></p>
+          <div class="table-box" tabindex="0" role="region" aria-labelledby="pages-title">
+            <table class="pages-table">
+              <thead><tr><th scope="col">Page</th><th scope="col">Status</th><th scope="col">Last published</th><th scope="col">Edit</th><th scope="col">Live page</th></tr></thead>
+              <tbody id="pages"></tbody>
+            </table>
           </div>
-          <p class="small muted">Prices on the website come from Settings, not from this text.</p>
-          <div class="editor-actions">
-            <button class="btn btn-secondary" type="submit" data-intent="draft"><i data-icon="edit"></i> Save draft</button>
-            <button class="btn" type="submit" data-intent="publish"><i data-icon="globe"></i> Publish</button>
-            <a class="tap-link" id="view-live" href="../public/p1-home.html">View the live page</a>
-          </div>
-        </form>
-      </section>
+        </section>
+
+        <section class="panel" id="editor" aria-labelledby="editor-title">
+          <div class="panel-head"><h2 id="editor-title" tabindex="-1"></h2></div>
+          <p class="editor-status" aria-live="polite"><span class="chip" id="editor-status"></span> <span id="editor-when"></span></p>
+          <form id="editor-form" novalidate>
+            <div class="field">
+              <label for="heading">Heading</label>
+              <p class="hint" id="heading-hint">The page's main heading.</p>
+              <input class="input" type="text" id="heading" name="heading" aria-describedby="heading-hint">
+              <p class="error" id="heading-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="intro">Intro</label>
+              <p class="hint" id="intro-hint">The first lines under the heading. Keep them short and plain.</p>
+              <textarea class="textarea" id="intro" name="intro" rows="3" aria-describedby="intro-hint"></textarea>
+              <p class="error" id="intro-error" hidden></p>
+            </div>
+            <p class="muted">Prices on the website come from Settings, not from this text.</p>
+            <div class="editor-actions">
+              <button class="btn btn-secondary" type="submit" data-intent="draft"><i data-icon="edit"></i> Save draft</button>
+              <button class="btn" type="submit" data-intent="publish"><i data-icon="globe"></i> Publish</button>
+              <a class="tap-link" id="view-live" href="../public/p1-home.html">View the live page</a>
+            </div>
+          </form>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -86,9 +153,10 @@
   </dialog>
 
   <script src="../assets/proto.js"></script>
+  <script src="../assets/admin.js"></script>
   <script>
-    /* Website pages: the public pages (P1 to P6), each with its heading and intro, and an editor with a draft and
-       publishing. ?page= picks the page to edit. Prototype: drafts and publishing stay in this browser and add audit
+    /* Website pages: the drafts not published yet, the public pages (P1 to P6), each with its heading and intro, and an
+       editor with a draft and publishing. ?page= picks the page to edit. Prototype: drafts and publishing stay in this browser and add audit
        rows; the public pages never change. */
     (function () {
       'use strict';
@@ -136,13 +204,39 @@
           var p = page(key);
           var status = p.draft ? '<span class="chip chip-warning"><i data-icon="edit"></i> Draft, not published</span>' :
             '<span class="chip chip-success"><i data-icon="check"></i> Published</span>';
-          rows += '<tr><td><strong>' + title(p) + '</strong></td><td>' + status + '</td>' +
+          rows += '<tr data-tone="' + (p.draft ? 'attn' : 'done') + '"' + (key === picked ? ' class="is-picked"' : '') + '>' +
+            '<td><strong>' + title(p) + '</strong></td><td>' + status + '</td>' +
             '<td>' + p.published + '<span class="sub muted">by ' + p.by + '</span></td>' +
             '<td><a class="tap-link" href="a8-website-pages.html?page=' + key + '#editor"' + (key === picked ? ' aria-current="true"' : '') + '>Edit<span class="visually-hidden"> ' + title(p) + '</span></a></td>' +
             '<td><a class="tap-link" href="' + p.file + '">View<span class="visually-hidden"> the live ' + title(p) + ' page</span></a></td></tr>';
         });
         byId('pages').innerHTML = rows;
         Proto.drawIcons(byId('pages'));
+        renderDrafts();
+      }
+
+      /* What needs the admin: each page with a draft that isn't on the website yet. */
+      function renderDrafts() {
+        var list = byId('drafts');
+        list.textContent = '';
+        var count = 0;
+        Object.keys(PAGES).forEach(function (key) {
+          var p = page(key);
+          if (!p.draft) { return; }
+          count += 1;
+          var li = document.createElement('li');
+          li.className = 'need';
+          li.innerHTML = '<span class="need-icon" aria-hidden="true"><i data-icon="edit"></i></span>' +
+            '<div class="need-body"><p class="need-tag">Draft, not published</p><h3></h3><p class="need-detail"></p></div>' +
+            '<a class="btn" href="a8-website-pages.html?page=' + key + '#editor">Open the draft<span class="visually-hidden"> of ' + title(p) + '</span></a>';
+          li.querySelector('h3').textContent = title(p) + ': the draft isn\'t on the website yet.';
+          li.querySelector('.need-detail').textContent = 'The website still shows the version published ' + p.published + '.';
+          list.appendChild(li);
+        });
+        Proto.drawIcons(list);
+        byId('drafts-none').hidden = count > 0;
+        byId('drafts-count').textContent = count;
+        byId('drafts-count').classList.toggle('is-zero', !count);
       }
 
       function renderEditor(fill) {

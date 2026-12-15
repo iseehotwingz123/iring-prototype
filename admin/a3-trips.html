@@ -7,212 +7,335 @@
   <title>Trips · Iring admin</title>
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/admin.css">
   <style>
-    .board { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; }
-    .column { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
-    .column > h2 { font-size: var(--text-body); margin: var(--space-1) var(--space-1) var(--space-3); }
-    .column-list { display: grid; gap: var(--space-3); }
-    .column-list:empty { display: none; }
-    .column .trip { margin: 0; }
-    .trip-status { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
-    .trip h3 { margin: 0 0 var(--space-2); }
-    .trip .icon-list { gap: var(--space-1); margin-bottom: var(--space-3); }
-    .people { margin: 0 0 var(--space-3); }
+    /* TRIPS (A3): what needs you (the SOS, the trips without a companion and the late check-in), then every trip in
+       a lane by status. A card's left edge and its pill say where the trip is, in the dashboard's colours. */
+    .lanes { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); align-items: start; }
+    .lane {
+      --l: var(--color-primary); --l-ink: var(--color-primary-hover); --l-soft: var(--color-primary-soft);
+      padding: var(--space-3); border: 1px solid var(--color-border); border-top: 5px solid var(--l);
+      border-radius: var(--radius-lg); background: var(--head-bg);
+    }
+    .lane-attn { --l: var(--attn); --l-ink: var(--attn-ink); --l-soft: var(--attn-soft); }
+    .lane-live { --l: var(--live); --l-ink: var(--live-ink); --l-soft: var(--live-soft); }
+    .lane-done { --l: var(--done); --l-ink: var(--done); --l-soft: var(--done-soft); }
+    .lane-off { --l: var(--color-border-input); --l-ink: var(--color-text-muted); --l-soft: var(--off-soft); }
+    .lane > h3 { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) var(--space-1) var(--space-3); font-size: 1.125rem; }
+    .lane > h3 .count { margin-left: auto; background: var(--l-soft); color: var(--l-ink); }
+    .lane > p { margin: 0 var(--space-1) var(--space-3); }
+    .lane-list { display: grid; gap: var(--space-3); }
+    .lane-list:empty { display: none; }
+    .lane-none { color: var(--color-text-muted); }
+    #cancelled { margin-top: var(--space-4); }
+    #cancelled .lane-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+
+    /* A trip: its pill, the senior, when and where, the companion and backup, and what to do next */
+    .trip-card {
+      padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+      background-color: #fff; background-image: linear-gradient(90deg, var(--row, transparent) 6px, transparent 6px); box-shadow: var(--shadow-card);
+    }
+    .trip-card[data-tone="sos"] { background-color: var(--sos-row); }
+    .trip-card:target { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+    .trip-status { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2); }
+    .trip-card h4 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
+    .trip-card .icon-list { gap: var(--space-1); margin-bottom: var(--space-3); }
+    .trip-card .icon-list .icon { color: var(--color-text-muted); }
+    .people { margin: 0 0 var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--color-border); }
     .people > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
     .people dt { color: var(--color-text-muted); }
     .people dd { margin: 0; font-weight: 600; }
-    #cancelled { margin-top: var(--space-5); }
-    #cancelled .column-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+    .trip-card .stack { margin: 0; }
     .option-note { display: block; color: var(--color-text-muted); }
   </style>
 </head>
-<body class="admin">
-  <div class="shell">
-    <aside class="side">
-      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
-      <nav aria-label="Admin">
-        <a href="a2-dashboard.html">Dashboard</a>
-        <a href="a3-trips.html" aria-current="page">Trips</a>
-        <a href="a5-companion-review.html">Companion review</a>
-        <a href="a6-payouts.html">Payouts</a>
-        <a href="a7-refunds.html">Refunds</a>
-        <a href="a8-website-pages.html">Website pages</a>
-        <a href="a9-audit-log.html">Audit log</a>
-        <a href="a10-settings.html">Settings</a>
-        <a href="a1-sign-in.html">Log out</a>
+<body class="console">
+  <a class="skip-link" href="#main">Skip to the trips</a>
+  <div class="console-shell" id="shell">
+
+    <header class="console-top">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="console-side">
+        <i data-icon="menu"></i> Menu
+      </button>
+    </header>
+
+    <div class="console-side" id="console-side">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <nav class="console-nav" aria-label="Admin">
+        <ul class="nav-list">
+          <li><a href="a2-dashboard.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h6v7H4V4M14 4h6v4h-6V4M14 12h6v8h-6v-8M4 15h6v5H4v-5"/></svg>
+            Dashboard</a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-trips">Trips and companions</p>
+        <ul class="nav-list" aria-labelledby="nav-trips">
+          <li><a href="a3-trips.html" aria-current="page"><i data-icon="car"></i> Trips
+            <span class="nav-badge nav-badge-sos" id="nav-sos" hidden><i data-icon="alert"></i> SOS<span class="visually-hidden"> open</span></span></a></li>
+          <li><a href="a5-companion-review.html"><i data-icon="shield"></i> Companion review
+            <span class="nav-badge" id="nav-review" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-money">Money</p>
+        <ul class="nav-list" aria-labelledby="nav-money">
+          <li><a href="a6-payouts.html"><i data-icon="money"></i> Payouts
+            <span class="nav-badge" id="nav-payouts" hidden></span></a></li>
+          <li><a href="a7-refunds.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            Refunds <span class="nav-badge" id="nav-refunds" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-system">Website and system</p>
+        <ul class="nav-list" aria-labelledby="nav-system">
+          <li><a href="a8-website-pages.html"><i data-icon="globe"></i> Website pages</a></li>
+          <li><a href="a9-audit-log.html"><i data-icon="file"></i> Audit log</a></li>
+          <li><a href="a10-settings.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4"/></svg>
+            Settings</a></li>
+        </ul>
+
+        <div class="nav-foot">
+          <p class="who"><span class="who-avatar" aria-hidden="true">NT</span><span><strong>Nadia Tan</strong> <small>Superadmin</small></span></p>
+          <ul class="nav-list">
+            <li><a href="a1-sign-in.html"><i data-icon="logout"></i> Log out</a></li>
+          </ul>
+        </div>
       </nav>
-    </aside>
+    </div>
 
-    <main>
-      <div class="page-top">
-        <h1>Trips</h1>
-        <p class="muted">Today is Tue 13 Apr 2027.</p>
+    <main class="console-main" id="main" tabindex="-1">
+      <div class="console-page">
+        <div class="console-head">
+          <div>
+            <p class="eyebrow">Trips and companions</p>
+            <h1>Trips</h1>
+            <p class="console-intro">Today is Tue 13 Apr 2027. Today's trips and the next ones booked, by status. Open a trip to see its timeline, report and payment.</p>
+          </div>
+          <p class="live-note"><span class="live-dot" aria-hidden="true"></span> Live: updates by itself</p>
+        </div>
+
+        <section class="block" aria-labelledby="needs-title">
+          <div class="block-head">
+            <h2 id="needs-title"><i data-icon="bell"></i> Needs you now <span class="count" id="needs-count"></span></h2>
+          </div>
+          <ul class="needs-list">
+            <li class="need is-sos" id="need-sos" hidden>
+              <span class="need-icon" aria-hidden="true"><i data-icon="alert"></i></span>
+              <div class="need-body">
+                <p class="need-tag">SOS · sent 10:12&nbsp;am</p>
+                <h3>Aisyah Rahman sent an SOS.</h3>
+                <p class="need-detail"><span class="nowrap">Mrs Lee Siew Hoon's trip ·</span> <span class="nowrap">Seri Bayu Specialist Centre</span></p>
+              </div>
+              <a class="btn" href="a4-trip-detail.html?trip=apr13">Open trip<span class="visually-hidden"> of Mrs Lee Siew Hoon</span></a>
+            </li>
+            <li class="need" id="need-ismail">
+              <span class="need-icon" aria-hidden="true"><i data-icon="user"></i></span>
+              <div class="need-body">
+                <p class="need-tag">Unassigned</p>
+                <h3>Mr Ismail Yusof, today 2:00&nbsp;pm, has no companion.</h3>
+                <p class="need-detail">Seri Bayu Specialist Centre · <span class="nowrap">4 hours</span></p>
+              </div>
+              <button class="btn" type="button" data-assign="companion" data-trip="ismail">Assign companion<span class="visually-hidden"> for Mr Ismail Yusof</span></button>
+            </li>
+            <li class="need" id="need-tan">
+              <span class="need-icon" aria-hidden="true"><i data-icon="user"></i></span>
+              <div class="need-body">
+                <p class="need-tag">Unassigned</p>
+                <h3>Mr Tan Boon Huat, Wed 14 Apr 10:00&nbsp;am, has no companion.</h3>
+                <p class="need-detail">Bukit Cahaya Hospital · <span class="nowrap">3 hours</span></p>
+              </div>
+              <button class="btn" type="button" data-assign="companion" data-trip="tan">Assign companion<span class="visually-hidden"> for Mr Tan Boon Huat</span></button>
+            </li>
+            <li class="need" id="need-gopal">
+              <span class="need-icon" aria-hidden="true"><i data-icon="clock"></i></span>
+              <div class="need-body">
+                <p class="need-tag">Late check-in</p>
+                <h3>Farid Hassan has not checked in for 9:30&nbsp;am.</h3>
+                <p class="need-detail"><span class="nowrap">Mr Gopal Nair's trip ·</span> <span class="nowrap">Teluk Permai Medical Centre</span></p>
+              </div>
+              <a class="btn" href="a4-trip-detail.html?trip=gopal">Open trip<span class="visually-hidden"> of Mr Gopal Nair</span></a>
+            </li>
+          </ul>
+          <p class="needs-none" id="needs-none" hidden><i data-icon="check"></i> Nothing needs you right now.</p>
+        </section>
+
+        <section class="block" aria-labelledby="board-title">
+          <div class="block-head">
+            <h2 id="board-title"><i data-icon="calendar"></i> All trips, by status</h2>
+          </div>
+
+          <div class="lanes">
+            <section class="lane lane-attn" aria-labelledby="unassigned-title">
+              <h3 id="unassigned-title">Unassigned <span class="count" id="unassigned-count"></span></h3>
+              <div class="lane-list" id="unassigned-list">
+                <article class="trip-card" id="trip-ismail" data-tone="attn" aria-labelledby="ismail-name">
+                  <p class="trip-status"><span class="chip chip-warning" id="ismail-status">Unassigned</span></p>
+                  <h4 id="ismail-name"><a class="tap-link" href="a4-trip-detail.html?trip=ismail">Mr Ismail Yusof</a></h4>
+                  <ul class="icon-list">
+                    <li><i data-icon="clock"></i><span><span class="nowrap">Today, 2:00 pm</span> · <span class="nowrap">4 hours</span></span></li>
+                    <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
+                  </ul>
+                  <dl class="people">
+                    <div><dt>Companion:</dt><dd id="ismail-companion">None yet</dd></div>
+                    <div><dt>Backup:</dt><dd id="ismail-backup">None yet</dd></div>
+                  </dl>
+                  <div class="stack">
+                    <button class="btn btn-block" type="button" data-assign="companion" data-trip="ismail">Assign companion<span class="visually-hidden"> for Mr Ismail Yusof</span></button>
+                    <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="ismail" hidden><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mr Ismail Yusof</span></button>
+                  </div>
+                </article>
+                <article class="trip-card" id="trip-tan" data-tone="attn" aria-labelledby="tan-name">
+                  <p class="trip-status"><span class="chip chip-warning" id="tan-status">Unassigned</span></p>
+                  <h4 id="tan-name"><a class="tap-link" href="a4-trip-detail.html?trip=tan">Mr Tan Boon Huat</a></h4>
+                  <ul class="icon-list">
+                    <li><i data-icon="clock"></i><span><span class="nowrap">Wed 14 Apr, 10:00 am</span> · <span class="nowrap">3 hours</span></span></li>
+                    <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
+                  </ul>
+                  <dl class="people">
+                    <div><dt>Companion:</dt><dd id="tan-companion">None yet</dd></div>
+                    <div><dt>Backup:</dt><dd id="tan-backup">None yet</dd></div>
+                  </dl>
+                  <div class="stack">
+                    <button class="btn btn-block" type="button" data-assign="companion" data-trip="tan">Assign companion<span class="visually-hidden"> for Mr Tan Boon Huat</span></button>
+                    <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="tan" hidden><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mr Tan Boon Huat</span></button>
+                  </div>
+                </article>
+              </div>
+              <p class="lane-none" id="unassigned-none" hidden>No trips.</p>
+            </section>
+
+            <section class="lane" aria-labelledby="assigned-title">
+              <h3 id="assigned-title">Companion assigned <span class="count" id="assigned-count"></span></h3>
+              <div class="lane-list" id="assigned-list">
+                <article class="trip-card" id="trip-gopal" data-tone="attn" aria-labelledby="gopal-name">
+                  <p class="trip-status"><span class="chip chip-warning" id="gopal-status"><i data-icon="alert"></i> Late check-in</span></p>
+                  <h4 id="gopal-name"><a class="tap-link" href="a4-trip-detail.html?trip=gopal">Mr Gopal Nair</a></h4>
+                  <ul class="icon-list">
+                    <li><i data-icon="clock"></i><span><span class="nowrap">Today, 9:30 am</span> · <span class="nowrap">3 hours</span></span></li>
+                    <li><i data-icon="hospital"></i><span>Teluk Permai Medical Centre</span></li>
+                  </ul>
+                  <dl class="people">
+                    <div><dt>Companion:</dt><dd id="gopal-companion">Farid Hassan</dd></div>
+                    <div><dt>Backup:</dt><dd id="gopal-backup">None yet</dd></div>
+                  </dl>
+                  <div class="stack">
+                    <button class="btn btn-block" type="button" data-assign="companion" data-trip="gopal" hidden>Assign companion<span class="visually-hidden"> for Mr Gopal Nair</span></button>
+                    <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="gopal"><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mr Gopal Nair</span></button>
+                  </div>
+                </article>
+                <article class="trip-card" id="trip-devi" data-tone="base" aria-labelledby="devi-name">
+                  <p class="trip-status"><span class="chip" id="devi-status">Companion assigned</span></p>
+                  <h4 id="devi-name"><a class="tap-link" href="a4-trip-detail.html?trip=devi">Mrs Devi Raman</a></h4>
+                  <ul class="icon-list">
+                    <li><i data-icon="clock"></i><span><span class="nowrap">Today, 3:30 pm</span> · <span class="nowrap">2 hours</span></span></li>
+                    <li><i data-icon="hospital"></i><span>Teluk Permai Medical Centre</span></li>
+                  </ul>
+                  <dl class="people">
+                    <div><dt>Companion:</dt><dd id="devi-companion">Nurul Aina</dd></div>
+                    <div><dt>Backup:</dt><dd id="devi-backup">Aisyah Rahman</dd></div>
+                  </dl>
+                  <div class="stack">
+                    <button class="btn btn-block" type="button" data-assign="companion" data-trip="devi" hidden>Assign companion<span class="visually-hidden"> for Mrs Devi Raman</span></button>
+                    <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="devi"><span class="assign-label">Change backup</span><span class="visually-hidden"> for Mrs Devi Raman</span></button>
+                  </div>
+                </article>
+                <article class="trip-card" id="trip-siti" data-tone="base" aria-labelledby="siti-name">
+                  <p class="trip-status"><span class="chip" id="siti-status">Companion assigned</span></p>
+                  <h4 id="siti-name"><a class="tap-link" href="a4-trip-detail.html?trip=siti">Mdm Siti Aminah</a></h4>
+                  <ul class="icon-list">
+                    <li><i data-icon="clock"></i><span><span class="nowrap">Thu 15 Apr, 8:30 am</span> · <span class="nowrap">2 hours</span></span></li>
+                    <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
+                  </ul>
+                  <dl class="people">
+                    <div><dt>Companion:</dt><dd id="siti-companion">Wong Jia Hui</dd></div>
+                    <div><dt>Backup:</dt><dd id="siti-backup">None yet</dd></div>
+                  </dl>
+                  <div class="stack">
+                    <button class="btn btn-block" type="button" data-assign="companion" data-trip="siti" hidden>Assign companion<span class="visually-hidden"> for Mdm Siti Aminah</span></button>
+                    <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="siti"><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mdm Siti Aminah</span></button>
+                  </div>
+                </article>
+                <article class="trip-card" id="trip-apr27" data-tone="base" aria-labelledby="apr27-name">
+                  <p class="trip-status"><span class="chip" id="apr27-status">Companion assigned</span></p>
+                  <h4 id="apr27-name"><a class="tap-link" href="a4-trip-detail.html?trip=apr27">Mrs Lee Siew Hoon</a></h4>
+                  <ul class="icon-list">
+                    <li><i data-icon="clock"></i><span><span class="nowrap">Tue 27 Apr, 1:30 pm</span> · <span class="nowrap">3 hours</span></span></li>
+                    <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
+                  </ul>
+                  <dl class="people">
+                    <div><dt>Companion:</dt><dd id="apr27-companion">Aisyah Rahman</dd></div>
+                    <div><dt>Backup:</dt><dd id="apr27-backup">None yet</dd></div>
+                  </dl>
+                  <div class="stack">
+                    <button class="btn btn-block" type="button" data-assign="companion" data-trip="apr27" hidden>Assign companion<span class="visually-hidden"> for Mrs Lee Siew Hoon on 27 Apr</span></button>
+                    <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="apr27"><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mrs Lee Siew Hoon on 27 Apr</span></button>
+                  </div>
+                </article>
+              </div>
+              <p class="lane-none" id="assigned-none" hidden>No trips.</p>
+            </section>
+
+            <section class="lane lane-live" aria-labelledby="progress-title">
+              <h3 id="progress-title">In progress <span class="count" id="progress-count"></span></h3>
+              <div class="lane-list" id="progress-list">
+                <article class="trip-card" id="trip-apr13" data-tone="live" aria-labelledby="apr13-name">
+                  <p class="trip-status"><span class="chip chip-live" id="apr13-status">Picked up</span><span class="chip chip-sos" id="apr13-sos" hidden><i data-icon="alert"></i> SOS</span></p>
+                  <h4 id="apr13-name"><a class="tap-link" href="a4-trip-detail.html?trip=apr13">Mrs Lee Siew Hoon</a></h4>
+                  <ul class="icon-list">
+                    <li><i data-icon="clock"></i><span><span class="nowrap">Today, 9:00 am</span> · <span class="nowrap">4 hours</span></span></li>
+                    <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
+                  </ul>
+                  <dl class="people">
+                    <div><dt>Companion:</dt><dd id="apr13-companion">Aisyah Rahman</dd></div>
+                    <div><dt>Backup:</dt><dd id="apr13-backup">None yet</dd></div>
+                  </dl>
+                  <div class="stack">
+                    <button class="btn btn-block" type="button" data-assign="companion" data-trip="apr13" hidden>Assign companion<span class="visually-hidden"> for Mrs Lee Siew Hoon today</span></button>
+                    <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="apr13" hidden><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mrs Lee Siew Hoon today</span></button>
+                  </div>
+                </article>
+              </div>
+              <p class="lane-none" id="progress-none" hidden>No trips.</p>
+            </section>
+
+            <section class="lane lane-done" aria-labelledby="home-title">
+              <h3 id="home-title">Home <span class="count" id="home-count"></span></h3>
+              <div class="lane-list" id="home-list">
+                <article class="trip-card" id="trip-khoo" data-tone="done" aria-labelledby="khoo-name">
+                  <p class="trip-status"><span class="chip chip-success" id="khoo-status"><i data-icon="check"></i> Home, report sent</span></p>
+                  <h4 id="khoo-name"><a class="tap-link" href="a4-trip-detail.html?trip=khoo">Mdm Khoo Bee Lin</a></h4>
+                  <ul class="icon-list">
+                    <li><i data-icon="clock"></i><span><span class="nowrap">Today, 8:00 am</span> · <span class="nowrap">2 hours</span></span></li>
+                    <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
+                  </ul>
+                  <dl class="people">
+                    <div><dt>Companion:</dt><dd id="khoo-companion">Wong Jia Hui</dd></div>
+                    <div><dt>Backup:</dt><dd id="khoo-backup">Nurul Aina</dd></div>
+                  </dl>
+                  <div class="stack">
+                    <button class="btn btn-block" type="button" data-assign="companion" data-trip="khoo" hidden>Assign companion<span class="visually-hidden"> for Mdm Khoo Bee Lin</span></button>
+                    <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="khoo" hidden><span class="assign-label">Change backup</span><span class="visually-hidden"> for Mdm Khoo Bee Lin</span></button>
+                  </div>
+                </article>
+              </div>
+              <p class="lane-none" id="home-none" hidden>No trips.</p>
+            </section>
+          </div>
+
+          <section class="lane lane-off" id="cancelled" aria-labelledby="cancelled-title" hidden>
+            <h3 id="cancelled-title">Cancelled <span class="count" id="cancelled-count"></span></h3>
+            <p>Cancelled by the family. <a class="tap-link" href="a7-refunds.html">See the refunds<i data-icon="chevron"></i></a></p>
+            <div class="lane-list" id="cancelled-list"></div>
+          </section>
+        </section>
       </div>
-      <p>Today's trips and the next ones booked, by status. Open a trip to see its timeline, report and payment.</p>
-
-      <div class="board">
-        <section class="column" aria-labelledby="unassigned-title">
-          <h2 id="unassigned-title">Unassigned <span id="unassigned-count"></span></h2>
-          <div class="column-list" id="unassigned-list">
-            <article class="card trip" id="trip-ismail" aria-labelledby="ismail-name">
-              <p class="trip-status"><span class="chip chip-warning" id="ismail-status">Unassigned</span></p>
-              <h3 id="ismail-name"><a class="tap-link" href="a4-trip-detail.html?trip=ismail">Mr Ismail Yusof</a></h3>
-              <ul class="icon-list">
-                <li><i data-icon="clock"></i><span>Today, 2:00 pm · 4 hours</span></li>
-                <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
-              </ul>
-              <dl class="people">
-                <div><dt>Companion:</dt><dd id="ismail-companion">None yet</dd></div>
-                <div><dt>Backup:</dt><dd id="ismail-backup">None yet</dd></div>
-              </dl>
-              <div class="stack">
-                <button class="btn btn-block" type="button" data-assign="companion" data-trip="ismail">Assign companion<span class="visually-hidden"> for Mr Ismail Yusof</span></button>
-                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="ismail" hidden><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mr Ismail Yusof</span></button>
-              </div>
-            </article>
-            <article class="card trip" id="trip-tan" aria-labelledby="tan-name">
-              <p class="trip-status"><span class="chip chip-warning" id="tan-status">Unassigned</span></p>
-              <h3 id="tan-name"><a class="tap-link" href="a4-trip-detail.html?trip=tan">Mr Tan Boon Huat</a></h3>
-              <ul class="icon-list">
-                <li><i data-icon="clock"></i><span>Wed 14 Apr, 10:00 am · 3 hours</span></li>
-                <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
-              </ul>
-              <dl class="people">
-                <div><dt>Companion:</dt><dd id="tan-companion">None yet</dd></div>
-                <div><dt>Backup:</dt><dd id="tan-backup">None yet</dd></div>
-              </dl>
-              <div class="stack">
-                <button class="btn btn-block" type="button" data-assign="companion" data-trip="tan">Assign companion<span class="visually-hidden"> for Mr Tan Boon Huat</span></button>
-                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="tan" hidden><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mr Tan Boon Huat</span></button>
-              </div>
-            </article>
-          </div>
-          <p class="muted" id="unassigned-none" hidden>No trips.</p>
-        </section>
-
-        <section class="column" aria-labelledby="assigned-title">
-          <h2 id="assigned-title">Companion assigned <span id="assigned-count"></span></h2>
-          <div class="column-list" id="assigned-list">
-            <article class="card trip" id="trip-gopal" aria-labelledby="gopal-name">
-              <p class="trip-status"><span class="chip chip-warning" id="gopal-status"><i data-icon="alert"></i> Late check-in</span></p>
-              <h3 id="gopal-name"><a class="tap-link" href="a4-trip-detail.html?trip=gopal">Mr Gopal Nair</a></h3>
-              <ul class="icon-list">
-                <li><i data-icon="clock"></i><span>Today, 9:30 am · 3 hours</span></li>
-                <li><i data-icon="hospital"></i><span>Teluk Permai Medical Centre</span></li>
-              </ul>
-              <dl class="people">
-                <div><dt>Companion:</dt><dd id="gopal-companion">Farid Hassan</dd></div>
-                <div><dt>Backup:</dt><dd id="gopal-backup">None yet</dd></div>
-              </dl>
-              <div class="stack">
-                <button class="btn btn-block" type="button" data-assign="companion" data-trip="gopal" hidden>Assign companion<span class="visually-hidden"> for Mr Gopal Nair</span></button>
-                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="gopal"><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mr Gopal Nair</span></button>
-              </div>
-            </article>
-            <article class="card trip" id="trip-devi" aria-labelledby="devi-name">
-              <p class="trip-status"><span class="chip" id="devi-status">Companion assigned</span></p>
-              <h3 id="devi-name"><a class="tap-link" href="a4-trip-detail.html?trip=devi">Mrs Devi Raman</a></h3>
-              <ul class="icon-list">
-                <li><i data-icon="clock"></i><span>Today, 3:30 pm · 2 hours</span></li>
-                <li><i data-icon="hospital"></i><span>Teluk Permai Medical Centre</span></li>
-              </ul>
-              <dl class="people">
-                <div><dt>Companion:</dt><dd id="devi-companion">Nurul Aina</dd></div>
-                <div><dt>Backup:</dt><dd id="devi-backup">Aisyah Rahman</dd></div>
-              </dl>
-              <div class="stack">
-                <button class="btn btn-block" type="button" data-assign="companion" data-trip="devi" hidden>Assign companion<span class="visually-hidden"> for Mrs Devi Raman</span></button>
-                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="devi"><span class="assign-label">Change backup</span><span class="visually-hidden"> for Mrs Devi Raman</span></button>
-              </div>
-            </article>
-            <article class="card trip" id="trip-siti" aria-labelledby="siti-name">
-              <p class="trip-status"><span class="chip" id="siti-status">Companion assigned</span></p>
-              <h3 id="siti-name"><a class="tap-link" href="a4-trip-detail.html?trip=siti">Mdm Siti Aminah</a></h3>
-              <ul class="icon-list">
-                <li><i data-icon="clock"></i><span>Thu 15 Apr, 8:30 am · 2 hours</span></li>
-                <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
-              </ul>
-              <dl class="people">
-                <div><dt>Companion:</dt><dd id="siti-companion">Wong Jia Hui</dd></div>
-                <div><dt>Backup:</dt><dd id="siti-backup">None yet</dd></div>
-              </dl>
-              <div class="stack">
-                <button class="btn btn-block" type="button" data-assign="companion" data-trip="siti" hidden>Assign companion<span class="visually-hidden"> for Mdm Siti Aminah</span></button>
-                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="siti"><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mdm Siti Aminah</span></button>
-              </div>
-            </article>
-            <article class="card trip" id="trip-apr27" aria-labelledby="apr27-name">
-              <p class="trip-status"><span class="chip" id="apr27-status">Companion assigned</span></p>
-              <h3 id="apr27-name"><a class="tap-link" href="a4-trip-detail.html?trip=apr27">Mrs Lee Siew Hoon</a></h3>
-              <ul class="icon-list">
-                <li><i data-icon="clock"></i><span>Tue 27 Apr, 1:30 pm · 3 hours</span></li>
-                <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
-              </ul>
-              <dl class="people">
-                <div><dt>Companion:</dt><dd id="apr27-companion">Aisyah Rahman</dd></div>
-                <div><dt>Backup:</dt><dd id="apr27-backup">None yet</dd></div>
-              </dl>
-              <div class="stack">
-                <button class="btn btn-block" type="button" data-assign="companion" data-trip="apr27" hidden>Assign companion<span class="visually-hidden"> for Mrs Lee Siew Hoon on 27 Apr</span></button>
-                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="apr27"><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mrs Lee Siew Hoon on 27 Apr</span></button>
-              </div>
-            </article>
-          </div>
-          <p class="muted" id="assigned-none" hidden>No trips.</p>
-        </section>
-
-        <section class="column" aria-labelledby="progress-title">
-          <h2 id="progress-title">In progress <span id="progress-count"></span></h2>
-          <div class="column-list" id="progress-list">
-            <article class="card trip" id="trip-apr13" aria-labelledby="apr13-name">
-              <p class="trip-status"><span class="chip" id="apr13-status">Picked up</span><span class="chip chip-danger" id="apr13-sos" hidden><i data-icon="alert"></i> SOS</span></p>
-              <h3 id="apr13-name"><a class="tap-link" href="a4-trip-detail.html?trip=apr13">Mrs Lee Siew Hoon</a></h3>
-              <ul class="icon-list">
-                <li><i data-icon="clock"></i><span>Today, 9:00 am · 4 hours</span></li>
-                <li><i data-icon="hospital"></i><span>Seri Bayu Specialist Centre</span></li>
-              </ul>
-              <dl class="people">
-                <div><dt>Companion:</dt><dd id="apr13-companion">Aisyah Rahman</dd></div>
-                <div><dt>Backup:</dt><dd id="apr13-backup">None yet</dd></div>
-              </dl>
-              <div class="stack">
-                <button class="btn btn-block" type="button" data-assign="companion" data-trip="apr13" hidden>Assign companion<span class="visually-hidden"> for Mrs Lee Siew Hoon today</span></button>
-                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="apr13" hidden><span class="assign-label">Assign backup</span><span class="visually-hidden"> for Mrs Lee Siew Hoon today</span></button>
-              </div>
-            </article>
-          </div>
-          <p class="muted" id="progress-none" hidden>No trips.</p>
-        </section>
-
-        <section class="column" aria-labelledby="home-title">
-          <h2 id="home-title">Home <span id="home-count"></span></h2>
-          <div class="column-list" id="home-list">
-            <article class="card trip" id="trip-khoo" aria-labelledby="khoo-name">
-              <p class="trip-status"><span class="chip chip-success" id="khoo-status"><i data-icon="check"></i> Home, report sent</span></p>
-              <h3 id="khoo-name"><a class="tap-link" href="a4-trip-detail.html?trip=khoo">Mdm Khoo Bee Lin</a></h3>
-              <ul class="icon-list">
-                <li><i data-icon="clock"></i><span>Today, 8:00 am · 2 hours</span></li>
-                <li><i data-icon="hospital"></i><span>Bukit Cahaya Hospital</span></li>
-              </ul>
-              <dl class="people">
-                <div><dt>Companion:</dt><dd id="khoo-companion">Wong Jia Hui</dd></div>
-                <div><dt>Backup:</dt><dd id="khoo-backup">Nurul Aina</dd></div>
-              </dl>
-              <div class="stack">
-                <button class="btn btn-block" type="button" data-assign="companion" data-trip="khoo" hidden>Assign companion<span class="visually-hidden"> for Mdm Khoo Bee Lin</span></button>
-                <button class="btn btn-block btn-secondary" type="button" data-assign="backup" data-trip="khoo" hidden><span class="assign-label">Change backup</span><span class="visually-hidden"> for Mdm Khoo Bee Lin</span></button>
-              </div>
-            </article>
-          </div>
-          <p class="muted" id="home-none" hidden>No trips.</p>
-        </section>
-      </div>
-
-      <section class="column" id="cancelled" aria-labelledby="cancelled-title" hidden>
-        <h2 id="cancelled-title">Cancelled <span id="cancelled-count"></span></h2>
-        <p>Cancelled by the family. <a class="tap-link" href="a7-refunds.html">See the refunds<i data-icon="chevron"></i></a></p>
-        <div class="column-list" id="cancelled-list"></div>
-      </section>
     </main>
   </div>
 
@@ -234,11 +357,12 @@
   </dialog>
 
   <script src="../assets/proto.js"></script>
+  <script src="../assets/admin.js"></script>
   <script>
-    /* Trips board: today's trips and the next ones booked, grouped by status. The admin assigns a companion to a trip
-       without one, and a backup to a trip that hasn't started. Mrs Lee's trip today follows the shared demo (its step,
-       SOS, report and the family's answer); a trip the family cancels on Cancel booking moves to Cancelled.
-       Assignments stay in this browser and add a row to the audit log. */
+    /* Trips board: today's trips and the next ones booked, grouped by status, under what needs the admin now. The admin
+       assigns a companion to a trip without one, and a backup to a trip that hasn't started. Mrs Lee's trip today
+       follows the shared demo (its step, SOS, report and the family's answer); a trip the family cancels on Cancel
+       booking moves to Cancelled. Assignments stay in this browser and add a row to the audit log. */
     (function () {
       'use strict';
       function byId(id) { return document.getElementById(id); }
@@ -271,16 +395,17 @@
         return t.senior + "'s trip, " + t.date + ', ' + t.time;
       }
 
-      /* Where a trip goes on the board, and its status chip. */
+      /* Where a trip goes on the board, and its status chip, coloured as on the dashboard: blue while under way,
+         grey once cancelled. */
       function place(t) {
         var cancelled = Proto.draft().cancelled || {};
         if ((t.id === 'apr13' || t.id === 'apr27') && cancelled[t.id]) {
-          return { column: 'cancelled', chip: ['danger', 'x', 'Cancelled by the family'] };
+          return { column: 'cancelled', chip: ['off', 'x', 'Cancelled by the family'] };
         }
         if (t.base.live) {
           var live = Proto.liveTrip();
           var column = live.step === 0 ? 'assigned' : (live.step < 6 ? 'progress' : 'home');
-          return { column: column, chip: Proto.liveStatus(live), sos: live.sos };
+          return { column: column, chip: Admin.liveChip(live), sos: live.sos };
         }
         if (t.base.column === 'home') { return { column: 'home', chip: ['success', 'check', 'Home, report sent'] }; }
         if (!t.companion) { return { column: 'unassigned', chip: ['warning', '', 'Unassigned'] }; }
@@ -296,6 +421,7 @@
           var card = byId('trip-' + id);
           Proto.chip(byId(id + '-status'), where.chip[0], where.chip[1], where.chip[2]);
           if (byId(id + '-sos')) { byId(id + '-sos').hidden = !where.sos; }
+          card.setAttribute('data-tone', where.sos ? 'sos' : Admin.tone(where.chip[0]));
           byId(id + '-companion').textContent = t.companion || 'None yet';
           byId(id + '-backup').textContent = t.backup || 'None yet';
           /* A companion can be assigned to a trip without one. A backup can be set once there is a companion,
@@ -307,12 +433,25 @@
           backup.querySelector('.assign-label').textContent = t.backup ? 'Change backup' : 'Assign backup';
           byId(where.column + '-list').appendChild(card);
           counts[where.column] += 1;
+          /* Needs you now: a trip without a companion */
+          if (byId('need-' + id) && !TRIPS[id].late) { byId('need-' + id).hidden = where.column !== 'unassigned'; }
         });
         Object.keys(counts).forEach(function (column) {
-          byId(column + '-count').textContent = '(' + counts[column] + ')';
+          byId(column + '-count').innerHTML = counts[column] +
+            '<span class="visually-hidden"> ' + (counts[column] === 1 ? 'trip' : 'trips') + '</span>';
           if (byId(column + '-none')) { byId(column + '-none').hidden = counts[column] > 0; }
         });
         byId('cancelled').hidden = counts.cancelled === 0;
+
+        /* Needs you now: the SOS (as on the dashboard and the menu), the trips without a companion and the late
+           check-in. The count says "alerts", as on the dashboard. */
+        var sos = !!Proto.load().sos;
+        byId('need-sos').hidden = !sos;
+        var needs = document.querySelectorAll('.needs-list > .need:not([hidden])').length;
+        byId('needs-count').textContent = needs + ' ' + (needs === 1 ? 'alert' : 'alerts');
+        byId('needs-count').classList.toggle('count-sos', sos);
+        byId('needs-count').classList.toggle('is-zero', !needs);
+        byId('needs-none').hidden = needs > 0;
       }
 
       /* Assigning: one dialog for a companion or a backup. */
@@ -381,7 +520,7 @@
           render();
           /* After a companion is assigned, the next thing to do on the card is the backup. */
           var card = byId('trip-' + current.id);
-          var next = card.querySelector('[data-assign]:not([hidden])') || card.querySelector('h3 a');
+          var next = card.querySelector('[data-assign]:not([hidden])') || card.querySelector('h4 a');
           dialog.close(next);
           Proto.toast(current.kind === 'companion' ?
             name + ' is now the companion for ' + t.senior + "'s trip. They see it as a job offer in the companion app." :

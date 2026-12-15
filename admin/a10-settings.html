@@ -7,12 +7,14 @@
   <title>Settings · Iring admin</title>
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/admin.css">
   <style>
+    /* SETTINGS (A10): nothing here waits for the admin, so the notes come first, then a panel for each setting:
+       the prices, the split of each payment and the hospitals. */
     .settings { display: grid; gap: var(--space-5); align-items: start; margin-top: var(--space-5); }
     @media (min-width: 1200px) { .settings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .settings .card { margin: 0; }
     .pair { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
-    .example { background: var(--color-bg); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
+    .example { background: var(--head-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
     .hospital-list { margin: 0 0 var(--space-5); padding: 0; list-style: none; }
     .hospital-list li {
       display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3);
@@ -23,100 +25,151 @@
     .add-row .field { flex: 1 1 16rem; margin-bottom: 0; }
   </style>
 </head>
-<body class="admin">
-  <div class="shell">
-    <aside class="side">
-      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
-      <nav aria-label="Admin">
-        <a href="a2-dashboard.html">Dashboard</a>
-        <a href="a3-trips.html">Trips</a>
-        <a href="a5-companion-review.html">Companion review</a>
-        <a href="a6-payouts.html">Payouts</a>
-        <a href="a7-refunds.html">Refunds</a>
-        <a href="a8-website-pages.html">Website pages</a>
-        <a href="a9-audit-log.html">Audit log</a>
-        <a href="a10-settings.html" aria-current="page">Settings</a>
-        <a href="a1-sign-in.html">Log out</a>
+<body class="console">
+  <a class="skip-link" href="#main">Skip to the settings</a>
+  <div class="console-shell" id="shell">
+
+    <header class="console-top">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="console-side">
+        <i data-icon="menu"></i> Menu
+      </button>
+    </header>
+
+    <div class="console-side" id="console-side">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <nav class="console-nav" aria-label="Admin">
+        <ul class="nav-list">
+          <li><a href="a2-dashboard.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h6v7H4V4M14 4h6v4h-6V4M14 12h6v8h-6v-8M4 15h6v5H4v-5"/></svg>
+            Dashboard</a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-trips">Trips and companions</p>
+        <ul class="nav-list" aria-labelledby="nav-trips">
+          <li><a href="a3-trips.html"><i data-icon="car"></i> Trips
+            <span class="nav-badge nav-badge-sos" id="nav-sos" hidden><i data-icon="alert"></i> SOS<span class="visually-hidden"> open</span></span></a></li>
+          <li><a href="a5-companion-review.html"><i data-icon="shield"></i> Companion review
+            <span class="nav-badge" id="nav-review" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-money">Money</p>
+        <ul class="nav-list" aria-labelledby="nav-money">
+          <li><a href="a6-payouts.html"><i data-icon="money"></i> Payouts
+            <span class="nav-badge" id="nav-payouts" hidden></span></a></li>
+          <li><a href="a7-refunds.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            Refunds <span class="nav-badge" id="nav-refunds" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-system">Website and system</p>
+        <ul class="nav-list" aria-labelledby="nav-system">
+          <li><a href="a8-website-pages.html"><i data-icon="globe"></i> Website pages</a></li>
+          <li><a href="a9-audit-log.html"><i data-icon="file"></i> Audit log</a></li>
+          <li><a href="a10-settings.html" aria-current="page">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4"/></svg>
+            Settings</a></li>
+        </ul>
+
+        <div class="nav-foot">
+          <p class="who"><span class="who-avatar" aria-hidden="true">NT</span><span><strong>Nadia Tan</strong> <small>Superadmin</small></span></p>
+          <ul class="nav-list">
+            <li><a href="a1-sign-in.html"><i data-icon="logout"></i> Log out</a></li>
+          </ul>
+        </div>
       </nav>
-    </aside>
+    </div>
 
-    <main>
-      <h1>Settings</h1>
-      <p>Prices, the split of each payment, and the hospitals families can choose. Every change adds a row to the audit log.</p>
-      <div class="note note-info"><i data-icon="info"></i><span>Prototype: changes stay on this screen. The website, the apps and the other admin screens keep the planned values.</span></div>
-      <div class="note"><i data-icon="question"></i><span>Who may change each setting (superadmin or admin): to be confirmed. When a change takes effect, for example only for new bookings: to be confirmed.</span></div>
+    <main class="console-main" id="main" tabindex="-1">
+      <div class="console-page">
+        <div class="console-head">
+          <div>
+            <p class="eyebrow">Website and system</p>
+            <h1>Settings</h1>
+            <p class="console-intro">Prices, the split of each payment, and the hospitals families can choose. Every change adds a row to the audit log.</p>
+          </div>
+        </div>
+        <div class="note note-info"><i data-icon="info"></i><span>Prototype: changes stay on this screen. The website, the apps and the other admin screens keep the planned values.</span></div>
+        <div class="note note-tbc"><i data-icon="question"></i><span>Who may change each setting (superadmin or admin): to be confirmed. When a change takes effect, for example only for new bookings: to be confirmed.</span></div>
 
-      <div class="settings">
-        <section class="card" aria-labelledby="prices-title">
-          <h2 id="prices-title">Prices</h2>
-          <form id="prices-form" novalidate>
-            <div class="field">
-              <label for="hour">Standard price per hour (RM)</label>
-              <p class="hint" id="hour-hint">Planned: RM40.00.</p>
-              <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="hour" name="hour" aria-describedby="hour-hint">
-              <p class="error" id="hour-error" hidden></p>
-            </div>
-            <div class="field">
-              <label for="min-hours">Minimum hours for each trip</label>
-              <p class="hint" id="min-hours-hint">Planned: 2 hours.</p>
-              <input class="input input-short" type="text" inputmode="numeric" autocomplete="off" id="min-hours" name="min-hours" aria-describedby="min-hours-hint">
-              <p class="error" id="min-hours-error" hidden></p>
-            </div>
-            <fieldset class="field">
-              <legend class="label">Specialist price per hour</legend>
-              <p class="hint">Planned: RM55.00 to RM60.00.</p>
-              <div class="pair">
-                <div class="field">
-                  <label for="special-from">From (RM)</label>
-                  <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="special-from" name="special-from">
-                  <p class="error" id="special-from-error" hidden></p>
-                </div>
-                <div class="field">
-                  <label for="special-to">To (RM)</label>
-                  <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="special-to" name="special-to">
-                  <p class="error" id="special-to-error" hidden></p>
-                </div>
-              </div>
-            </fieldset>
-            <button class="btn" type="submit"><i data-icon="check"></i> Save prices</button>
-          </form>
-        </section>
-
-        <section class="card" aria-labelledby="split-title">
-          <h2 id="split-title">Split of each payment</h2>
-          <form id="split-form" novalidate>
-            <div class="field">
-              <label for="commission">Commission (% of the price)</label>
-              <p class="hint" id="commission-hint">Planned: 25%. The companion's share is the rest.</p>
-              <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="commission" name="commission" aria-describedby="commission-hint">
-              <p class="error" id="commission-error" hidden></p>
-            </div>
-            <div class="field">
-              <label for="perkeso">PERKESO (% of the companion's share)</label>
-              <p class="hint" id="perkeso-hint">Planned: 1.25%. Whether this rate should be changed here: to be confirmed.</p>
-              <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="perkeso" name="perkeso" aria-describedby="perkeso-hint">
-              <p class="error" id="perkeso-error" hidden></p>
-            </div>
-            <p class="example" id="example" aria-live="polite"></p>
-            <button class="btn" type="submit"><i data-icon="check"></i> Save the split</button>
-          </form>
-        </section>
-
-        <section class="card" aria-labelledby="hospitals-title">
-          <h2 id="hospitals-title">Hospitals</h2>
-          <p>Families choose from these hospitals when they book.</p>
-          <ul class="hospital-list" id="hospitals"></ul>
-          <form id="hospital-form" novalidate>
-            <div class="add-row">
+        <div class="settings">
+          <section class="panel" aria-labelledby="prices-title">
+            <div class="panel-head"><h2 id="prices-title"><i data-icon="money"></i> Prices</h2></div>
+            <form id="prices-form" novalidate>
               <div class="field">
-                <label for="hospital">Add a hospital</label>
-                <input class="input" type="text" autocomplete="off" id="hospital" name="hospital">
-                <p class="error" id="hospital-error" hidden></p>
+                <label for="hour">Standard price per hour (RM)</label>
+                <p class="hint" id="hour-hint">Planned: RM40.00.</p>
+                <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="hour" name="hour" aria-describedby="hour-hint">
+                <p class="error" id="hour-error" hidden></p>
               </div>
-              <button class="btn btn-secondary" type="submit"><i data-icon="plus"></i> Add hospital</button>
-            </div>
-          </form>
-        </section>
+              <div class="field">
+                <label for="min-hours">Minimum hours for each trip</label>
+                <p class="hint" id="min-hours-hint">Planned: 2 hours.</p>
+                <input class="input input-short" type="text" inputmode="numeric" autocomplete="off" id="min-hours" name="min-hours" aria-describedby="min-hours-hint">
+                <p class="error" id="min-hours-error" hidden></p>
+              </div>
+              <fieldset class="field">
+                <legend class="label">Specialist price per hour</legend>
+                <p class="hint">Planned: RM55.00 to RM60.00.</p>
+                <div class="pair">
+                  <div class="field">
+                    <label for="special-from">From (RM)</label>
+                    <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="special-from" name="special-from">
+                    <p class="error" id="special-from-error" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="special-to">To (RM)</label>
+                    <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="special-to" name="special-to">
+                    <p class="error" id="special-to-error" hidden></p>
+                  </div>
+                </div>
+              </fieldset>
+              <button class="btn" type="submit"><i data-icon="check"></i> Save prices</button>
+            </form>
+          </section>
+
+          <section class="panel" aria-labelledby="split-title">
+            <div class="panel-head"><h2 id="split-title"><i data-icon="card"></i> Split of each payment</h2></div>
+            <form id="split-form" novalidate>
+              <div class="field">
+                <label for="commission">Commission (% of the price)</label>
+                <p class="hint" id="commission-hint">Planned: 25%. The companion's share is the rest.</p>
+                <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="commission" name="commission" aria-describedby="commission-hint">
+                <p class="error" id="commission-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="perkeso">PERKESO (% of the companion's share)</label>
+                <p class="hint" id="perkeso-hint">Planned: 1.25%. Whether this rate should be changed here: to be confirmed.</p>
+                <input class="input input-short" type="text" inputmode="decimal" autocomplete="off" id="perkeso" name="perkeso" aria-describedby="perkeso-hint">
+                <p class="error" id="perkeso-error" hidden></p>
+              </div>
+              <p class="example" id="example" aria-live="polite"></p>
+              <button class="btn" type="submit"><i data-icon="check"></i> Save the split</button>
+            </form>
+          </section>
+
+          <section class="panel" aria-labelledby="hospitals-title">
+            <div class="panel-head"><h2 id="hospitals-title"><i data-icon="hospital"></i> Hospitals</h2></div>
+            <p>Families choose from these hospitals when they book.</p>
+            <ul class="hospital-list" id="hospitals"></ul>
+            <form id="hospital-form" novalidate>
+              <div class="add-row">
+                <div class="field">
+                  <label for="hospital">Add a hospital</label>
+                  <input class="input" type="text" autocomplete="off" id="hospital" name="hospital">
+                  <p class="error" id="hospital-error" hidden></p>
+                </div>
+                <button class="btn btn-secondary" type="submit"><i data-icon="plus"></i> Add hospital</button>
+              </div>
+            </form>
+          </section>
+        </div>
       </div>
     </main>
   </div>
@@ -132,6 +185,7 @@
   </dialog>
 
   <script src="../assets/proto.js"></script>
+  <script src="../assets/admin.js"></script>
   <script>
     /* Settings: prices, the commission and PERKESO rates, and the hospital list. Money is whole sen and rates are
        basis points, as in the PHP code. Prototype: changes stay in this browser, on this screen only, and add a row
@@ -279,7 +333,7 @@
           name.textContent = h.name;
           return '<li><strong>' + name.innerHTML + '</strong>' +
             (h.offered ? '<span class="chip chip-success"><i data-icon="check"></i> Offered</span>' :
-              '<span class="chip"><i data-icon="x"></i> Not offered</span>') +
+              '<span class="chip chip-off"><i data-icon="x"></i> Not offered</span>') +
             '<button class="btn btn-secondary" type="button" data-hospital="' + i + '">' +
             (h.offered ? 'Stop offering' : 'Offer again') + '<span class="visually-hidden"> ' + name.innerHTML + '</span></button></li>';
         }).join('');

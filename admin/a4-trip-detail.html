@@ -7,144 +7,231 @@
   <title>Trip detail · Iring admin</title>
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/admin.css">
   <style>
-    .back { margin-bottom: var(--space-2); }
-    .back .icon { transform: scaleX(-1); }
-    .status-line { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+    /* TRIP DETAIL (A4): the trip's name and status, then what needs you (the SOS, a late check-in, no companion or a
+       cancelling), then the timeline and visit report beside the trip's facts and payment, then its audit trail. */
+    .status-line { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; }
+    #alerts { margin-bottom: var(--space-5); }
     .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
     @media (min-width: 1200px) { .detail { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
-    .detail .card { margin: 0; }
     .detail > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-    .timeline .label small { display: flex; gap: var(--space-1); align-items: flex-start; margin-top: var(--space-1); font-size: var(--text-sm); font-weight: 400; color: var(--color-text-muted); }
+    .detail + .block { margin-top: var(--space-6); }
+    .panel-note { margin: calc(-1 * var(--space-2)) 0 var(--space-4); color: var(--color-text-muted); }
+    /* The timeline: done steps are teal with a tick, the next step is a blue ring, an SOS is red and a problem the
+       family reported is amber, as on the dashboard. */
+    .timeline .now .dot { background: var(--live-soft); border-color: var(--live); color: var(--live-ink); }
+    .timeline .is-sos .dot { background: var(--sos); border-color: var(--sos); color: #fff; }
+    .timeline .is-sos .label { color: var(--sos); font-weight: 700; }
+    .timeline .is-problem .dot { background: var(--attn); border-color: var(--attn-ink); color: var(--color-on-accent); }
+    .timeline .time { font-size: 1rem; }
+    .timeline .label small { display: flex; gap: var(--space-1); align-items: flex-start; margin-top: var(--space-1); font-size: 1rem; font-weight: 400; color: var(--color-text-muted); }
     .timeline .label small .icon { margin-top: 0.15em; }
-    .facts { margin: 0 0 var(--space-4); }
-    .facts > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
-    .facts dt { color: var(--color-text-muted); }
-    .facts dd { margin: 0; }
+    /* On a phone, a step's time goes under its words. */
+    @media (max-width: 559px) {
+      .timeline li { flex-wrap: wrap; }
+      .timeline .label { flex: 1 1 calc(100% - 44px); }
+      .timeline .time { padding: 0 0 0 44px; }
+    }
     .call { display: flex; flex-wrap: wrap; gap: var(--space-3); }
     .notes { margin: 0 0 var(--space-3); padding-left: var(--space-5); }
     .notes li + li { margin-top: var(--space-2); }
     .sum { margin-bottom: var(--space-3); }
     .money-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
-    .trail { margin-top: var(--space-4); }
   </style>
 </head>
-<body class="admin">
-  <div class="shell">
-    <aside class="side">
-      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
-      <nav aria-label="Admin">
-        <a href="a2-dashboard.html">Dashboard</a>
-        <a href="a3-trips.html" aria-current="true">Trips</a>
-        <a href="a5-companion-review.html">Companion review</a>
-        <a href="a6-payouts.html">Payouts</a>
-        <a href="a7-refunds.html">Refunds</a>
-        <a href="a8-website-pages.html">Website pages</a>
-        <a href="a9-audit-log.html">Audit log</a>
-        <a href="a10-settings.html">Settings</a>
-        <a href="a1-sign-in.html">Log out</a>
+<body class="console">
+  <a class="skip-link" href="#main">Skip to the trip</a>
+  <div class="console-shell" id="shell">
+
+    <header class="console-top">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="console-side">
+        <i data-icon="menu"></i> Menu
+      </button>
+    </header>
+
+    <div class="console-side" id="console-side">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <nav class="console-nav" aria-label="Admin">
+        <ul class="nav-list">
+          <li><a href="a2-dashboard.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h6v7H4V4M14 4h6v4h-6V4M14 12h6v8h-6v-8M4 15h6v5H4v-5"/></svg>
+            Dashboard</a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-trips">Trips and companions</p>
+        <ul class="nav-list" aria-labelledby="nav-trips">
+          <li><a href="a3-trips.html" aria-current="true"><i data-icon="car"></i> Trips
+            <span class="nav-badge nav-badge-sos" id="nav-sos" hidden><i data-icon="alert"></i> SOS<span class="visually-hidden"> open</span></span></a></li>
+          <li><a href="a5-companion-review.html"><i data-icon="shield"></i> Companion review
+            <span class="nav-badge" id="nav-review" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-money">Money</p>
+        <ul class="nav-list" aria-labelledby="nav-money">
+          <li><a href="a6-payouts.html"><i data-icon="money"></i> Payouts
+            <span class="nav-badge" id="nav-payouts" hidden></span></a></li>
+          <li><a href="a7-refunds.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            Refunds <span class="nav-badge" id="nav-refunds" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-system">Website and system</p>
+        <ul class="nav-list" aria-labelledby="nav-system">
+          <li><a href="a8-website-pages.html"><i data-icon="globe"></i> Website pages</a></li>
+          <li><a href="a9-audit-log.html"><i data-icon="file"></i> Audit log</a></li>
+          <li><a href="a10-settings.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4"/></svg>
+            Settings</a></li>
+        </ul>
+
+        <div class="nav-foot">
+          <p class="who"><span class="who-avatar" aria-hidden="true">NT</span><span><strong>Nadia Tan</strong> <small>Superadmin</small></span></p>
+          <ul class="nav-list">
+            <li><a href="a1-sign-in.html"><i data-icon="logout"></i> Log out</a></li>
+          </ul>
+        </div>
       </nav>
-    </aside>
+    </div>
 
-    <main>
-      <p class="back"><a class="tap-link" href="a3-trips.html"><i data-icon="arrow"></i> Trips board</a></p>
-      <p class="muted" id="when"></p>
-      <h1 id="title">Trip</h1>
-      <p class="status-line" aria-live="polite"><span class="chip" id="status"></span><span class="chip chip-danger" id="sos-chip" hidden><i data-icon="alert"></i> SOS</span></p>
-
-      <div class="card alert alert-sos" id="sos" role="alert" hidden>
-        <p><span class="chip chip-danger"><i data-icon="alert"></i> SOS</span>
-          <strong id="sos-who"></strong> sent an SOS at 10:12 am, with their location.</p>
-        <a class="btn" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
-        <button type="button" class="btn btn-secondary" id="handled">Mark as handled</button>
-      </div>
-      <div class="card alert" id="late" hidden>
-        <p><span class="chip chip-warning">Late check-in</span> <span id="late-text"></span></p>
-        <a class="btn btn-secondary" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
-      </div>
-      <div class="card alert" id="unassigned" hidden>
-        <p><span class="chip chip-warning">Unassigned</span> This trip has no companion yet.</p>
-        <a class="btn btn-secondary" id="assign-link" href="a3-trips.html">Assign on the trips board</a>
-      </div>
-      <div class="card alert" id="cancelled" hidden>
-        <p><span class="chip chip-danger"><i data-icon="x"></i> Cancelled</span> <span id="cancelled-text"></span></p>
-        <a class="btn btn-secondary" href="a7-refunds.html">See the refund</a>
-      </div>
-
-      <div class="detail">
-        <div>
-          <section class="card" aria-labelledby="timeline-title">
-            <h2 id="timeline-title">Timeline</h2>
-            <p class="small muted">GPS is checked at check-in and check-out only. There is no live tracking.</p>
-            <ol class="timeline" id="timeline"></ol>
-          </section>
-
-          <section class="card" aria-labelledby="report-title">
-            <h2 id="report-title">Visit report</h2>
-            <div id="no-report">
-              <p id="no-report-text">No visit report yet. The companion writes it after checking out.</p>
-            </div>
-            <div id="report" hidden>
-              <p class="muted" id="report-when"></p>
-              <ul class="notes" id="report-notes"></ul>
-              <p id="report-next"></p>
-              <p class="money-line"><span>The family's answer:</span> <span class="chip" id="report-answer"></span></p>
-              <p class="small muted">Visit reports give facts only, like times and places: no medical advice.</p>
-            </div>
-          </section>
+    <main class="console-main" id="main" tabindex="-1">
+      <div class="console-page">
+        <p class="back-link"><a class="tap-link" href="a3-trips.html"><i data-icon="arrow"></i> Trips board</a></p>
+        <div class="console-head">
+          <div>
+            <p class="eyebrow">Trip</p>
+            <h1 id="title">Trip</h1>
+            <p class="console-intro" id="when"></p>
+            <p class="status-line" aria-live="polite"><span class="chip" id="status"></span><span class="chip chip-sos" id="sos-chip" hidden><i data-icon="alert"></i> SOS</span></p>
+          </div>
+          <p class="live-note"><span class="live-dot" aria-hidden="true"></span> Live: updates by itself</p>
         </div>
 
-        <div>
-          <section class="card" aria-labelledby="trip-title">
-            <h2 id="trip-title">The trip</h2>
-            <dl class="facts">
-              <div><dt>Senior</dt><dd id="fact-senior"></dd></div>
-              <div><dt>Pickup</dt><dd id="fact-pickup"></dd></div>
-              <div><dt>Hospital</dt><dd id="fact-hospital"></dd></div>
-              <div><dt>Hours booked</dt><dd id="fact-hours"></dd></div>
-              <div><dt>Companion</dt><dd id="fact-companion"></dd></div>
-              <div><dt>Backup</dt><dd id="fact-backup"></dd></div>
-              <div><dt>Family</dt><dd id="fact-family"></dd></div>
-            </dl>
-            <div class="call">
-              <a class="btn btn-secondary" id="call-companion" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
-              <a class="btn btn-secondary" href="tel:+6040000002"><i data-icon="phone"></i> Call the family</a>
+        <div class="needs-list" id="alerts">
+          <div class="sos" id="sos" role="alert" hidden>
+            <span class="sos-beacon" aria-hidden="true"><i data-icon="alert"></i></span>
+            <div>
+              <p class="sos-tag">SOS</p>
+              <h2><span id="sos-who"></span> sent an SOS</h2>
+              <p class="sos-detail">Sent at 10:12&nbsp;am, with their location.</p>
             </div>
-          </section>
-
-          <section class="card" aria-labelledby="payment-title">
-            <h2 id="payment-title">Payment</h2>
-            <p id="paid-line"></p>
-            <dl class="sum">
-              <div><dt id="price-label"></dt><dd id="price"></dd></div>
-              <div><dt>Commission (25%)</dt><dd id="commission"></dd></div>
-              <div><dt>Companion's share (75%)</dt><dd id="share"></dd></div>
-              <div><dt>PERKESO (1.25% of the share)</dt><dd>minus <span id="perkeso"></span></dd></div>
-              <div class="total"><dt>Companion takes home</dt><dd id="take-home"></dd></div>
-            </dl>
-            <p class="money-line"><span>Payout:</span> <span class="chip" id="payout-status"></span> <a class="tap-link" href="a6-payouts.html" id="payout-link">Payouts</a></p>
-            <p class="small muted" id="payout-note"></p>
-            <p class="money-line" id="refund-line" hidden><span>Refund:</span> <span class="chip" id="refund-status"></span> <a class="tap-link" href="a7-refunds.html">Refunds</a></p>
-            <p class="small muted">Money records are never changed or deleted. A mistake is fixed with a new reversing entry.</p>
-          </section>
+            <div class="sos-actions">
+              <a class="btn sos-call" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
+              <button type="button" class="btn sos-handled" id="handled">Mark as handled</button>
+            </div>
+          </div>
+          <div class="need" id="late" hidden>
+            <span class="need-icon" aria-hidden="true"><i data-icon="clock"></i></span>
+            <div class="need-body">
+              <p class="need-tag">Late check-in</p>
+              <h2 id="late-text"></h2>
+            </div>
+            <a class="btn" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
+          </div>
+          <div class="need" id="unassigned" hidden>
+            <span class="need-icon" aria-hidden="true"><i data-icon="user"></i></span>
+            <div class="need-body">
+              <p class="need-tag">Unassigned</p>
+              <h2>This trip has no companion yet.</h2>
+            </div>
+            <a class="btn" id="assign-link" href="a3-trips.html">Assign on the trips board</a>
+          </div>
+          <div class="need is-off" id="cancelled" hidden>
+            <span class="need-icon" aria-hidden="true"><i data-icon="x"></i></span>
+            <div class="need-body">
+              <p class="need-tag">Cancelled</p>
+              <h2 id="cancelled-text"></h2>
+            </div>
+            <a class="btn btn-secondary" href="a7-refunds.html">See the refund</a>
+          </div>
         </div>
-      </div>
 
-      <section class="card scroll trail" aria-labelledby="trail-title" tabindex="0">
-        <h2 id="trail-title">Audit trail</h2>
-        <p class="small muted">Every admin action and money movement on this trip, newest first. Times are Malaysia time.</p>
-        <table>
-          <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
-          <tbody id="trail"></tbody>
-        </table>
-      </section>
+        <div class="detail">
+          <div>
+            <section class="panel" aria-labelledby="timeline-title">
+              <div class="panel-head"><h2 id="timeline-title"><i data-icon="clock"></i> Timeline</h2></div>
+              <p class="panel-note">GPS is checked at check-in and check-out only. There is no live tracking.</p>
+              <ol class="timeline" id="timeline"></ol>
+            </section>
+
+            <section class="panel" aria-labelledby="report-title">
+              <div class="panel-head"><h2 id="report-title"><i data-icon="edit"></i> Visit report</h2></div>
+              <div id="no-report">
+                <p id="no-report-text">No visit report yet. The companion writes it after checking out.</p>
+              </div>
+              <div id="report" hidden>
+                <p class="muted" id="report-when"></p>
+                <ul class="notes" id="report-notes"></ul>
+                <p id="report-next"></p>
+                <p class="money-line"><span>The family's answer:</span> <span class="chip" id="report-answer"></span></p>
+                <p class="muted">Visit reports give facts only, like times and places: no medical advice.</p>
+              </div>
+            </section>
+          </div>
+
+          <div>
+            <section class="panel" aria-labelledby="trip-title">
+              <div class="panel-head"><h2 id="trip-title"><i data-icon="car"></i> The trip</h2></div>
+              <dl class="facts">
+                <div><dt>Senior</dt><dd id="fact-senior"></dd></div>
+                <div><dt>Pickup</dt><dd id="fact-pickup"></dd></div>
+                <div><dt>Hospital</dt><dd id="fact-hospital"></dd></div>
+                <div><dt>Hours booked</dt><dd id="fact-hours"></dd></div>
+                <div><dt>Companion</dt><dd id="fact-companion"></dd></div>
+                <div><dt>Backup</dt><dd id="fact-backup"></dd></div>
+                <div><dt>Family</dt><dd id="fact-family"></dd></div>
+              </dl>
+              <div class="call">
+                <a class="btn btn-secondary" id="call-companion" href="tel:+6040000001"><i data-icon="phone"></i> Call companion</a>
+                <a class="btn btn-secondary" href="tel:+6040000002"><i data-icon="phone"></i> Call the family</a>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="payment-title">
+              <div class="panel-head"><h2 id="payment-title"><i data-icon="money"></i> Payment</h2></div>
+              <p id="paid-line"></p>
+              <dl class="sum">
+                <div><dt id="price-label"></dt><dd id="price"></dd></div>
+                <div><dt>Commission (25%)</dt><dd id="commission"></dd></div>
+                <div><dt>Companion's share (75%)</dt><dd id="share"></dd></div>
+                <div><dt>PERKESO (1.25% of the share)</dt><dd>minus <span id="perkeso"></span></dd></div>
+                <div class="total"><dt>Companion takes home</dt><dd id="take-home"></dd></div>
+              </dl>
+              <p class="money-line"><span>Payout:</span> <span class="chip" id="payout-status"></span> <a class="tap-link" href="a6-payouts.html" id="payout-link">Payouts</a></p>
+              <p class="muted" id="payout-note"></p>
+              <p class="money-line" id="refund-line" hidden><span>Refund:</span> <span class="chip" id="refund-status"></span> <a class="tap-link" href="a7-refunds.html">Refunds</a></p>
+              <p class="muted">Money records are never changed or deleted. A mistake is fixed with a new reversing entry.</p>
+            </section>
+          </div>
+        </div>
+
+        <section class="block" aria-labelledby="trail-title">
+          <div class="block-head"><h2 id="trail-title"><i data-icon="file"></i> Audit trail</h2></div>
+          <p class="block-note">Every admin action and money movement on this trip, newest first. Times are Malaysia time.</p>
+          <div class="table-box" tabindex="0" role="region" aria-labelledby="trail-title">
+            <table>
+              <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
+              <tbody id="trail"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
   <script src="../assets/proto.js"></script>
+  <script src="../assets/admin.js"></script>
   <script>
-    /* Trip detail: the timeline with the GPS check-in and check-out, the visit report, the payment and its split
-       (as JobPayout), the payout and any refund, and the trip's audit trail. ?trip= picks a trip from the trips board;
+    /* Trip detail: what needs the admin (the SOS, a late check-in, no companion, a cancelling), the timeline with the
+       GPS check-in and check-out, the visit report, the payment and its split (as JobPayout), the payout and any
+       refund, and the trip's audit trail. ?trip= picks a trip from the trips board;
        without it, it's Mrs Lee's trip today, which follows the shared demo. */
     (function () {
       'use strict';
@@ -283,10 +370,10 @@
         if (trip.live) {
           var live = Proto.liveTrip();
           s.step = live.step; s.sos = live.sos; s.checkedOut = live.checkedOut; s.reported = live.reported; s.answer = live.answer;
-          s.chip = Proto.liveStatus(live);
+          s.chip = Admin.liveChip(live);
         } else {
           s.step = trip.step; s.sos = false; s.reported = !!trip.reported; s.checkedOut = trip.step === 6; s.answer = '';
-          if (s.cancelled) { s.chip = ['danger', 'x', 'Cancelled by the family']; }
+          if (s.cancelled) { s.chip = ['off', 'x', 'Cancelled by the family']; }
           else if (!s.companion) { s.chip = ['warning', '', 'Unassigned']; }
           else if (trip.late) { s.chip = ['warning', 'alert', 'Late check-in']; }
           else if (trip.step === 6) { s.chip = ['success', 'check', 'Home, report sent']; }
@@ -334,7 +421,10 @@
           var li = document.createElement('li');
           var mark = String(i + 1);
           var suffix = '';
-          if (item.done || item.problem) { li.className = 'done'; mark = item.problem || item.sos ? '!' : '✓'; suffix = item.problem || item.sos ? '' : ' (done)'; }
+          if (item.done || item.problem) {
+            li.className = 'done' + (item.sos ? ' is-sos' : '') + (item.problem ? ' is-problem' : '');
+            mark = item.problem || item.sos ? '!' : '✓'; suffix = item.problem || item.sos ? '' : ' (done)';
+          }
           else if (!nowMarked && !s.cancelled) { li.className = 'now'; mark = '●'; suffix = ' (next)'; nowMarked = true; }
           var dot = document.createElement('span');
           dot.className = 'dot';
@@ -396,7 +486,7 @@
           day13(Proto.demoNow()));
         var note = '';
         if (s.cancelled) {
-          Proto.chip(byId('payout-status'), '', '', 'No payout: cancelled');
+          Proto.chip(byId('payout-status'), 'off', '', 'No payout: cancelled');
           note = trip.refundLate ? 'What the companion gets when a family cancels late: to be confirmed.' : 'The trip was cancelled before it started.';
         } else if (approved) {
           Proto.chip(byId('payout-status'), 'success', 'check', 'Approved');
@@ -458,6 +548,7 @@
         byId('assign-link').href = 'a3-trips.html#trip-' + id;
         byId('cancelled').hidden = !s.cancelled;
         text('cancelled-text', 'The family cancelled this trip on ' + trip.cancelledAt + '.');
+        byId('alerts').hidden = !byId('alerts').querySelector('#alerts > :not([hidden])');
         text('fact-companion', s.companion ? s.companion + ' (verified)' : 'None yet');
         text('fact-backup', s.backup || 'None yet');
         byId('call-companion').hidden = !s.companion;
@@ -465,6 +556,7 @@
         renderReport(s);
         renderPayout(s);
         renderTrail(s);
+        Admin.refresh();
       }
 
       byId('handled').addEventListener('click', function () {

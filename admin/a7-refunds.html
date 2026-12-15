@@ -7,63 +7,127 @@
   <title>Refunds · Iring admin</title>
   <link rel="stylesheet" href="../assets/tokens.css">
   <link rel="stylesheet" href="../assets/components.css">
+  <link rel="stylesheet" href="../assets/admin.css">
   <style>
-    main > section { margin-top: var(--space-5); }
-    .refund-table { min-width: 880px; }
-    .refund-table td.money, .refund-table th.money { white-space: nowrap; }
+    /* REFUNDS (A7): the refunds to approve (what needs you), then the approved ones, then the refund rules.
+       Magenta marks a 50% refund, as refunds are magenta on the dashboard. */
+    .table-box .refund-table { min-width: 880px; }
+    .refund-table td { vertical-align: top; }
+    .refund-table td.money { white-space: nowrap; }
     .refund-table .sub, .refund-table td > strong { display: block; }
+    .rules { margin-top: var(--space-6); }
     .rules .rows { margin-bottom: var(--space-3); }
+    .rules .rows .chip { font-size: 1rem; }
     .sum { margin-bottom: var(--space-3); }
   </style>
 </head>
-<body class="admin">
-  <div class="shell">
-    <aside class="side">
-      <a class="brand" href="../index.html">Iring</a> <span class="chip">Admin</span>
-      <nav aria-label="Admin">
-        <a href="a2-dashboard.html">Dashboard</a>
-        <a href="a3-trips.html">Trips</a>
-        <a href="a5-companion-review.html">Companion review</a>
-        <a href="a6-payouts.html">Payouts</a>
-        <a href="a7-refunds.html" aria-current="page">Refunds</a>
-        <a href="a8-website-pages.html">Website pages</a>
-        <a href="a9-audit-log.html">Audit log</a>
-        <a href="a10-settings.html">Settings</a>
-        <a href="a1-sign-in.html">Log out</a>
-      </nav>
-    </aside>
+<body class="console">
+  <a class="skip-link" href="#main">Skip to the refunds</a>
+  <div class="console-shell" id="shell">
 
-    <main>
-      <h1>Refunds</h1>
-      <p>When a family cancels a trip, the refund comes from the refund rules. You check the request and approve it. You can't change the amount.</p>
+    <header class="console-top">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="console-side">
+        <i data-icon="menu"></i> Menu
+      </button>
+    </header>
 
-      <section class="card scroll" tabindex="0" aria-labelledby="todo-title">
-        <h2 id="todo-title" tabindex="-1">To approve</h2>
-        <p class="small muted" id="todo-none" hidden>No refunds to approve.</p>
-        <table class="refund-table" id="todo-table">
-          <thead><tr><th scope="col">Trip</th><th scope="col">Cancelled</th><th scope="col">Notice before the pickup</th><th scope="col">Rule</th><th scope="col" class="money">Paid</th><th scope="col" class="money">Refund</th><th scope="col">Approve</th></tr></thead>
-          <tbody id="todo"></tbody>
-        </table>
-      </section>
-
-      <section class="card scroll" tabindex="0" aria-labelledby="done-title">
-        <h2 id="done-title" tabindex="-1">Approved</h2>
-        <p class="small muted">How a refund reaches the family: to be confirmed. Money records are never changed or deleted: a mistake is fixed with a new reversing entry.</p>
-        <table class="refund-table">
-          <thead><tr><th scope="col">Trip</th><th scope="col">Cancelled</th><th scope="col">Notice before the pickup</th><th scope="col">Rule</th><th scope="col" class="money">Paid</th><th scope="col" class="money">Refund</th><th scope="col">Approved</th></tr></thead>
-          <tbody id="done"></tbody>
-        </table>
-      </section>
-
-      <section class="card rules" aria-labelledby="rules-title">
-        <h2 id="rules-title">The refund rules</h2>
-        <ul class="rows">
-          <li><span class="when">Cancelled 24 hours or more before the trip starts</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
-          <li><span class="when">Cancelled less than 24 hours before the trip starts</span> <span class="chip chip-warning"><i data-icon="alert"></i> 50% refund</span></li>
-          <li><span class="when">If no companion comes</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
+    <div class="console-side" id="console-side">
+      <a class="console-brand" href="../index.html">
+        <svg class="mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="10" fill="#f2a93b"/><path d="M10 25c0-7 16-7 16-14" fill="none" stroke="#2b1d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="25" r="3.5" fill="#2b1d00"/><circle cx="26" cy="11" r="3.5" fill="#fff" stroke="#2b1d00" stroke-width="2.5"/></svg>
+        Iring <small>Admin</small>
+      </a>
+      <nav class="console-nav" aria-label="Admin">
+        <ul class="nav-list">
+          <li><a href="a2-dashboard.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h6v7H4V4M14 4h6v4h-6V4M14 12h6v8h-6v-8M4 15h6v5H4v-5"/></svg>
+            Dashboard</a></li>
         </ul>
-        <p class="small muted">Notice is counted to the pickup time. Whether a trip starts at the pickup or at the appointment: to be confirmed.</p>
-      </section>
+
+        <p class="nav-group" id="nav-trips">Trips and companions</p>
+        <ul class="nav-list" aria-labelledby="nav-trips">
+          <li><a href="a3-trips.html"><i data-icon="car"></i> Trips
+            <span class="nav-badge nav-badge-sos" id="nav-sos" hidden><i data-icon="alert"></i> SOS<span class="visually-hidden"> open</span></span></a></li>
+          <li><a href="a5-companion-review.html"><i data-icon="shield"></i> Companion review
+            <span class="nav-badge" id="nav-review" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-money">Money</p>
+        <ul class="nav-list" aria-labelledby="nav-money">
+          <li><a href="a6-payouts.html"><i data-icon="money"></i> Payouts
+            <span class="nav-badge" id="nav-payouts" hidden></span></a></li>
+          <li><a href="a7-refunds.html" aria-current="page">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            Refunds <span class="nav-badge" id="nav-refunds" hidden></span></a></li>
+        </ul>
+
+        <p class="nav-group" id="nav-system">Website and system</p>
+        <ul class="nav-list" aria-labelledby="nav-system">
+          <li><a href="a8-website-pages.html"><i data-icon="globe"></i> Website pages</a></li>
+          <li><a href="a9-audit-log.html"><i data-icon="file"></i> Audit log</a></li>
+          <li><a href="a10-settings.html">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4"/></svg>
+            Settings</a></li>
+        </ul>
+
+        <div class="nav-foot">
+          <p class="who"><span class="who-avatar" aria-hidden="true">NT</span><span><strong>Nadia Tan</strong> <small>Superadmin</small></span></p>
+          <ul class="nav-list">
+            <li><a href="a1-sign-in.html"><i data-icon="logout"></i> Log out</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <main class="console-main" id="main" tabindex="-1">
+      <div class="console-page">
+        <div class="console-head">
+          <div>
+            <p class="eyebrow">Money</p>
+            <h1>Refunds</h1>
+            <p class="console-intro">When a family cancels a trip, the refund comes from the refund rules. You check the request and approve it. You can't change the amount.</p>
+          </div>
+        </div>
+
+        <section class="block" aria-labelledby="todo-title">
+          <div class="block-head">
+            <h2 id="todo-title" tabindex="-1"><i data-icon="bell"></i> To approve <span class="count" id="todo-count"></span></h2>
+          </div>
+          <p class="needs-none" id="todo-none" hidden><i data-icon="check"></i> No refunds to approve.</p>
+          <div class="table-box is-wide" id="todo-table" tabindex="0" role="region" aria-labelledby="todo-title">
+            <table class="refund-table">
+              <thead><tr><th scope="col">Trip</th><th scope="col">Cancelled</th><th scope="col">Notice before the pickup</th><th scope="col">Rule</th><th scope="col" class="money">Paid</th><th scope="col" class="money">Refund</th><th scope="col">Approve</th></tr></thead>
+              <tbody id="todo"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="done-title">
+          <div class="block-head">
+            <h2 id="done-title" tabindex="-1"><i data-icon="check"></i> Approved</h2>
+          </div>
+          <p class="block-note">How a refund reaches the family: to be confirmed. Money records are never changed or deleted: a mistake is fixed with a new reversing entry.</p>
+          <div class="table-box is-wide" tabindex="0" role="region" aria-labelledby="done-title">
+            <table class="refund-table">
+              <thead><tr><th scope="col">Trip</th><th scope="col">Cancelled</th><th scope="col">Notice before the pickup</th><th scope="col">Rule</th><th scope="col" class="money">Paid</th><th scope="col" class="money">Refund</th><th scope="col">Approved</th></tr></thead>
+              <tbody id="done"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel rules" aria-labelledby="rules-title">
+          <div class="panel-head"><h2 id="rules-title"><i data-icon="info"></i> The refund rules</h2></div>
+          <ul class="rows">
+            <li><span class="when">Cancelled 24 hours or more before the trip starts</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
+            <li><span class="when">Cancelled less than 24 hours before the trip starts</span> <span class="chip chip-refund"><i data-icon="alert"></i> 50% refund</span></li>
+            <li><span class="when">If no companion comes</span> <span class="chip chip-success"><i data-icon="check"></i> Full refund</span></li>
+          </ul>
+          <p class="muted">Notice is counted to the pickup time. Whether a trip starts at the pickup or at the appointment: to be confirmed.</p>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -84,6 +148,7 @@
   </dialog>
 
   <script src="../assets/proto.js"></script>
+  <script src="../assets/admin.js"></script>
   <script>
     /* Refunds: each cancelled trip, the notice the family gave, and the refund from the rules in
        src/Domain/RefundPolicy.php (Proto.refund). The admin approves it and can't change it. A trip the family cancels
@@ -133,7 +198,7 @@
       function cells(r, w) {
         var trip = r.trip ? '<a class="tap-link" href="a4-trip-detail.html?trip=' + r.trip + '">' + r.senior + '</a>' : r.senior;
         var rule = w.late ?
-          '<span class="chip chip-warning"><i data-icon="alert"></i> Less than 24 hours: 50%</span>' :
+          '<span class="chip chip-refund"><i data-icon="alert"></i> Less than 24 hours: 50%</span>' :
           '<span class="chip chip-success"><i data-icon="check"></i> 24 hours or more: full</span>';
         return '<td><strong>' + r.date + ', ' + r.pickup + '</strong><span class="sub">' + trip + '</span></td>' +
           '<td>' + r.cancelledText + '<span class="sub">by ' + r.family + ' (family)</span></td>' +
@@ -151,10 +216,10 @@
           var w = work(r);
           var approved = approvedText(r);
           if (approved) {
-            done += '<tr>' + cells(r, w) + '<td>' + approved + '</td></tr>';
+            done += '<tr data-tone="done">' + cells(r, w) + '<td>' + approved + '</td></tr>';
           } else {
             count += 1;
-            todo += '<tr>' + cells(r, w) + '<td><button class="btn" type="button" data-approve="' + r.id + '"><i data-icon="check"></i> Approve<span class="visually-hidden"> refund for ' + r.senior + ', ' + r.date + '</span></button></td></tr>';
+            todo += '<tr data-tone="attn">' + cells(r, w) + '<td><button class="btn" type="button" data-approve="' + r.id + '"><i data-icon="check"></i> Approve<span class="visually-hidden"> refund for ' + r.senior + ', ' + r.date + '</span></button></td></tr>';
           }
         });
         byId('todo').innerHTML = todo;
@@ -163,6 +228,9 @@
         Proto.drawIcons(byId('done'));
         byId('todo-none').hidden = count > 0;
         byId('todo-table').hidden = count === 0;
+        byId('todo-count').textContent = count;
+        byId('todo-count').classList.toggle('is-zero', !count);
+        Admin.refresh();
       }
 
       var dialog = null;
